@@ -21,6 +21,7 @@
 package carpettisaddition.network;
 
 import carpettisaddition.CarpetTISAdditionSettings;
+import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import carpettisaddition.commands.speedtest.SpeedTestCommand;
 import carpettisaddition.utils.NbtUtils;
 import com.google.common.collect.Lists;
@@ -181,7 +182,8 @@ public class TISCMServerPacketHandler
 			}
 		}
 		this.clientSupportedFeaturesMap.put(ctx.networkHandler, features);
-		LOGGER.debug("Player {} clientside supported TISCM features: {}", ctx.playerName, features);
+		String playerName = getHandshakePlayerName(ctx);
+		LOGGER.debug("Player {} clientside supported TISCM features: {}", playerName, features);
 
 		if (!CarpetTISAdditionSettings.tiscmNetworkProtocol)
 		{
@@ -189,7 +191,7 @@ public class TISCMServerPacketHandler
 		}
 		String platformName = NbtUtils.getStringOrEmpty(ctx.payload, "platform_name");
 		String platformVersion = NbtUtils.getStringOrEmpty(ctx.payload, "platform_version");
-		LOGGER.info("Player {} connected with TISCM protocol support ({} @ {})", ctx.playerName, platformName, platformVersion);
+		LOGGER.info("Player {} connected with TISCM protocol support ({} @ {})", playerName, platformName, platformVersion);
 
 		ctx.send(TISCMProtocol.S2C.HELLO, nbt -> {
 			nbt.putString("platform_name", TISCMProtocol.getPlatformName());
@@ -205,12 +207,17 @@ public class TISCMServerPacketHandler
 	public void handleSupportPackets(HandlerContext.C2S ctx)
 	{
 		List<String> ids = NbtUtils.nbt2StringList(NbtUtils.getNbtOrEmpty(ctx.payload, "supported_s2c_packets"));
-		LOGGER.debug("Player {} clientside supported TISCM S2C packet ids: {}", ctx.playerName, ids);
+		LOGGER.debug("Player {} clientside supported TISCM S2C packet ids: {}", getHandshakePlayerName(ctx), ids);
 		Set<TISCMProtocol.S2C> packetIds = ids.stream().
 				map(TISCMProtocol.S2C::fromId).
 				filter(Optional::isPresent).
 				map(Optional::get).
 				collect(Collectors.toSet());
 		this.clientSupportedPacketsMap.put(ctx.networkHandler, packetIds);
+	}
+
+	private static String getHandshakePlayerName(HandlerContext.C2S ctx)
+	{
+		return PlayerAttachmentAccess.getAccountPlayer(ctx.networkHandler.player).getName().getString();
 	}
 }

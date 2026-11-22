@@ -38,4 +38,12 @@ public interface CustomPayloadC2SPacketAccessor
 
 	@Accessor("data")
 	FriendlyByteBuf getData$TISCM();
+
+	//#if MC == 11502
+	@Accessor("identifier")
+	void setChannel$TISCM(ResourceLocation channel);
+
+	@Accessor("data")
+	void setData$TISCM(FriendlyByteBuf data);
+	//#endif
 }

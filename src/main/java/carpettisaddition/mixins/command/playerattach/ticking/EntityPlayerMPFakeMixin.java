@@ -1,0 +1,86 @@
+/*
+ * This file is part of the Carpet TIS Addition project, licensed under the
+ * GNU Lesser General Public License v3.0
+ *
+ * Copyright (C) 2026  Fallen_Breath and contributors
+ *
+ * Carpet TIS Addition is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Carpet TIS Addition is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package carpettisaddition.mixins.command.playerattach.ticking;
+
+import carpet.patches.EntityPlayerMPFake;
+import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.damagesource.DamageSource;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(EntityPlayerMPFake.class)
+public abstract class EntityPlayerMPFakeMixin
+{
+	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;resetPosition()V"))
+	private boolean playerAttach_skipFakePositionReset(ServerGamePacketListenerImpl listener)
+	{
+		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this);
+	}
+
+	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerChunkCache;move(Lnet/minecraft/server/level/ServerPlayer;)V"))
+	private boolean playerAttach_skipFakeTrackingUpdate(ServerChunkCache chunks, ServerPlayer player)
+	{
+		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
+	}
+
+	// Carpet's kill task reads this.connection when it runs, possibly after an attachment.
+	@WrapWithCondition(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/chat/Component;)V"))
+	private boolean playerAttach_deferQueuedLogout(ServerGamePacketListenerImpl listener, Component reason)
+	{
+		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(listener);
+		if (session != null && session.getFakePlayer() == (Object)this)
+		{
+			session.scheduleQueuedFakePlayerLogout(reason);
+			return false;
+		}
+		return true;
+	}
+
+	@Inject(method = "die", at = @At("HEAD"), cancellable = true)
+	private void playerAttach_scheduleDetachBeforeFakePlayerDeath(DamageSource source, CallbackInfo ci)
+	{
+		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
+		{
+			EntityPlayerMPFake player = (EntityPlayerMPFake)(Object)this;
+			PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.die(source));
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "kill", at = @At("HEAD"), cancellable = true)
+	private void playerAttach_scheduleDetachBeforeFakePlayerRemoval(CallbackInfo ci)
+	{
+		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
+		{
+			EntityPlayerMPFake player = (EntityPlayerMPFake)(Object)this;
+			PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, player::kill);
+			ci.cancel();
+		}
+	}
+}

@@ -20,6 +20,8 @@
 
 package carpettisaddition.helpers.carpet.shape;
 
+import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
+
 //#if MC < 11500
 //$$ import carpettisaddition.utils.compat.carpet.scarpet.FormattedTextValue;
 //#endif
@@ -99,7 +101,7 @@ public class ShapeUtil
 
 	public static boolean supportsPreciseShapes(ServerPlayer player)
 	{
-		return TISCMServerPacketHandler.getInstance().getClientFeatureOrDefault(player.connection, TISCMFeature.PRECISE_SCARPET_SHAPES, 0) >= 1;
+		return TISCMServerPacketHandler.getInstance().getClientFeatureOrDefault(PlayerAttachmentAccess.getClientListener(player.connection), TISCMFeature.PRECISE_SCARPET_SHAPES, 0) >= 1;
 	}
 
 	public static ListTag prepareShapesForPlayer(ServerPlayer player, ListTag shapes)

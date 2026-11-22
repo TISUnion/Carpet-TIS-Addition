@@ -21,11 +21,13 @@
 package carpettisaddition.mixins.carpet.tweaks.bugfixes.fakePlayerNoKnockBack;
 
 import carpet.patches.EntityPlayerMPFake;
+import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import carpettisaddition.utils.ModIds;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -47,8 +49,8 @@ public abstract class PlayerEntityMixin
 					ordinal = 0
 			)
 	)
-	private boolean velocityModifiedAndNotCarpetFakePlayer(boolean velocityModified, @Local(argsOnly = true) Entity target)
+	private boolean fakePlayerNoKnockBack_allowClientKnockbackHandling(boolean velocityModified, @Local(argsOnly = true) Entity target)
 	{
-		return velocityModified && !(target instanceof EntityPlayerMPFake);
+		return velocityModified && (!(target instanceof EntityPlayerMPFake) || PlayerAttachmentAccess.isClientControlledFakePlayer((ServerPlayer)target));
 	}
 }

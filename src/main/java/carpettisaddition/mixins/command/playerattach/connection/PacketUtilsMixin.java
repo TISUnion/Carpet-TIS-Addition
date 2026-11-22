@@ -1,0 +1,101 @@
+/*
+ * This file is part of the Carpet TIS Addition project, licensed under the
+ * GNU Lesser General Public License v3.0
+ *
+ * Copyright (C) 2026  Fallen_Breath and contributors
+ *
+ * Carpet TIS Addition is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Carpet TIS Addition is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package carpettisaddition.mixins.command.playerattach.connection;
+
+import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.network.PacketListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketUtils;
+import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQuery;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
+import net.minecraft.network.protocol.game.ServerboundEntityTagQuery;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket;
+import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
+import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
+import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
+import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
+import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
+import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCommandBlockPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCommandMinecartPacket;
+import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
+import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
+import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
+import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(PacketUtils.class)
+public abstract class PacketUtilsMixin
+{
+	@WrapWithCondition(
+			method = "method_11072",
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V")
+	)
+	private static boolean playerAttach_allowPacketHandlingDuringSwitch(Packet<?> packet, PacketListener listener)
+	{
+		if (listener instanceof ServerGamePacketListenerImpl && PlayerAttachmentManager.getInstance().isClientSwitchPending((ServerGamePacketListenerImpl)listener))
+		{
+			return !playerAttach_requiresCurrentPlayer(packet);
+		}
+		return true;
+	}
+
+	private static boolean playerAttach_requiresCurrentPlayer(Packet<?> packet)
+	{
+		return packet instanceof ServerboundMovePlayerPacket || packet instanceof ServerboundMoveVehiclePacket
+				|| packet instanceof ServerboundPlayerInputPacket || packet instanceof ServerboundPlayerCommandPacket
+				|| packet instanceof ServerboundPaddleBoatPacket || packet instanceof ServerboundPlayerAbilitiesPacket
+				|| packet instanceof ServerboundPlayerActionPacket || packet instanceof ServerboundInteractPacket
+				|| packet instanceof ServerboundUseItemOnPacket || packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundSwingPacket
+				|| packet instanceof ServerboundSetCarriedItemPacket || packet instanceof ServerboundPickItemPacket
+				|| packet instanceof ServerboundContainerClickPacket || packet instanceof ServerboundContainerButtonClickPacket
+				|| packet instanceof ServerboundContainerClosePacket || packet instanceof ServerboundContainerAckPacket
+				|| packet instanceof ServerboundSetCreativeModeSlotPacket || packet instanceof ServerboundPlaceRecipePacket
+				|| packet instanceof ServerboundRecipeBookUpdatePacket || packet instanceof ServerboundRenameItemPacket
+				|| packet instanceof ServerboundSelectTradePacket || packet instanceof ServerboundSetBeaconPacket
+				|| packet instanceof ServerboundEditBookPacket || packet instanceof ServerboundSignUpdatePacket
+				|| packet instanceof ServerboundSetCommandBlockPacket || packet instanceof ServerboundSetCommandMinecartPacket
+				|| packet instanceof ServerboundSetJigsawBlockPacket || packet instanceof ServerboundSetStructureBlockPacket
+				|| packet instanceof ServerboundEntityTagQuery || packet instanceof ServerboundBlockEntityTagQuery
+				|| packet instanceof ServerboundTeleportToEntityPacket
+				|| packet instanceof ServerboundClientCommandPacket && ((ServerboundClientCommandPacket)packet).getAction() == ServerboundClientCommandPacket.Action.PERFORM_RESPAWN;
+	}
+}

@@ -22,6 +22,9 @@ package carpettisaddition.mixins.rule.fakePlayerTicksLikeRealPlayer;
 
 import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.CarpetTISAdditionSettings;
+//#if MC == 11502
+import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
+//#endif
 import carpettisaddition.helpers.rule.fakePlayerTicksLikeRealPlayer.FakePlayerTicker;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -40,6 +43,14 @@ public abstract class EntityPlayerMPFakeMixin
 	)
 	private void fakePlayerTicksLikeRealPlayer_delayedPlayerEntityTick(EntityPlayerMPFake player, Operation<Void> original)
 	{
+		//#if MC == 11502
+		// The real listener already drives this player in the network phase.
+		if (PlayerAttachmentAccess.isClientControlledFakePlayer(player))
+		{
+			return;
+		}
+		//#endif
+
 		if (CarpetTISAdditionSettings.fakePlayerTicksLikeRealPlayer)
 		{
 			FakePlayerTicker.getInstance().addPlayerEntityTick(player);
