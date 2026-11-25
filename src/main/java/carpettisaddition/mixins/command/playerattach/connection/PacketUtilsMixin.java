@@ -43,7 +43,13 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
+//#if MC >= 1.16.5
+//$$ import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
+//#else
 import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
@@ -89,7 +95,13 @@ public abstract class PacketUtilsMixin
 				|| packet instanceof ServerboundContainerClickPacket || packet instanceof ServerboundContainerButtonClickPacket
 				|| packet instanceof ServerboundContainerClosePacket || packet instanceof ServerboundContainerAckPacket
 				|| packet instanceof ServerboundSetCreativeModeSlotPacket || packet instanceof ServerboundPlaceRecipePacket
-				|| packet instanceof ServerboundRecipeBookUpdatePacket || packet instanceof ServerboundRenameItemPacket
+				//#if MC >= 1.16.5
+				//$$ || packet instanceof ServerboundRecipeBookChangeSettingsPacket || packet instanceof ServerboundRecipeBookSeenRecipePacket
+				//$$ || packet instanceof ServerboundJigsawGeneratePacket
+				//#else
+				|| packet instanceof ServerboundRecipeBookUpdatePacket
+				//#endif
+				|| packet instanceof ServerboundRenameItemPacket
 				|| packet instanceof ServerboundSelectTradePacket || packet instanceof ServerboundSetBeaconPacket
 				|| packet instanceof ServerboundEditBookPacket || packet instanceof ServerboundSignUpdatePacket
 				|| packet instanceof ServerboundSetCommandBlockPacket || packet instanceof ServerboundSetCommandMinecartPacket

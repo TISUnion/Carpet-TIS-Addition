@@ -29,6 +29,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.level.ServerPlayer;
 
+//#if MC >= 1.16.5
+//$$ import net.minecraft.Util;
+//#endif
+
 /** Validates command arguments and reports attachment request results. */
 public final class PlayerAttachCommand
 {
@@ -72,10 +76,10 @@ public final class PlayerAttachCommand
 			switch (result)
 			{
 				case ATTACHED:
-					originalPlayer.sendMessage(new TextComponent("Attached to " + fakePlayer.getGameProfile().getName() + ". Use /player " + originalPlayer.getGameProfile().getName() + " detach to return."));
+					sendFeedback(originalPlayer, "Attached to " + fakePlayer.getGameProfile().getName() + ". Use /player " + originalPlayer.getGameProfile().getName() + " detach to return.");
 					break;
 				case CANCELLED:
-					originalPlayer.sendMessage(new TextComponent("Attachment cancelled: a player is no longer available or you have started driving a vehicle."));
+					sendFeedback(originalPlayer, "Attachment cancelled: a player is no longer available or you have started driving a vehicle.");
 					break;
 			}
 		});
@@ -95,6 +99,15 @@ public final class PlayerAttachCommand
 
 		manager.scheduleDetachForPlayer(originalPlayer);
 		return 1;
+	}
+
+	static void sendFeedback(ServerPlayer player, String message)
+	{
+		//#if MC >= 1.16.5
+		//$$ player.sendMessage(new TextComponent(message), Util.NIL_UUID);
+		//#else
+		player.sendMessage(new TextComponent(message));
+		//#endif
 	}
 
 	private static CommandSyntaxException commandError(String message)

@@ -26,9 +26,19 @@ import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
+//#if MC >= 1.16.5
+//$$ import net.minecraft.core.RegistryAccess;
+//$$ import org.spongepowered.asm.mixin.gen.Accessor;
+//#endif
+
 @Mixin(PlayerList.class)
 public interface PlayerListAccessor
 {
+	//#if MC >= 1.16.5
+	//$$ @Accessor("registryHolder")
+	//$$ RegistryAccess.RegistryHolder getRegistryHolder$TISCM();
+	//#endif
+
 	@Invoker("updateEntireScoreboard")
 	void invokeUpdateEntireScoreboard$TISCM(ServerScoreboard scoreboard, ServerPlayer player);
 }

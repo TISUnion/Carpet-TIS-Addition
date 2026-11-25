@@ -33,7 +33,11 @@ public abstract class ServerLevelMixin
 {
 	@ModifyArg(
 			method = "mayInteract",
+			//#if MC >= 1.16.5
+			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;isUnderSpawnProtection(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z"),
+			//#else
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;isUnderSpawnProtection(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z"),
+			//#endif
 			index = 2
 	)
 	private Player playerAttach_checkSpawnProtectionForAccount(Player player)

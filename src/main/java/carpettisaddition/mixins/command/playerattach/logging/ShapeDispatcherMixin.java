@@ -22,7 +22,7 @@ package carpettisaddition.mixins.command.playerattach.logging;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//#if MC == 11502
+//#if MC >= 1.15.2 && MC <= 1.16.5
 import carpet.script.utils.ShapeDispatcher;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -35,7 +35,7 @@ import java.util.List;
 @Mixin(ShapeDispatcher.class)
 public abstract class ShapeDispatcherMixin
 {
-	// Carpet 1.4.8 splits recipients into modded clients (first add) and vanilla particle recipients (second add).
+	// Carpet splits recipients into modded clients (first add) and vanilla particle recipients (second add).
 	@WrapOperation(method = "sendShape", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", ordinal = 1), remap = false)
 	private static boolean playerAttach_routeVanillaParticles(List<ServerPlayer> list, Object value, Operation<Boolean> original)
 	{

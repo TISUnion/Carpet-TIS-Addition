@@ -20,7 +20,6 @@
 
 package carpettisaddition.commands.playerattach;
 
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -112,7 +111,7 @@ public final class PlayerAttachmentManager
 					if (session.getClientListener().connection.isConnected())
 					{
 						session.detachAndResynchronizeOriginalPlayer();
-						session.getOriginalPlayer().sendMessage(new TextComponent("Detached from " + session.getFakePlayer().getGameProfile().getName() + "."));
+						PlayerAttachCommand.sendFeedback(session.getOriginalPlayer(), "Detached from " + session.getFakePlayer().getGameProfile().getName() + ".");
 					}
 					else
 					{

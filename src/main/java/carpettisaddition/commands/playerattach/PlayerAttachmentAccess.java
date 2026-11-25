@@ -32,7 +32,7 @@ public final class PlayerAttachmentAccess
 
 	public static ServerPlayer getAccountPlayer(ServerPlayer player)
 	{
-		//#if MC == 11502
+		//#if MC >= 1.15.2 && MC <= 1.16.5
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 		//#else
 		//$$ return player;
@@ -42,7 +42,7 @@ public final class PlayerAttachmentAccess
 	/** Unwraps the original player's temporary listener during attachment. */
 	public static ServerGamePacketListenerImpl getClientListener(ServerGamePacketListenerImpl listener)
 	{
-		//#if MC == 11502
+		//#if MC >= 1.15.2 && MC <= 1.16.5
 		if (listener instanceof DetachedPlayerNetworkHandler)
 		{
 			return ((DetachedPlayerNetworkHandler)listener).getClientListener();
@@ -53,7 +53,7 @@ public final class PlayerAttachmentAccess
 
 	public static boolean isClientControlledFakePlayer(ServerPlayer player)
 	{
-		//#if MC == 11502
+		//#if MC >= 1.15.2 && MC <= 1.16.5
 		return PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
 		//#else
 		//$$ return false;

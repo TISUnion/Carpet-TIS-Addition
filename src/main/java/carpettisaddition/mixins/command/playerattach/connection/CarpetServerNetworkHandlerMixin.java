@@ -22,7 +22,7 @@ package carpettisaddition.mixins.command.playerattach.connection;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//#if MC == 11502
+//#if MC >= 1.15.2 && MC <= 1.16.5
 import carpet.network.ServerNetworkHandler;
 import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -45,7 +45,12 @@ public abstract class CarpetServerNetworkHandlerMixin
 	}
 
 	@ModifyExpressionValue(
+			//#if MC >= 1.16.5
+			//$$ method = {"onHello", "handleClientCommand", "updateRuleWithConnectedClients", "updateTickSpeedToConnectedPlayers",
+			//$$ 		"updateFrozenStateToConnectedPlayers", "updateSuperHotStateToConnectedPlayers", "updateTickPlayerActiveTimeoutToConnectedPlayers"},
+			//#else
 			method = {"onHello", "handleClientCommand", "updateRuleWithConnectedClients", "updateTickSpeedToConnectedPlayers"},
+			//#endif
 			at = @At(value = "FIELD", target = "Lnet/minecraft/server/level/ServerPlayer;connection:Lnet/minecraft/server/network/ServerGamePacketListenerImpl;")
 	)
 	private static ServerGamePacketListenerImpl playerAttach_deliverCarpetProtocolUpdate(ServerGamePacketListenerImpl listener)

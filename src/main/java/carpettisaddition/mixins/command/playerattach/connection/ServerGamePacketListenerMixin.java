@@ -53,11 +53,67 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
+//#if MC == 1.16.5
+//$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+//$$ import net.minecraft.network.protocol.PacketUtils;
+//$$ import net.minecraft.network.protocol.game.ServerGamePacketListener;
+//$$ import net.minecraft.server.network.TextFilter;
+//$$ import org.spongepowered.asm.mixin.Final;
+//$$ import org.spongepowered.asm.mixin.Shadow;
+//$$ import org.spongepowered.asm.mixin.injection.Coerce;
+//$$
+//$$ import java.util.List;
+//$$ import java.util.function.Consumer;
+//#endif
+
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerMixin
 {
+	//#if MC == 1.16.5
+	//$$ @Shadow @Final private MinecraftServer server;
+	//$$
+	//$$ // The account already joined its filter on the real connection.
+	//$$ @WrapWithCondition(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/TextFilter;join()V"))
+	//$$ private boolean playerAttach_joinFilterOnLogin(TextFilter filter)
+	//$$ {
+	//$$ 	return !((Object)this instanceof DetachedPlayerNetworkHandler);
+	//$$ }
+	//$$
+	//$$ // Text filtering can enqueue work without going through PacketUtils in 1.16.
+	//$$ @Inject(method = {"handleChat(Lnet/minecraft/network/protocol/game/ServerboundChatPacket;)V", "handleEditBook", "handleSignUpdate"}, at = @At("HEAD"))
+	//$$ private void playerAttach_scheduleTextInput(@Coerce Packet<ServerGamePacketListener> packet, CallbackInfo ci)
+	//$$ {
+	//$$ 	PacketUtils.ensureRunningOnSameThread(packet, (ServerGamePacketListenerImpl)(Object)this, this.server);
+	//$$ }
+	//$$
+	//$$ @ModifyReceiver(method = "filterTextPacket(Ljava/lang/Object;Ljava/util/function/Consumer;Ljava/util/function/BiFunction;)V",
+	//$$ 		at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getTextFilter()Lnet/minecraft/server/network/TextFilter;"))
+	//$$ private ServerPlayer playerAttach_filterTextForAccount(ServerPlayer player)
+	//$$ {
+	//$$ 	return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
+	//$$ }
+	//$$
+	//$$ // A book or sign can finish filtering after control has switched to the other player.
+	//$$ @ModifyVariable(method = "filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V", at = @At("HEAD"), argsOnly = true)
+	//$$ private Consumer<List<String>> playerAttach_checkFilteredGameInput(Consumer<List<String>> apply)
+	//$$ {
+	//$$ 	ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
+	//$$ 	ServerPlayer player = listener.player;
+	//$$ 	return lines -> {
+	//$$ 		if (listener.player == player && !PlayerAttachmentManager.getInstance().isClientSwitchPending(listener))
+	//$$ 		{
+	//$$ 			apply.accept(lines);
+	//$$ 		}
+	//$$ 	};
+	//$$ }
+	//#endif
+
 	@ModifyExpressionValue(
+			//#if MC >= 1.16.5
+			//$$ method = {"handleChat(Ljava/lang/String;)V", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
+			//#else
 			method = {"handleChat", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
+			//#endif
 			at = @At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;")
 	)
 	private ServerPlayer playerAttach_useAccountIdentity(ServerPlayer player)
@@ -147,9 +203,17 @@ public abstract class ServerGamePacketListenerMixin
 
 	@ModifyReceiver(
 			method = {"handleSetCommandBlock", "handleSetCommandMinecart"},
+			//#if MC >= 1.16.5
+			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;Ljava/util/UUID;)V")
+			//#else
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;)V")
+			//#endif
 	)
+	//#if MC >= 1.16.5
+	//$$ private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(ServerPlayer player, Component message, UUID sender)
+	//#else
 	private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(ServerPlayer player, Component message)
+	//#endif
 	{
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}

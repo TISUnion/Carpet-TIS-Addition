@@ -50,17 +50,23 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.storage.LevelData;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+
+//#if MC >= 1.16.5
+//$$ import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
+//$$ import net.minecraft.world.level.biome.BiomeManager;
+//#else
+import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.storage.LevelData;
+//#endif
 
 /** Rebuilds the controlling client's player and world state. */
 public final class PlayerAttachmentClientInitializer
@@ -102,18 +108,30 @@ public final class PlayerAttachmentClientInitializer
 	{
 		PlayerList playerList = player.server.getPlayerList();
 		ServerLevel level = player.getLevel();
-		LevelData levelData = level.getLevelData();
 		GameRules rules = level.getGameRules();
 		GameType gameType = player.gameMode.getGameModeForPlayer();
-		long seed = LevelData.obfuscateSeed(levelData.getSeed());
+		//#if MC >= 1.16.5
+		//$$ long seed = BiomeManager.obfuscateSeed(level.getSeed());
+		//$$ GameType previousMode = player.gameMode.getPreviousGameModeForPlayer();
+		//$$
+		//$$ // Respawn resets the loading state even when the dimension key stays the same.
+		//$$ player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, previousMode, seed, level.getLevelData().isHardcore(), player.server.levelKeys(),
+		//$$ 		((PlayerListAccessor)playerList).getRegistryHolder$TISCM(), level.dimensionType(), level.dimension(), playerList.getMaxPlayers(), playerList.getViewDistance(),
+		//$$ 		rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat()));
+		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionType(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
+		//$$ // Login clears the remote client's static tag bindings.
+		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags()));
+		//#else
+		long seed = LevelData.obfuscateSeed(level.getLevelData().getSeed());
 		DimensionType temporaryDimension = player.dimension == DimensionType.OVERWORLD ? DimensionType.NETHER : DimensionType.OVERWORLD;
 
 		// Login assigns the entity ID. A dimension change rebuilds the world and resets the client's loading state.
-		player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, seed, levelData.isHardcore(), temporaryDimension, playerList.getMaxPlayers(),
-				levelData.getGeneratorType(), playerList.getViewDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN)));
-		player.connection.send(new ClientboundRespawnPacket(player.dimension, seed, levelData.getGeneratorType(), gameType));
+		player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, seed, level.getLevelData().isHardcore(), temporaryDimension, playerList.getMaxPlayers(),
+				level.getLevelData().getGeneratorType(), playerList.getViewDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN)));
+		player.connection.send(new ClientboundRespawnPacket(player.dimension, seed, level.getLevelData().getGeneratorType(), gameType));
+		//#endif
 
-		player.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+		player.connection.send(new ClientboundChangeDifficultyPacket(level.getLevelData().getDifficulty(), level.getLevelData().isDifficultyLocked()));
 		playerList.sendLevelInfo(player, level);
 		((PlayerListAccessor)playerList).invokeUpdateEntireScoreboard$TISCM(level.getScoreboard(), player);
 	}
@@ -152,7 +170,11 @@ public final class PlayerAttachmentClientInitializer
 		entityDataAccessor.setPackedItems$TISCM(player.getEntityData().getAll());
 		player.connection.send(entityData);
 
+		//#if MC >= 1.16.5
+		//$$ player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
+		//#else
 		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), ((ModifiableAttributeMap) player.getAttributes()).getSyncableAttributes()));
+		//#endif
 		for (MobEffectInstance effect : player.getActiveEffects())
 		{
 			player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect));
@@ -168,7 +190,11 @@ public final class PlayerAttachmentClientInitializer
 		Set<ResourceLocation> recipes = new HashSet<>(previousBook.getKnown$TISCM());
 		recipes.addAll(previousBook.getHighlight$TISCM());
 
+		//#if MC >= 1.16.5
+		//$$ player.connection.send(new ClientboundRecipePacket(ClientboundRecipePacket.State.REMOVE, recipes, Collections.emptySet(), player.getRecipeBook().getBookSettings()));
+		//#else
 		player.connection.send(new ClientboundRecipePacket(ClientboundRecipePacket.State.REMOVE, recipes, Collections.emptySet(), false, false, false, false));
+		//#endif
 		player.getRecipeBook().sendInitialRecipeBook(player);
 	}
 

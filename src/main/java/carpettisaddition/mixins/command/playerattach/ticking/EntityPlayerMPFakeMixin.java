@@ -34,6 +34,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 1.16.5
+//$$ import org.spongepowered.asm.mixin.injection.Desc;
+//#endif
+
 @Mixin(EntityPlayerMPFake.class)
 public abstract class EntityPlayerMPFakeMixin
 {
@@ -73,13 +77,23 @@ public abstract class EntityPlayerMPFakeMixin
 		}
 	}
 
+	//#if MC >= 1.16.5
+	//$$ // Both Carpet kill overloads reach kill(Component) before scheduling logout.
+	//$$ @Inject(target = @Desc(value = "kill", args = Component.class), at = @At("HEAD"), cancellable = true, remap = false)
+	//$$ private void playerAttach_scheduleDetachBeforeFakePlayerRemoval(Component reason, CallbackInfo ci)
+	//#else
 	@Inject(method = "kill", at = @At("HEAD"), cancellable = true)
 	private void playerAttach_scheduleDetachBeforeFakePlayerRemoval(CallbackInfo ci)
+	//#endif
 	{
 		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
 		{
 			EntityPlayerMPFake player = (EntityPlayerMPFake)(Object)this;
+			//#if MC >= 1.16.5
+			//$$ PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.kill(reason));
+			//#else
 			PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, player::kill);
+			//#endif
 			ci.cancel();
 		}
 	}

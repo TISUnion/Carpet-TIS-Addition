@@ -22,7 +22,7 @@ package carpettisaddition.mixins.command.playerattach.tracking;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//#if MC == 11502
+//#if MC >= 1.15.2 && MC <= 1.16.5
 import carpettisaddition.commands.playerattach.PlayerAttachmentCamera;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.server.level.ServerPlayer;
