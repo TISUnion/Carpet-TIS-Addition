@@ -42,7 +42,7 @@ public abstract class PlayerMixin
 		{
 			return false;
 		}
-		//#if MC == 1.16.5
+		//#if MC >= 1.16.5 && MC <= 1.17.1
 		//$$ // Carpet excludes fake players from the client knockback path in Player.attack.
 		//$$ if (target instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)target))
 		//$$ {

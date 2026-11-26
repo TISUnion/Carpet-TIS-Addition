@@ -32,8 +32,10 @@ public interface ClientboundPlayerInfoPacketAccessor
 	@Accessor("action")
 	ClientboundPlayerInfoPacket.Action getAction$TISCM();
 
+	//#if MC < 1.17.1
 	@Accessor("action")
 	void setAction$TISCM(ClientboundPlayerInfoPacket.Action action);
+	//#endif
 
 	@Accessor("entries")
 	List<ClientboundPlayerInfoPacket.PlayerUpdate> getEntries$TISCM();

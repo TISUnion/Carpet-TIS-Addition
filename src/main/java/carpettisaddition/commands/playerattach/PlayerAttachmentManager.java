@@ -80,7 +80,7 @@ public final class PlayerAttachmentManager
 		this.enqueueAttachmentRequest(originalPlayer.server, () -> {
 			try
 			{
-				if (!clientListener.connection.isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected() || fakePlayer.removed
+				if (!clientListener.connection.isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
 						|| !originalPlayer.isAlive() || !fakePlayer.isAlive() || this.sessionsByPlayer.containsKey(fakePlayer)
 						|| this.isDrivingVehicle(originalPlayer))
 				{

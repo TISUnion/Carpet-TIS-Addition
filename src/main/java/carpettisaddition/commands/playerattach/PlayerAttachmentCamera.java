@@ -20,7 +20,11 @@
 
 package carpettisaddition.commands.playerattach;
 
+import net.minecraft.world.entity.Entity;
+
 public interface PlayerAttachmentCamera
 {
 	void syncCameraWhenTracked$TISCM();
+
+	void sendCameraAfterSpawn$TISCM(Entity entity);
 }

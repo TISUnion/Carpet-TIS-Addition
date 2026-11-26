@@ -38,9 +38,15 @@ final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewriter<Clie
 	ClientboundPlayerInfoPacket rewrite(ClientboundPlayerInfoPacket packet, PlayerAttachmentSession session)
 	{
 		ClientboundPlayerInfoPacketAccessor source = (ClientboundPlayerInfoPacketAccessor)packet;
+		//#if MC >= 1.17.1
+		//$$ ClientboundPlayerInfoPacket copy = new ClientboundPlayerInfoPacket(source.getAction$TISCM());
+		//#else
 		ClientboundPlayerInfoPacket copy = new ClientboundPlayerInfoPacket();
+		//#endif
 		ClientboundPlayerInfoPacketAccessor destination = (ClientboundPlayerInfoPacketAccessor)copy;
+		//#if MC < 1.17.1
 		destination.setAction$TISCM(source.getAction$TISCM());
+		//#endif
 
 		for (ClientboundPlayerInfoPacket.PlayerUpdate entry : source.getEntries$TISCM())
 		{
@@ -53,7 +59,11 @@ final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewriter<Clie
 				profile = mappedProfile;
 			}
 
+			//#if MC >= 1.17.1
+			//$$ destination.getEntries$TISCM().add(new ClientboundPlayerInfoPacket.PlayerUpdate(profile, entry.getLatency(), entry.getGameMode(), entry.getDisplayName()));
+			//#else
 			destination.getEntries$TISCM().add(copy.new PlayerUpdate(profile, entry.getLatency(), entry.getGameMode(), entry.getDisplayName()));
+			//#endif
 		}
 		return copy;
 	}

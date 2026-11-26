@@ -237,6 +237,7 @@
     "command.playerattach.ticking.EntityPlayerMPFakeMixin",
     "command.playerattach.ticking.ServerPlayerMixin",
     "command.playerattach.tracking.ChunkMapAccessor",
+    "command.playerattach.tracking.ServerEntityMixin",
     "command.playerattach.tracking.ServerPlayerAccessor",
     "command.playerattach.tracking.ServerPlayerCameraMixin",
     "command.playerattach.tracking.TrackedEntityAccessor",

@@ -27,7 +27,9 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQuery;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
+//#if MC < 1.17.1
 import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -93,7 +95,10 @@ public abstract class PacketUtilsMixin
 				|| packet instanceof ServerboundUseItemOnPacket || packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundSwingPacket
 				|| packet instanceof ServerboundSetCarriedItemPacket || packet instanceof ServerboundPickItemPacket
 				|| packet instanceof ServerboundContainerClickPacket || packet instanceof ServerboundContainerButtonClickPacket
-				|| packet instanceof ServerboundContainerClosePacket || packet instanceof ServerboundContainerAckPacket
+				|| packet instanceof ServerboundContainerClosePacket
+				//#if MC < 1.17.1
+				|| packet instanceof ServerboundContainerAckPacket
+				//#endif
 				|| packet instanceof ServerboundSetCreativeModeSlotPacket || packet instanceof ServerboundPlaceRecipePacket
 				//#if MC >= 1.16.5
 				//$$ || packet instanceof ServerboundRecipeBookChangeSettingsPacket || packet instanceof ServerboundRecipeBookSeenRecipePacket

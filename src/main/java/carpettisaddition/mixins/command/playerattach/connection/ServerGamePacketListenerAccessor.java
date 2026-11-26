@@ -48,6 +48,8 @@ public interface ServerGamePacketListenerAccessor
 	@Accessor("lastVehicle")
 	void setLastVehicle$TISCM(Entity entity);
 
+	//#if MC < 1.17.1
 	@Accessor("expectedAcks")
 	Int2ShortMap getExpectedAcks$TISCM();
+	//#endif
 }

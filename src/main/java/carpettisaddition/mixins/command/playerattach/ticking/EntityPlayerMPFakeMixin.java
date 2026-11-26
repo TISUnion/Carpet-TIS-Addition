@@ -53,6 +53,15 @@ public abstract class EntityPlayerMPFakeMixin
 		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
 	}
 
+	//#if MC == 1.17.1
+	//$$ // The real listener clears the dimension-change flag when the client confirms its teleport.
+	//$$ @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lcarpet/patches/EntityPlayerMPFake;hasChangedDimension()V"))
+	//$$ private boolean playerAttach_waitForClientTeleport(EntityPlayerMPFake player)
+	//$$ {
+	//$$ 	return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
+	//$$ }
+	//$$
+	//#endif
 	// Carpet's kill task reads this.connection when it runs, possibly after an attachment.
 	@WrapWithCondition(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/chat/Component;)V"))
 	private boolean playerAttach_deferQueuedLogout(ServerGamePacketListenerImpl listener, Component reason)

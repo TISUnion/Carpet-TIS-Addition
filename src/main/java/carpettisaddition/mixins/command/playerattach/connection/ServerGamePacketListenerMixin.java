@@ -53,7 +53,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
-//#if MC == 1.16.5
+//#if MC >= 1.16.5 && MC <= 1.17.1
 //$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 //$$ import net.minecraft.network.protocol.PacketUtils;
 //$$ import net.minecraft.network.protocol.game.ServerGamePacketListener;
@@ -69,7 +69,7 @@ import java.util.UUID;
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerMixin
 {
-	//#if MC == 1.16.5
+	//#if MC >= 1.16.5 && MC <= 1.17.1
 	//$$ @Shadow @Final private MinecraftServer server;
 	//$$
 	//$$ // The account already joined its filter on the real connection.
@@ -79,7 +79,7 @@ public abstract class ServerGamePacketListenerMixin
 	//$$ 	return !((Object)this instanceof DetachedPlayerNetworkHandler);
 	//$$ }
 	//$$
-	//$$ // Text filtering can enqueue work without going through PacketUtils in 1.16.
+	//$$ // Text filtering can enqueue work without going through PacketUtils.
 	//$$ @Inject(method = {"handleChat(Lnet/minecraft/network/protocol/game/ServerboundChatPacket;)V", "handleEditBook", "handleSignUpdate"}, at = @At("HEAD"))
 	//$$ private void playerAttach_scheduleTextInput(@Coerce Packet<ServerGamePacketListener> packet, CallbackInfo ci)
 	//$$ {
@@ -95,7 +95,7 @@ public abstract class ServerGamePacketListenerMixin
 	//$$
 	//$$ // A book or sign can finish filtering after control has switched to the other player.
 	//$$ @ModifyVariable(method = "filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V", at = @At("HEAD"), argsOnly = true)
-	//$$ private Consumer<List<String>> playerAttach_checkFilteredGameInput(Consumer<List<String>> apply)
+	//$$ private <T> Consumer<List<T>> playerAttach_checkFilteredGameInput(Consumer<List<T>> apply)
 	//$$ {
 	//$$ 	ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
 	//$$ 	ServerPlayer player = listener.player;
@@ -109,7 +109,10 @@ public abstract class ServerGamePacketListenerMixin
 	//#endif
 
 	@ModifyExpressionValue(
-			//#if MC >= 1.16.5
+			//#if MC >= 1.17.1
+			//$$ // method_33798 selects the filtered chat message for each recipient.
+			//$$ method = {"handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V", "method_33798", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
+			//#elseif MC >= 1.16.5
 			//$$ method = {"handleChat(Ljava/lang/String;)V", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
 			//#else
 			method = {"handleChat", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
@@ -147,13 +150,17 @@ public abstract class ServerGamePacketListenerMixin
 		server.execute(() -> {
 			if (listener.connection.isConnected())
 			{
-				ServerboundCustomPayloadPacket copy = new ServerboundCustomPayloadPacket();
-				CustomPayloadC2SPacketAccessor fields = (CustomPayloadC2SPacketAccessor)copy;
-				fields.setChannel$TISCM(CarpetClient.CARPET_CHANNEL);
 				FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.wrappedBuffer(payload));
 				try
 				{
+					//#if MC >= 1.17.1
+					//$$ ServerboundCustomPayloadPacket copy = new ServerboundCustomPayloadPacket(CarpetClient.CARPET_CHANNEL, data);
+					//#else
+					ServerboundCustomPayloadPacket copy = new ServerboundCustomPayloadPacket();
+					CustomPayloadC2SPacketAccessor fields = (CustomPayloadC2SPacketAccessor)copy;
+					fields.setChannel$TISCM(CarpetClient.CARPET_CHANNEL);
 					fields.setData$TISCM(data);
+					//#endif
 					original.call(copy);
 				}
 				finally

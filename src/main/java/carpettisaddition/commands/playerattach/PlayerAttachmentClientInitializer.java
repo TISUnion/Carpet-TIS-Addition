@@ -20,7 +20,7 @@
 
 package carpettisaddition.commands.playerattach;
 
-import carpettisaddition.mixins.command.playerattach.connection.ClientboundSetEntityDataPacketAccessor;
+import carpettisaddition.commands.playerattach.packet.SetEntityDataPacketRewriter;
 import carpettisaddition.mixins.command.playerattach.connection.ServerGamePacketListenerAccessor;
 import carpettisaddition.mixins.command.playerattach.initialization.CooldownInstanceAccessor;
 import carpettisaddition.mixins.command.playerattach.initialization.ItemCooldownsAccessor;
@@ -33,11 +33,14 @@ import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
+//#if MC >= 1.17.1
+//$$ import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
+//#else
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
+//#endif
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
@@ -83,7 +86,9 @@ public final class PlayerAttachmentClientInitializer
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;
 		resetPlayerMovementAndContainerChecks(clientListener);
+		//#if MC < 1.17.1
 		((ServerPlayerAccessor)controlledPlayer).getEntitiesToRemove$TISCM().clear();
+		//#endif
 
 		sendWorldInitialization(controlledPlayer);
 		clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, controlledPlayer, previousPlayer));
@@ -91,12 +96,20 @@ public final class PlayerAttachmentClientInitializer
 		((PlayerAttachmentCamera)controlledPlayer).syncCameraWhenTracked$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
 
+		//#if MC >= 1.17.1
+		//$$ clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.getYRot(), controlledPlayer.getXRot());
+		//#else
 		clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.yRot, controlledPlayer.xRot);
+		//#endif
 		clientListener.send(new ClientboundSetEntityMotionPacket(controlledPlayer));
 
 		if (!controlledPlayer.isAlive())
 		{
+			//#if MC >= 1.17.1
+			//$$ clientListener.send(new ClientboundPlayerCombatKillPacket(controlledPlayer.getCombatTracker(), controlledPlayer.getCombatTracker().getDeathMessage()));
+			//#else
 			clientListener.send(new ClientboundPlayerCombatPacket(controlledPlayer.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, controlledPlayer.getCombatTracker().getDeathMessage()));
+			//#endif
 		}
 	}
 
@@ -120,7 +133,11 @@ public final class PlayerAttachmentClientInitializer
 		//$$ 		rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat()));
 		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionType(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
 		//$$ // Login clears the remote client's static tag bindings.
+		//#if MC >= 1.17.1
+		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags().serializeToNetwork(player.server.registryAccess())));
+		//#else
 		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags()));
+		//#endif
 		//#else
 		long seed = LevelData.obfuscateSeed(level.getLevelData().getSeed());
 		DimensionType temporaryDimension = player.dimension == DimensionType.OVERWORLD ? DimensionType.NETHER : DimensionType.OVERWORLD;
@@ -143,7 +160,11 @@ public final class PlayerAttachmentClientInitializer
 	private static void sendControlledPlayerState(ServerPlayer player, ServerPlayer previousPlayer)
 	{
 		PlayerList playerList = player.server.getPlayerList();
+		//#if MC >= 1.17.1
+		//$$ player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
+		//#else
 		player.connection.send(new ClientboundPlayerAbilitiesPacket(player.abilities));
+		//#endif
 		playerList.sendPlayerPermissionLevel(player);
 
 		// Vanilla sends dirty statistics when the client next requests them.
@@ -164,11 +185,7 @@ public final class PlayerAttachmentClientInitializer
 	 */
 	private static void sendEntityState(ServerPlayer player)
 	{
-		ClientboundSetEntityDataPacket entityData = new ClientboundSetEntityDataPacket();
-		ClientboundSetEntityDataPacketAccessor entityDataAccessor = (ClientboundSetEntityDataPacketAccessor) entityData;
-		entityDataAccessor.setId$TISCM(player.getId());
-		entityDataAccessor.setPackedItems$TISCM(player.getEntityData().getAll());
-		player.connection.send(entityData);
+		player.connection.send(SetEntityDataPacketRewriter.createPacket(player.getId(), player.getEntityData().getAll()));
 
 		//#if MC >= 1.16.5
 		//$$ player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
@@ -227,21 +244,27 @@ public final class PlayerAttachmentClientInitializer
 		accessor.setClientVehicleIsFloating$TISCM(false);
 		accessor.setAboveGroundVehicleTickCount$TISCM(0);
 		accessor.setLastVehicle$TISCM(null);
+		//#if MC < 1.17.1
 		accessor.getExpectedAcks$TISCM().clear();
+		//#endif
 		listener.resetPosition();
 	}
 
 	/**
 	 * Reference: {@link ChunkMap#removeEntity}. Remove the player's subscriptions while keeping the entity visible to other players.
 	 */
-	static void removePlayerFromChunkAndEntityTracking(ServerPlayer player)
+	static void removePlayerFromEntityTracking(ServerPlayer player)
 	{
 		ChunkMapAccessor chunkMap = (ChunkMapAccessor)player.getLevel().getChunkSource().chunkMap;
 		for (Object tracker : chunkMap.getEntityTrackers$TISCM().values())
 		{
 			((TrackedEntityAccessor)tracker).invokeRemovePlayer$TISCM(player);
 		}
-		chunkMap.invokeUpdatePlayerStatus$TISCM(player, false);
+	}
+
+	static void removePlayerFromChunkTracking(ServerPlayer player)
+	{
+		((ChunkMapAccessor)player.getLevel().getChunkSource().chunkMap).invokeUpdatePlayerStatus$TISCM(player, false);
 	}
 
 	/**

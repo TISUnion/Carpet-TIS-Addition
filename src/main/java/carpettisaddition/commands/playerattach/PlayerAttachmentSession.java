@@ -77,7 +77,12 @@ public final class PlayerAttachmentSession
 		clearPlayerMovementInput(this.originalPlayer);
 		clearPlayerMovementInput(this.fakePlayer);
 
-		PlayerAttachmentClientInitializer.removePlayerFromChunkAndEntityTracking(this.fakePlayer);
+		PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.fakePlayer);
+		//#if MC >= 1.17.1
+		//$$ // TrackedEntity.seenBy stores the connection being transferred, even across dimensions.
+		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
+		//#endif
+		PlayerAttachmentClientInitializer.removePlayerFromChunkTracking(this.fakePlayer);
 		this.removeClientPlayerListEntries();
 
 		manager.registerSession(this);
@@ -96,7 +101,10 @@ public final class PlayerAttachmentSession
 		this.fakePlayer.stopUsingItem();
 		clearPlayerMovementInput(this.fakePlayer);
 
-		PlayerAttachmentClientInitializer.removePlayerFromChunkAndEntityTracking(this.originalPlayer);
+		//#if MC < 1.17.1
+		PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
+		//#endif
+		PlayerAttachmentClientInitializer.removePlayerFromChunkTracking(this.originalPlayer);
 		this.removeClientPlayerListEntries();
 
 		this.restorePlayerConnections();
@@ -106,6 +114,10 @@ public final class PlayerAttachmentSession
 
 	public void restorePlayerConnections()
 	{
+		//#if MC >= 1.17.1
+		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
+		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.fakePlayer);
+		//#endif
 		PlayerAttachmentManager.getInstance().unregisterSession(this);
 		this.originalPlayer.connection = this.clientListener;
 		this.fakePlayer.connection = this.fakePlayerListener;
@@ -125,7 +137,11 @@ public final class PlayerAttachmentSession
 	public void tickOriginalPlayer()
 	{
 		this.originalPlayer.doTick();
+		//#if MC >= 1.17.1
+		//$$ if (!this.originalPlayer.isRemoved() && this.originalPlayer.connection instanceof DetachedPlayerNetworkHandler)
+		//#else
 		if (!this.originalPlayer.removed && this.originalPlayer.connection instanceof DetachedPlayerNetworkHandler)
+		//#endif
 		{
 			this.originalPlayer.connection.resetPosition();
 			this.originalPlayer.getLevel().getChunkSource().move(this.originalPlayer);

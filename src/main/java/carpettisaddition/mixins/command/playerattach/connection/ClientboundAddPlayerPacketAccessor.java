@@ -22,6 +22,9 @@ package carpettisaddition.mixins.command.playerattach.connection;
 
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 import org.spongepowered.asm.mixin.Mixin;
+//#if MC >= 1.17.1
+//$$ import org.spongepowered.asm.mixin.Mutable;
+//#endif
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.UUID;
@@ -32,6 +35,9 @@ public interface ClientboundAddPlayerPacketAccessor
 	@Accessor("playerId")
 	UUID getPlayerId$TISCM();
 
+	//#if MC >= 1.17.1
+	//$$ @Mutable
+	//#endif
 	@Accessor("playerId")
 	void setPlayerId$TISCM(UUID uuid);
 }

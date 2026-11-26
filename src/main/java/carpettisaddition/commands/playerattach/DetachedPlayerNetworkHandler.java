@@ -20,7 +20,11 @@
 
 package carpettisaddition.commands.playerattach;
 
+//#if MC >= 1.17.1
+//$$ import carpet.patches.FakeClientConnection;
+//#else
 import carpet.patches.NetworkManagerFake;
+//#endif
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import io.netty.util.concurrent.ImmediateEventExecutor;
@@ -63,9 +67,15 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	}
 
 	@Override
+	//#if MC >= 1.17.1
+	//$$ public void teleport(double x, double y, double z, float yaw, float pitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> relatives, boolean dismount)
+	//$$ {
+	//$$ 	super.teleport(x, y, z, yaw, pitch, relatives, dismount);
+	//#else
 	public void teleport(double x, double y, double z, float yaw, float pitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> relatives)
 	{
 		super.teleport(x, y, z, yaw, pitch, relatives);
+	//#endif
 		this.resetPosition();
 		this.player.hasChangedDimension();
 		this.player.getLevel().getChunkSource().move(this.player);
@@ -89,7 +99,11 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		return packet instanceof ClientboundTabListPacket || packet instanceof ClientboundChatPacket && ((ClientboundChatPacket)packet).getType() != ChatType.GAME_INFO;
 	}
 
+	//#if MC >= 1.17.1
+	//$$ private static class DiscardingConnection extends FakeClientConnection
+	//#else
 	private static class DiscardingConnection extends NetworkManagerFake
+	//#endif
 	{
 		private final Connection realConnection;
 		private final PlayerAttachmentSession attachment;

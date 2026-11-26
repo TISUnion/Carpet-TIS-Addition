@@ -36,9 +36,11 @@ public interface ClientboundSetEntityDataPacketAccessor
 	@Accessor("packedItems")
 	List<SynchedEntityData.DataItem<?>> getPackedItems$TISCM();
 
+	//#if MC < 1.17.1
 	@Accessor("id")
 	void setId$TISCM(int id);
 
 	@Accessor("packedItems")
 	void setPackedItems$TISCM(List<SynchedEntityData.DataItem<?>> items);
+	//#endif
 }

@@ -29,6 +29,8 @@ import java.util.List;
 @Mixin(ServerPlayer.class)
 public interface ServerPlayerAccessor
 {
+	//#if MC < 1.17.1
 	@Accessor("entitiesToRemove")
 	List<Integer> getEntitiesToRemove$TISCM();
+	//#endif
 }

@@ -26,12 +26,17 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 
+//#if MC >= 1.17.1
+//$$ import io.netty.buffer.Unpooled;
+//$$ import net.minecraft.network.FriendlyByteBuf;
+//#endif
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundSetEntityDataPacket>
+public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundSetEntityDataPacket>
 {
 	SetEntityDataPacketRewriter()
 	{
@@ -75,10 +80,30 @@ final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<C
 			return packet;
 		}
 
+		return createPacket(source.getId$TISCM(), copy);
+	}
+
+	public static ClientboundSetEntityDataPacket createPacket(int id, List<SynchedEntityData.DataItem<?>> items)
+	{
+		//#if MC >= 1.17.1
+		//$$ // The entity-data constructor consumes dirty flags needed by other observers.
+		//$$ FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+		//$$ try
+		//$$ {
+		//$$ 	buffer.writeVarInt(id);
+		//$$ 	SynchedEntityData.pack(items, buffer);
+		//$$ 	return new ClientboundSetEntityDataPacket(buffer);
+		//$$ }
+		//$$ finally
+		//$$ {
+		//$$ 	buffer.release();
+		//$$ }
+		//#else
 		ClientboundSetEntityDataPacket result = new ClientboundSetEntityDataPacket();
 		ClientboundSetEntityDataPacketAccessor destination = (ClientboundSetEntityDataPacketAccessor)result;
-		destination.setId$TISCM(source.getId$TISCM());
-		destination.setPackedItems$TISCM(copy);
+		destination.setId$TISCM(id);
+		destination.setPackedItems$TISCM(items);
 		return result;
+		//#endif
 	}
 }

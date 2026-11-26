@@ -59,7 +59,7 @@ public final class PlayerAttachCommand
 			throw commandError("One of these players already has an attachment operation in progress.");
 		}
 
-		if (!originalPlayer.isAlive() || !fakePlayer.isAlive() || originalPlayer.removed || fakePlayer.removed)
+		if (!originalPlayer.isAlive() || !fakePlayer.isAlive())
 		{
 			throw commandError("Both players must be alive.");
 		}

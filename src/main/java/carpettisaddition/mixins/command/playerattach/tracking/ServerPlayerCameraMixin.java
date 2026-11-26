@@ -22,7 +22,7 @@ package carpettisaddition.mixins.command.playerattach.tracking;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//#if MC >= 1.15.2 && MC <= 1.16.5
+//#if MC >= 1.15.2 && MC <= 1.17.1
 import carpettisaddition.commands.playerattach.PlayerAttachmentCamera;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,9 +45,8 @@ public abstract class ServerPlayerCameraMixin implements PlayerAttachmentCamera
 		this.playerAttach_waitingForCamera = player.getCamera() != player;
 	}
 
-	// ServerEntity.addPairing calls cancelRemoveEntity after sending the spawn and pairing data.
-	@Inject(method = "cancelRemoveEntity", at = @At("RETURN"))
-	private void playerAttach_sendCameraAfterSpawn(Entity entity, CallbackInfo ci)
+	@Override
+	public void sendCameraAfterSpawn$TISCM(Entity entity)
 	{
 		ServerPlayer player = (ServerPlayer)(Object)this;
 		if (this.playerAttach_waitingForCamera && player.getCamera() == entity)

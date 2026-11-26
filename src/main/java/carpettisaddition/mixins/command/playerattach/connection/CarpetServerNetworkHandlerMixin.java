@@ -22,7 +22,7 @@ package carpettisaddition.mixins.command.playerattach.connection;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//#if MC >= 1.15.2 && MC <= 1.16.5
+//#if MC >= 1.15.2 && MC <= 1.17.1
 import carpet.network.ServerNetworkHandler;
 import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;

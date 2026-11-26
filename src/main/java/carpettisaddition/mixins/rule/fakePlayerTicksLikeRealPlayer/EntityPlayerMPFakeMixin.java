@@ -22,7 +22,7 @@ package carpettisaddition.mixins.rule.fakePlayerTicksLikeRealPlayer;
 
 import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.CarpetTISAdditionSettings;
-//#if MC >= 1.15.2 && MC <= 1.16.5
+//#if MC >= 1.15.2 && MC <= 1.17.1
 import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 //#endif
 import carpettisaddition.helpers.rule.fakePlayerTicksLikeRealPlayer.FakePlayerTicker;
@@ -43,7 +43,7 @@ public abstract class EntityPlayerMPFakeMixin
 	)
 	private void fakePlayerTicksLikeRealPlayer_delayedPlayerEntityTick(EntityPlayerMPFake player, Operation<Void> original)
 	{
-		//#if MC >= 1.15.2 && MC <= 1.16.5
+		//#if MC >= 1.15.2 && MC <= 1.17.1
 		// The real listener already drives this player in the network phase.
 		if (PlayerAttachmentAccess.isClientControlledFakePlayer(player))
 		{
