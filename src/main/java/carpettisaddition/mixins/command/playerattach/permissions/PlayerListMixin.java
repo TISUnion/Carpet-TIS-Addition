@@ -32,7 +32,10 @@ public abstract class PlayerListMixin
 {
 	@ModifyReceiver(
 			method = "sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getGameProfile()Lcom/mojang/authlib/GameProfile;")
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerPlayer;getGameProfile()Lcom/mojang/authlib/GameProfile;"
+			)
 	)
 	private ServerPlayer playerAttach_useControllingAccountPermissions(ServerPlayer player)
 	{

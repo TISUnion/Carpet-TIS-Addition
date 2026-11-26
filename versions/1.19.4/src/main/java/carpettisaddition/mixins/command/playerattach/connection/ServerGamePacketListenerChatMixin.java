@@ -101,7 +101,13 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	}
 
 	// After Login, newly sent messages already belong to the new client acknowledgement window.
-	@ModifyExpressionValue(method = "addPendingMessage", at = @At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;lastSeenMessages:Lnet/minecraft/network/chat/LastSeenMessagesValidator;"))
+	@ModifyExpressionValue(
+			method = "addPendingMessage",
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;lastSeenMessages:Lnet/minecraft/network/chat/LastSeenMessagesValidator;"
+			)
+	)
 	private LastSeenMessagesValidator playerAttach_recordOnCurrentWindow(LastSeenMessagesValidator vanilla)
 	{
 		return this.outgoingChatAcks$TISCM == null ? vanilla : this.outgoingChatAcks$TISCM;
@@ -130,16 +136,33 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	}
 
 	// method_44900 decorates a public message; method_46366 publishes the validated session.
-	@ModifyExpressionValue(method = {"tryHandleChat", "filterTextPacket(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;",
-			"method_44900", "handleChatSessionUpdate", "resetPlayerChatState", "method_46366"},
-			at = @At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"))
+	@ModifyExpressionValue(
+			method = {
+					"tryHandleChat",
+					"filterTextPacket(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;",
+					"method_44900",
+					"handleChatSessionUpdate",
+					"resetPlayerChatState",
+					"method_46366"
+			},
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
+			)
+	)
 	private ServerPlayer playerAttach_readChatAccount(ServerPlayer player)
 	{
 		ServerPlayer account = this.chatAccount$TISCM;
 		return account == null ? player : account;
 	}
 
-	@ModifyExpressionValue(method = "handleChatSessionUpdate", at = @At(value = "INVOKE", target = "Ljava/util/Objects;equals(Ljava/lang/Object;Ljava/lang/Object;)Z"))
+	@ModifyExpressionValue(
+			method = "handleChatSessionUpdate",
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/Objects;equals(Ljava/lang/Object;Ljava/lang/Object;)Z"
+			)
+	)
 	private boolean playerAttach_checkRenewedSession(boolean sameKey, ServerboundChatSessionUpdatePacket packet)
 	{
 		return sameKey && !(this.expectingChatSession$TISCM && this.chatSession != null && !packet.chatSession().sessionId().equals(this.chatSession.sessionId()));
@@ -155,7 +178,13 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 		}
 	}
 
-	@ModifyExpressionValue(method = "parseCommand", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;createCommandSourceStack()Lnet/minecraft/commands/CommandSourceStack;"))
+	@ModifyExpressionValue(
+			method = "parseCommand",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerPlayer;createCommandSourceStack()Lnet/minecraft/commands/CommandSourceStack;"
+			)
+	)
 	private CommandSourceStack playerAttach_orderCommandsAfterSessionUpdate(CommandSourceStack source)
 	{
 		return this.pendingAnnouncement$TISCM == null ? source : source.withChatMessageChainer(this.chatMessageChain);

@@ -39,16 +39,21 @@ import net.minecraft.world.level.dimension.DimensionType;
 public abstract class EndPortalBlockMixin
 {
 	// Let vanilla recheck the portal on the next collision, after the connection has returned to its owner.
-	@Inject(method = "entityInside",
-			//#if MC >= 1.21
-			//$$ // Before vanilla chooses between showing the credits and entering the portal.
-			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;dimension()Lnet/minecraft/resources/ResourceKey;"),
-			//#elseif MC >= 1.16
-			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;changeDimension(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;"),
-			//#else
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;changeDimension(Lnet/minecraft/world/level/dimension/DimensionType;)Lnet/minecraft/world/entity/Entity;"),
-			//#endif
-			cancellable = true)
+	@Inject(
+			method = "entityInside",
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 1.21
+					//$$ // Before vanilla chooses between showing the credits and entering the portal.
+					//$$ target = "Lnet/minecraft/world/level/Level;dimension()Lnet/minecraft/resources/ResourceKey;"
+					//#elseif MC >= 1.16
+					//$$ target = "Lnet/minecraft/world/entity/Entity;changeDimension(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;"
+					//#else
+					target = "Lnet/minecraft/world/entity/Entity;changeDimension(Lnet/minecraft/world/level/dimension/DimensionType;)Lnet/minecraft/world/entity/Entity;"
+					//#endif
+			),
+			cancellable = true
+	)
 	private void playerAttach_detachBeforeLeavingEnd(CallbackInfo ci, @Local(argsOnly = true) Level level, @Local(argsOnly = true) Entity entity)
 	{
 		//#if MC >= 1.16

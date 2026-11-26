@@ -113,7 +113,13 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	//#if MC >= 1.16.4
 	//$$ // The account already joined its filter on the real connection.
-	//$$ @WrapWithCondition(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/TextFilter;join()V"))
+	//$$ @WrapWithCondition(
+	//$$ 		method = "<init>",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/server/network/TextFilter;join()V"
+	//$$ 		)
+	//$$ )
 	//$$ private boolean playerAttach_joinFilterOnLogin(TextFilter filter)
 	//$$ {
 	//$$ 	return !((Object)this instanceof DetachedPlayerNetworkHandler);
@@ -133,8 +139,13 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	//$$ }
 	//$$
 	//#if MC < 1.19.1
-	//$$ @ModifyReceiver(method = "filterTextPacket(Ljava/lang/Object;Ljava/util/function/Consumer;Ljava/util/function/BiFunction;)V",
-	//$$ 		at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getTextFilter()Lnet/minecraft/server/network/TextFilter;"))
+	//$$ @ModifyReceiver(
+	//$$ 		method = "filterTextPacket(Ljava/lang/Object;Ljava/util/function/Consumer;Ljava/util/function/BiFunction;)V",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/server/level/ServerPlayer;getTextFilter()Lnet/minecraft/server/network/TextFilter;"
+	//$$ 		)
+	//$$ )
 	//$$ private ServerPlayer playerAttach_filterTextForAccount(ServerPlayer player)
 	//$$ {
 	//$$ 	ServerPlayer account = this.textFilterAccount$TISCM;
@@ -142,12 +153,22 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	//$$ }
 	//$$
 	//#endif
-	//$$ @ModifyArg(method = {"handleEditBook", "handleSignUpdate"},
+	//$$ @ModifyArg(
+	//$$ 		method = {"handleEditBook", "handleSignUpdate"},
 			//#if MC >= 1.19.1
-			//$$ at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;thenAcceptAsync(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"), index = 0)
+			//$$ at = @At(
+			//$$ 		value = "INVOKE",
+			//$$ 		target = "Ljava/util/concurrent/CompletableFuture;thenAcceptAsync(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
+			//$$ ),
+			//$$ index = 0
 			//#else
-			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V"), index = 1)
+			//$$ at = @At(
+			//$$ 		value = "INVOKE",
+			//$$ 		target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V"
+			//$$ ),
+			//$$ index = 1
 			//#endif
+	//$$ )
 	//$$ private <T> Consumer<T> playerAttach_checkFilteredGameInput(Consumer<T> apply, @Share("switchSeq") LocalIntRef switchSeq)
 	//$$ {
 	//$$ 	// Copy the value before the packet handler returns; filtering may complete after a round trip.
@@ -163,16 +184,42 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	@ModifyExpressionValue(
 			//#if MC >= 1.19.4
-			//$$ method = {"handleCustomCommandSuggestions", "isSingleplayerOwner", "parseCommand", "broadcastChatMessage", "detectRateSpam", "handleMessageDecodeFailure"},
+			//$$ method = {
+			//$$ 		"handleCustomCommandSuggestions",
+			//$$ 		"isSingleplayerOwner",
+			//$$ 		"parseCommand",
+			//$$ 		"broadcastChatMessage",
+			//$$ 		"detectRateSpam",
+			//$$ 		"handleMessageDecodeFailure"
+			//$$ },
 			//#elseif MC >= 1.17.1
 			//$$ // method_33798 selects the filtered chat message for each recipient.
-			//$$ method = {"handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V", "method_33798", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
+			//$$ method = {
+			//$$ 		"handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V",
+			//$$ 		"method_33798",
+			//$$ 		"handleCommand",
+			//$$ 		"handleCustomCommandSuggestions",
+			//$$ 		"isSingleplayerOwner"
+			//$$ },
 			//#elseif MC >= 1.16.5
-			//$$ method = {"handleChat(Ljava/lang/String;)V", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
+			//$$ method = {
+			//$$ 		"handleChat(Ljava/lang/String;)V",
+			//$$ 		"handleCommand",
+			//$$ 		"handleCustomCommandSuggestions",
+			//$$ 		"isSingleplayerOwner"
+			//$$ },
 			//#else
-			method = {"handleChat", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
+			method = {
+					"handleChat",
+					"handleCommand",
+					"handleCustomCommandSuggestions",
+					"isSingleplayerOwner"
+			},
 			//#endif
-			at = @At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;")
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
+			)
 	)
 	private ServerPlayer playerAttach_useAccountIdentity(ServerPlayer player)
 	{
@@ -181,7 +228,10 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	@ModifyReceiver(
 			method = "handleClientInformation",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;updateOptions(Lnet/minecraft/network/protocol/game/ServerboundClientInformationPacket;)V")
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerPlayer;updateOptions(Lnet/minecraft/network/protocol/game/ServerboundClientInformationPacket;)V"
+			)
 	)
 	private ServerPlayer playerAttach_updateAccountOptions(ServerPlayer player, ServerboundClientInformationPacket options)
 	{
@@ -201,7 +251,10 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	@ModifyReceiver(
 			method = "tick",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getLastActionTime()J")
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerPlayer;getLastActionTime()J"
+			)
 	)
 	private ServerPlayer playerAttach_checkAccountIdleTime(ServerPlayer player)
 	{
@@ -210,7 +263,10 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	@ModifyReceiver(
 			method = "handleTeleportToEntityPacket",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ServerboundTeleportToEntityPacket;getEntity(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;")
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/network/protocol/game/ServerboundTeleportToEntityPacket;getEntity(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;"
+			)
 	)
 	private ServerboundTeleportToEntityPacket playerAttach_resolveSpectatorTarget(ServerboundTeleportToEntityPacket packet, ServerLevel level)
 	{
@@ -227,13 +283,16 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	@ModifyReceiver(
 			method = {"handleSetCommandBlock", "handleSetCommandMinecart"},
-			//#if MC >= 1.19
-			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendSystemMessage(Lnet/minecraft/network/chat/Component;)V")
-			//#elseif MC >= 1.16.5
-			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;Ljava/util/UUID;)V")
-			//#else
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;)V")
-			//#endif
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 1.19
+					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;sendSystemMessage(Lnet/minecraft/network/chat/Component;)V"
+					//#elseif MC >= 1.16.5
+					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;Ljava/util/UUID;)V"
+					//#else
+					target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;)V"
+					//#endif
+			)
 	)
 	//#if MC >= 1.16.5 && MC < 1.19
 	//$$ private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(ServerPlayer player, Component message, UUID sender)
@@ -281,8 +340,15 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	}
 
 	// Vanilla clears the pending position only after accepting the current teleport ID.
-	@Inject(method = "handleAcceptTeleportPacket", at = @At(value = "FIELD", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;awaitingPositionFromClient:Lnet/minecraft/world/phys/Vec3;",
-			opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+	@Inject(
+			method = "handleAcceptTeleportPacket",
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;awaitingPositionFromClient:Lnet/minecraft/world/phys/Vec3;",
+					opcode = Opcodes.PUTFIELD,
+					shift = At.Shift.AFTER
+			)
+	)
 	private void playerAttach_resumeInputAfterTeleportConfirmation(CallbackInfo ci)
 	{
 		this.finishClientSwitch$TISCM();

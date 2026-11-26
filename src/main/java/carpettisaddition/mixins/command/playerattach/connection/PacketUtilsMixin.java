@@ -79,7 +79,10 @@ public abstract class PacketUtilsMixin
 {
 	@WrapWithCondition(
 			method = "method_11072",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V")
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V"
+			)
 	)
 	private static boolean playerAttach_allowPacketHandlingDuringSwitch(Packet<?> packet, PacketListener listener)
 	{

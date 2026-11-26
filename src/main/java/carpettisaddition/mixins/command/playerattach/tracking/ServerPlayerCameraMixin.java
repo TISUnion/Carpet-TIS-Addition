@@ -55,7 +55,13 @@ public abstract class ServerPlayerCameraMixin implements PlayerAttachmentCamera
 	}
 
 	// An ordinary camera change sends its own packet and supersedes the pending restore.
-	@Inject(method = "setCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))
+	@Inject(
+			method = "setCamera",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"
+			)
+	)
 	private void playerAttach_cancelPendingCamera(CallbackInfo ci)
 	{
 		this.waitingForCamera$TISCM = false;

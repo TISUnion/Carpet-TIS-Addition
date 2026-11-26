@@ -43,7 +43,14 @@ public abstract class ShapeDispatcherMixin
 {
 	//#if MC >= 1.19.4
 	//$$ // Carpet 1.4.101 visits the vanilla recipients after partitioning the player list.
-	//$$ @WrapOperation(method = "lambda$sendShape$4", at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"), remap = false)
+	//$$ @WrapOperation(
+	//$$ 		method = "lambda$sendShape$4",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"
+	//$$ 		),
+	//$$ 		remap = false
+	//$$ )
 	//$$ private static void playerAttach_routeVanillaParticles(Consumer<ServerPlayer> particles, Object value, Operation<Void> original)
 	//$$ {
 	//$$ 	ServerPlayer recipient = PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)value);
@@ -54,7 +61,15 @@ public abstract class ShapeDispatcherMixin
 	//$$ }
 	//#else
 	// Carpet splits recipients into modded clients (first add) and vanilla particle recipients (second add).
-	@WrapOperation(method = "sendShape", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", ordinal = 1), remap = false)
+	@WrapOperation(
+			method = "sendShape",
+			at = @At(
+					value = "INVOKE",
+					target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
+					ordinal = 1
+			),
+			remap = false
+	)
 	private static boolean playerAttach_routeVanillaParticles(List<ServerPlayer> list, Object value, Operation<Boolean> original)
 	{
 		ServerPlayer recipient = PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)value);

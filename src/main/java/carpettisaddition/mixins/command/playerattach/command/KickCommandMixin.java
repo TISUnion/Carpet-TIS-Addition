@@ -34,7 +34,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(KickCommand.class)
 public abstract class KickCommandMixin
 {
-	@WrapOperation(method = "kickPlayers", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"))
+	@WrapOperation(
+			method = "kickPlayers",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"
+			)
+	)
 	private static void playerAttach_kickAfterDetach(ServerGamePacketListenerImpl listener, Component reason, Operation<Void> original, @Local ServerPlayer target)
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();

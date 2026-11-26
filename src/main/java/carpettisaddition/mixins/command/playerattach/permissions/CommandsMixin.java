@@ -32,7 +32,10 @@ public abstract class CommandsMixin
 {
 	@ModifyReceiver(
 			method = "sendCommands",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;createCommandSourceStack()Lnet/minecraft/commands/CommandSourceStack;")
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerPlayer;createCommandSourceStack()Lnet/minecraft/commands/CommandSourceStack;"
+			)
 	)
 	private ServerPlayer playerAttach_buildCommandTreeForOriginalPlayer(ServerPlayer player)
 	{

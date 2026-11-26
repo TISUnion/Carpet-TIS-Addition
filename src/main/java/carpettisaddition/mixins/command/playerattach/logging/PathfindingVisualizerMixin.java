@@ -34,8 +34,13 @@ public abstract class PathfindingVisualizerMixin
 {
 	// slowPath's logger callback has already checked the subscriber's distance.
 	@WrapOperation(
-			method = "*",
-			at = @At(value = "INVOKE", target = "Lcarpet/helpers/ParticleDisplay;drawParticleLine(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Ljava/lang/String;Ljava/lang/String;ID)V")
+			method = "lambda$slowPath$0",
+			at = @At(
+					value = "INVOKE",
+					target = "Lcarpet/helpers/ParticleDisplay;drawParticleLine(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Ljava/lang/String;Ljava/lang/String;ID)V",
+					remap = true
+			),
+			remap = false
 	)
 	private static void playerAttach_sendPathToSubscriber(ServerPlayer subscriber, Vec3 from, Vec3 to, String main, String accent, int count, double spread, Operation<Void> original)
 	{

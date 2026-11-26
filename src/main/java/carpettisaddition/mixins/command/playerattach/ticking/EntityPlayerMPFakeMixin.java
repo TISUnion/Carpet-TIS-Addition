@@ -41,13 +41,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EntityPlayerMPFake.class)
 public abstract class EntityPlayerMPFakeMixin
 {
-	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;resetPosition()V"))
+	@WrapWithCondition(
+			method = "tick",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;resetPosition()V"
+			)
+	)
 	private boolean playerAttach_skipFakePositionReset(ServerGamePacketListenerImpl listener)
 	{
 		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this);
 	}
 
-	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerChunkCache;move(Lnet/minecraft/server/level/ServerPlayer;)V"))
+	@WrapWithCondition(
+			method = "tick",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerChunkCache;move(Lnet/minecraft/server/level/ServerPlayer;)V"
+			)
+	)
 	private boolean playerAttach_skipFakeTrackingUpdate(ServerChunkCache chunks, ServerPlayer player)
 	{
 		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
@@ -55,7 +67,13 @@ public abstract class EntityPlayerMPFakeMixin
 
 	//#if MC >= 1.17.1 && MC < 1.19.4
 	//$$ // The real listener clears the dimension-change flag when the client confirms its teleport.
-	//$$ @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lcarpet/patches/EntityPlayerMPFake;hasChangedDimension()V"))
+	//$$ @WrapWithCondition(
+	//$$ 		method = "tick",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lcarpet/patches/EntityPlayerMPFake;hasChangedDimension()V"
+	//$$ 		)
+	//$$ )
 	//$$ private boolean playerAttach_waitForClientTeleport(EntityPlayerMPFake player)
 	//$$ {
 	//$$ 	return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
@@ -63,7 +81,14 @@ public abstract class EntityPlayerMPFakeMixin
 	//$$
 	//#endif
 	// Carpet's kill task reads this.connection when it runs, possibly after an attachment.
-	@WrapWithCondition(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/chat/Component;)V"))
+	// The lambda suffix varies between Carpet builds, and some versions also disconnect directly in kill.
+	@WrapWithCondition(
+			method = "/^(kill|lambda\\$kill\\$[0-9]+)$/",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/chat/Component;)V"
+			)
+	)
 	private boolean playerAttach_deferQueuedLogout(ServerGamePacketListenerImpl listener, Component reason)
 	{
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(listener);

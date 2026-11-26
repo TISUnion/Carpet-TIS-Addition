@@ -44,12 +44,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CarpetServerNetworkHandlerMixin
 {
 	//#if MC >= 1.19.4
-	//$$ @ModifyVariable(
-	//$$ 		method = {"onHello", "handleClientCommand"},
-	//$$ 		at = @At("HEAD"),
-	//$$ 		argsOnly = true,
-	//$$ 		remap = false
-	//$$ )
+	//$$ @ModifyVariable(method = {"onHello", "handleClientCommand"}, at = @At("HEAD"), argsOnly = true, remap = false)
 	//$$ private static ServerPlayer playerAttach_useAccountForCarpetRequest(ServerPlayer player)
 	//$$ {
 	//$$ 	return PlayerAttachmentAccess.getAccountPlayer(player);
@@ -58,19 +53,35 @@ public abstract class CarpetServerNetworkHandlerMixin
 
 	@ModifyExpressionValue(
 			//#if MC >= 1.16.5
-			//$$ method = {"onHello", "handleClientCommand", "updateRuleWithConnectedClients", "updateTickSpeedToConnectedPlayers",
-			//$$ 		"updateFrozenStateToConnectedPlayers", "updateSuperHotStateToConnectedPlayers", "updateTickPlayerActiveTimeoutToConnectedPlayers"},
+			//$$ method = {
+			//$$ 		"onHello",
+			//$$ 		"handleClientCommand",
+			//$$ 		"updateRuleWithConnectedClients",
+			//$$ 		"updateTickSpeedToConnectedPlayers",
+			//$$ 		"updateFrozenStateToConnectedPlayers",
+			//$$ 		"updateSuperHotStateToConnectedPlayers",
+			//$$ 		"updateTickPlayerActiveTimeoutToConnectedPlayers"
+			//$$ },
 			//#else
 			method = {"onHello", "handleClientCommand", "updateRuleWithConnectedClients", "updateTickSpeedToConnectedPlayers"},
 			//#endif
-			at = @At(value = "FIELD", target = "Lnet/minecraft/server/level/ServerPlayer;connection:Lnet/minecraft/server/network/ServerGamePacketListenerImpl;")
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/level/ServerPlayer;connection:Lnet/minecraft/server/network/ServerGamePacketListenerImpl;"
+			)
 	)
 	private static ServerGamePacketListenerImpl playerAttach_deliverCarpetProtocolUpdate(ServerGamePacketListenerImpl listener)
 	{
 		return PlayerAttachmentAccess.getClientListener(listener);
 	}
 
-	@WrapOperation(method = "sendCustomCommand", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))
+	@WrapOperation(
+			method = "sendCustomCommand",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"
+			)
+	)
 	private static void playerAttach_deliverAccountShapes(ServerGamePacketListenerImpl listener, Packet<?> packet, Operation<Void> original,
 			@Local(argsOnly = true) ServerPlayer player, @Local(argsOnly = true) String command)
 	{

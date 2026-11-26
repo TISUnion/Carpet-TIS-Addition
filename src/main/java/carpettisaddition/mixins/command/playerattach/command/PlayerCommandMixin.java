@@ -39,8 +39,10 @@ public abstract class PlayerCommandMixin
 			at = @At(
 					value = "INVOKE",
 					target = "Lcom/mojang/brigadier/builder/RequiredArgumentBuilder;suggests(Lcom/mojang/brigadier/suggestion/SuggestionProvider;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder;",
-					ordinal = 0, remap = false
-			), remap = false
+					ordinal = 0,
+					remap = false
+			),
+			remap = false
 	)
 	private static RequiredArgumentBuilder<CommandSourceStack, ?> playerAttach_registerAttachAndDetachCommands(RequiredArgumentBuilder<CommandSourceStack, ?> node, SuggestionProvider<?> provider)
 	{

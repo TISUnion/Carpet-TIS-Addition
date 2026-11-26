@@ -46,13 +46,25 @@ public abstract class ServerPlayerMixin
 	//$$ }
 	//$$
 	//#endif
-	@ModifyReceiver(method = "resetLastActionTime", at = @At(value = "FIELD", target = "Lnet/minecraft/server/level/ServerPlayer;lastActionTime:J"))
+	@ModifyReceiver(
+			method = "resetLastActionTime",
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/level/ServerPlayer;lastActionTime:J"
+			)
+	)
 	private ServerPlayer playerAttach_recordAccountActivity(ServerPlayer player, long time)
 	{
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
 
-	@ModifyReceiver(method = "getPermissionLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getGameProfile()Lcom/mojang/authlib/GameProfile;"))
+	@ModifyReceiver(
+			method = "getPermissionLevel",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerPlayer;getGameProfile()Lcom/mojang/authlib/GameProfile;"
+			)
+	)
 	private ServerPlayer playerAttach_useControllingAccountPermissions(ServerPlayer player)
 	{
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);

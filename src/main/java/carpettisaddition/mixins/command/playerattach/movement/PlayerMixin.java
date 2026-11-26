@@ -34,7 +34,11 @@ public abstract class PlayerMixin
 {
 	@ModifyExpressionValue(
 			method = "attack",
-			at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;hurtMarked:Z", ordinal = 0)
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/world/entity/Entity;hurtMarked:Z",
+					ordinal = 0
+			)
 	)
 	private boolean playerAttach_preserveOriginalPlayerKnockback(boolean original, @Local(argsOnly = true) Entity target)
 	{
