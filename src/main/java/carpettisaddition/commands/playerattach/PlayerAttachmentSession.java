@@ -73,7 +73,7 @@ public final class PlayerAttachmentSession
 	void attachToFakePlayer()
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
-		manager.registerPendingClientSwitch(this.clientListener);
+		((PlayerAttachmentConnection)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
 
 		this.originalPlayer.closeContainer();
 		this.fakePlayer.closeContainer();
@@ -103,7 +103,7 @@ public final class PlayerAttachmentSession
 
 	void detachAndResynchronizeOriginalPlayer()
 	{
-		PlayerAttachmentManager.getInstance().registerPendingClientSwitch(this.clientListener);
+		((PlayerAttachmentConnection)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
 
 		this.fakePlayer.closeContainer();
 		this.fakePlayer.stopUsingItem();
@@ -120,7 +120,15 @@ public final class PlayerAttachmentSession
 		PlayerAttachmentClientInitializer.initializeClientForControlledPlayer(this.originalPlayer, this.fakePlayer);
 	}
 
-	public void restorePlayerConnections()
+	public void detachWithoutClientSync()
+	{
+		PlayerAttachmentConnection connection = (PlayerAttachmentConnection)this.clientListener;
+		connection.beginClientSwitch$TISCM(this.originalPlayer);
+		this.restorePlayerConnections();
+		connection.finishClientSwitch$TISCM();
+	}
+
+	private void restorePlayerConnections()
 	{
 		//#if MC >= 1.17.1
 		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);

@@ -21,12 +21,11 @@
 package carpettisaddition.mixins.command.playerattach.movement;
 
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
-import net.minecraft.core.BlockPos;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EndPortalBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -36,22 +35,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.world.level.dimension.DimensionType;
 //#endif
 
-/**
- * mc <  1.20.1: subproject 1.15.2 (main project)  <--------
- * mc >= 1.20.1: subproject 1.20.1
- */
 @Mixin(EndPortalBlock.class)
 public abstract class EndPortalBlockMixin
 {
 	// Let vanilla recheck the portal on the next collision, after the connection has returned to its owner.
 	@Inject(method = "entityInside",
-			//#if MC >= 1.16
+			//#if MC >= 1.21
+			//$$ // Before vanilla chooses between showing the credits and entering the portal.
+			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;dimension()Lnet/minecraft/resources/ResourceKey;"),
+			//#elseif MC >= 1.16
 			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;changeDimension(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;"),
 			//#else
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;changeDimension(Lnet/minecraft/world/level/dimension/DimensionType;)Lnet/minecraft/world/entity/Entity;"),
 			//#endif
 			cancellable = true)
-	private void playerAttach_detachBeforeLeavingEnd(BlockState state, Level level, BlockPos pos, Entity entity, CallbackInfo ci)
+	private void playerAttach_detachBeforeLeavingEnd(CallbackInfo ci, @Local(argsOnly = true) Level level, @Local(argsOnly = true) Entity entity)
 	{
 		//#if MC >= 1.16
 		//$$ if (entity instanceof ServerPlayer && level.dimension() == Level.END)

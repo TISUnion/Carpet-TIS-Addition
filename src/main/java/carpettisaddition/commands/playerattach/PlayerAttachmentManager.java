@@ -43,7 +43,6 @@ public final class PlayerAttachmentManager
 
 	private final Map<ServerGamePacketListenerImpl, PlayerAttachmentSession> sessionsByConnection = new IdentityHashMap<>();
 	private final Map<ServerPlayer, PlayerAttachmentSession> sessionsByPlayer = new IdentityHashMap<>();
-	private final Set<ServerGamePacketListenerImpl> pendingClientSwitches = Collections.newSetFromMap(new IdentityHashMap<>());
 	private final Map<MinecraftServer, Deque<Runnable>> pendingRequests = new IdentityHashMap<>();
 	private final Set<ServerPlayer> reservedPlayers = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -118,7 +117,7 @@ public final class PlayerAttachmentManager
 					}
 					else
 					{
-						session.restorePlayerConnections();
+						session.detachWithoutClientSync();
 					}
 				}
 			});
@@ -160,7 +159,7 @@ public final class PlayerAttachmentManager
 
 	public boolean isClientSwitchPending(ServerGamePacketListenerImpl listener)
 	{
-		return this.pendingClientSwitches.contains(listener);
+		return ((PlayerAttachmentConnection)listener).isClientSwitchPending$TISCM();
 	}
 
 	public boolean isOriginalPlayerOfAttachment(ServerPlayer player)
@@ -216,16 +215,6 @@ public final class PlayerAttachmentManager
 		this.sessionsByPlayer.remove(session.getFakePlayer());
 	}
 
-	void registerPendingClientSwitch(ServerGamePacketListenerImpl listener)
-	{
-		this.pendingClientSwitches.add(listener);
-	}
-
-	public void clearPendingClientSwitch(ServerGamePacketListenerImpl listener)
-	{
-		this.pendingClientSwitches.remove(listener);
-	}
-
 	public void tick(MinecraftServer server)
 	{
 		Deque<Runnable> requests = this.pendingRequests.get(server);
@@ -256,13 +245,12 @@ public final class PlayerAttachmentManager
 		{
 			if (session.getOriginalPlayer().server == server)
 			{
-				session.restorePlayerConnections();
+				session.detachWithoutClientSync();
 			}
 		}
 
 		this.pendingRequests.remove(server);
 		this.reservedPlayers.removeIf(player -> player.server == server);
-		this.pendingClientSwitches.removeIf(listener -> listener.player.server == server);
 	}
 
 	private void enqueueAttachmentRequest(MinecraftServer server, Runnable request)

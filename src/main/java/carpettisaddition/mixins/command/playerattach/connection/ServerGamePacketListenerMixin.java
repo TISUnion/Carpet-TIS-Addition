@@ -21,6 +21,7 @@
 package carpettisaddition.mixins.command.playerattach.connection;
 
 import carpettisaddition.commands.playerattach.DetachedPlayerNetworkHandler;
+import carpettisaddition.commands.playerattach.PlayerAttachmentConnection;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
 import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
@@ -43,6 +44,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -60,25 +62,66 @@ import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.server.MinecraftServer;
 //#endif
 
-//#if MC >= 1.16.5
+//#if MC >= 1.16.4
 //$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-//$$ import net.minecraft.server.network.TextFilter;
-//#endif
-//#if MC >= 1.16.5 && MC < 1.19.1
+//$$ import com.llamalad7.mixinextras.sugar.Share;
+//$$ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 //$$ import net.minecraft.network.protocol.PacketUtils;
 //$$ import net.minecraft.network.protocol.game.ServerGamePacketListener;
-//$$ import org.spongepowered.asm.mixin.Final;
-//$$ import org.spongepowered.asm.mixin.Shadow;
+//$$ import net.minecraft.server.network.TextFilter;
 //$$ import org.spongepowered.asm.mixin.injection.Coerce;
+//$$ import org.spongepowered.asm.mixin.injection.ModifyArg;
 //$$
-//$$ import java.util.List;
 //$$ import java.util.function.Consumer;
 //#endif
 
 @Mixin(ServerGamePacketListenerImpl.class)
-public abstract class ServerGamePacketListenerMixin
+public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentConnection
 {
-	//#if MC >= 1.16.5
+	@Unique private volatile boolean clientSwitchPending$TISCM;
+	//#if MC >= 1.16.4
+	//$$ @Unique private volatile int clientSwitchSeq$TISCM;
+	//#endif
+	//#if MC >= 1.16.4 && MC < 1.19.1
+	//$$ @Unique private volatile ServerPlayer textFilterAccount$TISCM;
+	//#endif
+
+	@Override
+	public void beginClientSwitch$TISCM(ServerPlayer account)
+	{
+		this.clientSwitchPending$TISCM = true;
+		//#if MC >= 1.16.4
+		//$$ this.clientSwitchSeq$TISCM++;
+		//#endif
+		//#if MC >= 1.16.4 && MC < 1.19.1
+		//$$ this.textFilterAccount$TISCM = account;
+		//#endif
+	}
+
+	@Override
+	public void finishClientSwitch$TISCM()
+	{
+		if (!this.clientSwitchPending$TISCM)
+		{
+			return;
+		}
+		//#if MC >= 1.16.4 && MC < 1.19.1
+		//$$ // Keep using the login account's filter while its connection controls the fake player.
+		//$$ if (PlayerAttachmentManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this) == null)
+		//$$ {
+		//$$ 	this.textFilterAccount$TISCM = null;
+		//$$ }
+		//#endif
+		this.clientSwitchPending$TISCM = false;
+	}
+
+	@Override
+	public boolean isClientSwitchPending$TISCM()
+	{
+		return this.clientSwitchPending$TISCM;
+	}
+
+	//#if MC >= 1.16.4
 	//$$ // The account already joined its filter on the real connection.
 	//$$ @WrapWithCondition(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/TextFilter;join()V"))
 	//$$ private boolean playerAttach_joinFilterOnLogin(TextFilter filter)
@@ -86,32 +129,41 @@ public abstract class ServerGamePacketListenerMixin
 	//$$ 	return !((Object)this instanceof DetachedPlayerNetworkHandler);
 	//$$ }
 	//$$
-	//#endif
-	//#if MC >= 1.16.5 && MC < 1.19.1
-	//$$ @Shadow @Final private MinecraftServer server;
-	//$$
-	//$$ // Text filtering can enqueue work without going through PacketUtils.
-	//$$ @Inject(method = {"handleChat(Lnet/minecraft/network/protocol/game/ServerboundChatPacket;)V", "handleEditBook", "handleSignUpdate"}, at = @At("HEAD"))
-	//$$ private void playerAttach_scheduleTextInput(@Coerce Packet<ServerGamePacketListener> packet, CallbackInfo ci)
+	//$$ @Inject(method = {"handleEditBook", "handleSignUpdate"}, at = @At("HEAD"), cancellable = true)
+	//$$ private void playerAttach_beginTextEdit(@Coerce Packet<ServerGamePacketListener> packet, CallbackInfo ci, @Share("switchSeq") LocalIntRef switchSeq)
 	//$$ {
-	//$$ 	PacketUtils.ensureRunningOnSameThread(packet, (ServerGamePacketListenerImpl)(Object)this, this.server);
+	//$$ 	switchSeq.set(this.clientSwitchSeq$TISCM);
+	//$$ 	if (this.clientSwitchPending$TISCM)
+	//$$ 	{
+	//$$ 		// A teleport acknowledgement can already be queued ahead of this edit.
+	//$$ 		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
+	//$$ 		PacketUtils.ensureRunningOnSameThread(packet, listener, listener.player.getLevel());
+	//$$ 		ci.cancel();
+	//$$ 	}
 	//$$ }
 	//$$
+	//#if MC < 1.19.1
 	//$$ @ModifyReceiver(method = "filterTextPacket(Ljava/lang/Object;Ljava/util/function/Consumer;Ljava/util/function/BiFunction;)V",
 	//$$ 		at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getTextFilter()Lnet/minecraft/server/network/TextFilter;"))
 	//$$ private ServerPlayer playerAttach_filterTextForAccount(ServerPlayer player)
 	//$$ {
-	//$$ 	return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
+	//$$ 	ServerPlayer account = this.textFilterAccount$TISCM;
+	//$$ 	return account == null ? player : account;
 	//$$ }
 	//$$
-	//$$ // A book or sign can finish filtering after control has switched to the other player.
-	//$$ @ModifyVariable(method = "filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V", at = @At("HEAD"), argsOnly = true)
-	//$$ private <T> Consumer<List<T>> playerAttach_checkFilteredGameInput(Consumer<List<T>> apply)
+	//#endif
+	//$$ @ModifyArg(method = {"handleEditBook", "handleSignUpdate"},
+			//#if MC >= 1.19.1
+			//$$ at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;thenAcceptAsync(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"), index = 0)
+			//#else
+			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V"), index = 1)
+			//#endif
+	//$$ private <T> Consumer<T> playerAttach_checkFilteredGameInput(Consumer<T> apply, @Share("switchSeq") LocalIntRef switchSeq)
 	//$$ {
-	//$$ 	ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
-	//$$ 	ServerPlayer player = listener.player;
+	//$$ 	// Copy the value before the packet handler returns; filtering may complete after a round trip.
+	//$$ 	int submittedSeq = switchSeq.get();
 	//$$ 	return lines -> {
-	//$$ 		if (listener.player == player && !PlayerAttachmentManager.getInstance().isClientSwitchPending(listener))
+	//$$ 		if (submittedSeq == this.clientSwitchSeq$TISCM)
 	//$$ 		{
 	//$$ 			apply.accept(lines);
 	//$$ 		}
@@ -283,7 +335,7 @@ public abstract class ServerGamePacketListenerMixin
 			opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
 	private void playerAttach_resumeInputAfterTeleportConfirmation(CallbackInfo ci)
 	{
-		PlayerAttachmentManager.getInstance().clearPendingClientSwitch((ServerGamePacketListenerImpl)(Object)this);
+		this.finishClientSwitch$TISCM();
 	}
 
 	// Wrap the method body, including Carpet's onPlayerLoggedOut and scarpet HEAD injections.
@@ -294,9 +346,9 @@ public abstract class ServerGamePacketListenerMixin
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(listener);
 		if (session != null)
 		{
-			session.restorePlayerConnections();
+			session.detachWithoutClientSync();
 		}
-		PlayerAttachmentManager.getInstance().clearPendingClientSwitch(listener);
+		this.finishClientSwitch$TISCM();
 		original.call(reason);
 	}
 }

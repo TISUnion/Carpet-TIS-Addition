@@ -72,7 +72,7 @@ import java.util.Set;
 //$$ import net.minecraft.tags.TagNetworkSerialization;
 //#endif
 
-//#if MC >= 1.17.1
+//#if MC >= 1.17
 //$$ import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 //#else
 import carpettisaddition.mixins.command.playerattach.tracking.ServerPlayerAccessor;
@@ -99,7 +99,7 @@ public final class PlayerAttachmentClientInitializer
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;
 		resetPlayerMovementAndContainerChecks(clientListener);
-		//#if MC < 1.17.1
+		//#if MC < 1.17
 		((ServerPlayerAccessor)controlledPlayer).getEntitiesToRemove$TISCM().clear();
 		//#endif
 
@@ -124,7 +124,9 @@ public final class PlayerAttachmentClientInitializer
 
 		if (!controlledPlayer.isAlive())
 		{
-			//#if MC >= 1.17.1
+			//#if MC >= 1.20
+			//$$ clientListener.send(new ClientboundPlayerCombatKillPacket(controlledPlayer.getId(), controlledPlayer.getCombatTracker().getDeathMessage()));
+			//#elseif MC >= 1.17
 			//$$ clientListener.send(new ClientboundPlayerCombatKillPacket(controlledPlayer.getCombatTracker(), controlledPlayer.getCombatTracker().getDeathMessage()));
 			//#else
 			clientListener.send(new ClientboundPlayerCombatPacket(controlledPlayer.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, controlledPlayer.getCombatTracker().getDeathMessage()));
@@ -148,8 +150,16 @@ public final class PlayerAttachmentClientInitializer
 		//$$ ((PlayerAttachmentChat)player.connection).sendPlayerLogin$TISCM(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(),
 		//$$ 		((PlayerListAccessor)playerList).getSynchronizedRegistries$TISCM(), level.dimensionTypeId(), level.dimension(), seed, playerList.getMaxPlayers(),
 		//$$ 		playerList.getViewDistance(), playerList.getSimulationDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO),
-		//$$ 		!rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat(), player.getLastDeathLocation()));
-		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionTypeId(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), (byte)0, player.getLastDeathLocation()));
+		//$$ 		!rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat(), player.getLastDeathLocation()
+				//#if MC >= 1.20
+				//$$ , player.getPortalCooldown()
+				//#endif
+		//$$ ));
+		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionTypeId(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), (byte)0, player.getLastDeathLocation()
+				//#if MC >= 1.20
+				//$$ , player.getPortalCooldown()
+				//#endif
+		//$$ ));
 		//#else
 		//#if MC >= 1.18.2
 		//$$ Holder<DimensionType> dimensionType = level.dimensionTypeRegistration();
