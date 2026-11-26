@@ -18,6 +18,10 @@ repositories {
 		content { includeModule('carpet', 'fabric-carpet') }
 	}
 	maven {
+		url = 'https://maven.bawnorton.com/releases'
+		content { includeGroup('com.github.bawnorton.mixinsquared') }
+	}
+	maven {
 		url = 'https://maven.fallenbreath.me/releases'
 		content { includeGroup('me.fallenbreath') }
 	}
@@ -94,6 +98,7 @@ dependencies {
 	if (mcVersion < 12005) {
 		include("io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}")
 	}
+	include(autoImplementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")))
 
 	// libraries
 	if (!unobfuscated) {
