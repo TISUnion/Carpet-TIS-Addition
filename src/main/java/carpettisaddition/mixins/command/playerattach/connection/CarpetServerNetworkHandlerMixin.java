@@ -93,8 +93,12 @@ public abstract class CarpetServerNetworkHandlerMixin
 					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"
 			)
 	)
-	private static boolean playerAttach_allowShapeDelivery(ServerGamePacketListenerImpl listener, Packet<?> packet,
-			@Local(argsOnly = true) ServerPlayer player, @Local(argsOnly = true) String command)
+	private static boolean playerAttach_allowShapeDelivery(
+			ServerGamePacketListenerImpl listener,
+			Packet<?> packet,
+			@Local(argsOnly = true) ServerPlayer player,
+			@Local(argsOnly = true) String command
+	)
 	{
 		return !"scShapes".equals(command) || !PlayerAttachmentAccess.isClientControlledFakePlayer(player);
 	}

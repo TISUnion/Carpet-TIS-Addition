@@ -83,11 +83,14 @@ public abstract class ShapeDispatcherMixin
 			),
 			remap = false
 	)
-	//#if MC >= 1.19.4
-	//$$ private static boolean playerAttach_hasVanillaParticleRecipient(Consumer<?> particles, Object recipient)
-	//#else
-	private static boolean playerAttach_hasVanillaParticleRecipient(List<?> list, Object recipient)
-	//#endif
+	private static boolean playerAttach_hasVanillaParticleRecipient(
+			//#if MC >= 1.19.4
+			//$$ Consumer<?> particles,
+			//#else
+			List<?> list,
+			//#endif
+			Object recipient
+	)
 	{
 		return recipient != null;
 	}

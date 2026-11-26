@@ -52,6 +52,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -191,7 +192,7 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	}
 
 	@Inject(method = "method_46366", at = @At("RETURN"))
-	private void playerAttach_finishSessionAnnouncement(RemoteChatSession session, java.util.concurrent.Executor executor, CallbackInfoReturnable<CompletableFuture<?>> cir)
+	private void playerAttach_finishSessionAnnouncement(RemoteChatSession session, Executor executor, CallbackInfoReturnable<CompletableFuture<?>> cir)
 	{
 		if (session == this.pendingAnnouncement$TISCM)
 		{

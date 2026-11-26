@@ -114,11 +114,15 @@ public abstract class EntityPlayerMPFakeMixin
 	//#if MC >= 1.16.5
 	//$$ // Both Carpet kill overloads reach kill(Component) before scheduling logout.
 	//$$ @Inject(target = @Desc(value = "kill", args = Component.class), at = @At("HEAD"), cancellable = true, remap = false)
-	//$$ private void playerAttach_scheduleDetachBeforeFakePlayerRemoval(Component reason, CallbackInfo ci)
 	//#else
 	@Inject(method = "kill", at = @At("HEAD"), cancellable = true)
-	private void playerAttach_scheduleDetachBeforeFakePlayerRemoval(CallbackInfo ci)
 	//#endif
+	private void playerAttach_scheduleDetachBeforeFakePlayerRemoval(
+			//#if MC >= 1.16.5
+			//$$ Component reason,
+			//#endif
+			CallbackInfo ci
+	)
 	{
 		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
 		{

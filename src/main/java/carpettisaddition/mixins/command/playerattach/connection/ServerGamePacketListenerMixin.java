@@ -294,11 +294,13 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 					//#endif
 			)
 	)
-	//#if MC >= 1.16.5 && MC < 1.19
-	//$$ private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(ServerPlayer player, Component message, UUID sender)
-	//#else
-	private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(ServerPlayer player, Component message)
-	//#endif
+	private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(
+			ServerPlayer player,
+			Component message
+			//#if MC >= 1.16.5 && MC < 1.19
+			//$$ , UUID sender
+			//#endif
+	)
 	{
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
@@ -311,11 +313,15 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 			//#endif
 			at = @At("HEAD"), cancellable = true
 	)
-	//#if MC >= 1.19.1
-	//$$ private void playerAttach_receiveAccountMessagesThroughOriginalPlayer(Packet<?> packet, PacketSendListener listener, CallbackInfo ci)
-	//#else
-	private void playerAttach_receiveAccountMessagesThroughOriginalPlayer(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>> listener, CallbackInfo ci)
-	//#endif
+	private void playerAttach_receiveAccountMessagesThroughOriginalPlayer(
+			Packet<?> packet,
+			//#if MC >= 1.19.1
+			//$$ PacketSendListener listener,
+			//#else
+			GenericFutureListener<? extends Future<? super Void>> listener,
+			//#endif
+			CallbackInfo ci
+	)
 	{
 		if (DetachedPlayerNetworkHandler.isAccountMessage(packet)
 				&& PlayerAttachmentManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this) != null)

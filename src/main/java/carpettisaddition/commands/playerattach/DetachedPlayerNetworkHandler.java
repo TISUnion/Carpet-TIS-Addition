@@ -82,29 +82,39 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	}
 
 	@Override
-	//#if MC >= 1.19.4
-	//$$ public void teleport(double x, double y, double z, float yaw, float pitch, Set<RelativeMovement> relatives)
-	//$$ {
-	//$$ 	super.teleport(x, y, z, yaw, pitch, relatives);
-	//#elseif MC >= 1.17.1
-	//$$ public void teleport(double x, double y, double z, float yaw, float pitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> relatives, boolean dismount)
-	//$$ {
-	//$$ 	super.teleport(x, y, z, yaw, pitch, relatives, dismount);
-	//#else
-	public void teleport(double x, double y, double z, float yaw, float pitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> relatives)
+	public void teleport(
+			double x,
+			double y,
+			double z,
+			float yaw,
+			float pitch,
+			//#if MC >= 1.19.4
+			//$$ Set<RelativeMovement> relatives
+			//#else
+			Set<ClientboundPlayerPositionPacket.RelativeArgument> relatives
+			//#endif
+			//#if MC >= 1.17.1 && MC < 1.19.4
+			//$$ , boolean dismount
+			//#endif
+	)
 	{
-		super.teleport(x, y, z, yaw, pitch, relatives);
-	//#endif
+		super.teleport(x, y, z, yaw, pitch, relatives
+				//#if MC >= 1.17.1 && MC < 1.19.4
+				//$$ , dismount
+				//#endif
+		);
 		this.resetPosition();
 		this.player.hasChangedDimension();
 		this.player.getLevel().getChunkSource().move(this.player);
 	}
 
-	//#if MC >= 1.19.1
-	//$$ public static void completeDiscardedPacket(@Nullable PacketSendListener listener)
-	//#else
-	public static void completeDiscardedPacket(@Nullable GenericFutureListener<? extends Future<? super Void>> listener)
-	//#endif
+	public static void completeDiscardedPacket(
+			//#if MC >= 1.19.1
+			//$$ @Nullable PacketSendListener listener
+			//#else
+			@Nullable GenericFutureListener<? extends Future<? super Void>> listener
+			//#endif
+	)
 	{
 		if (listener != null)
 		{
@@ -185,11 +195,14 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		}
 
 		@Override
-		//#if MC >= 1.19.1
-		//$$ public void send(Packet<?> packet, @Nullable PacketSendListener listener)
-		//#else
-		public void send(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> listener)
-		//#endif
+		public void send(
+				Packet<?> packet,
+				//#if MC >= 1.19.1
+				//$$ @Nullable PacketSendListener listener
+				//#else
+				@Nullable GenericFutureListener<? extends Future<? super Void>> listener
+				//#endif
+		)
 		{
 			if (isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket)
 			{
