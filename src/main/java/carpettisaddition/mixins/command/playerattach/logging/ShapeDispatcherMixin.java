@@ -22,11 +22,11 @@ package carpettisaddition.mixins.command.playerattach.logging;
 
 import carpet.script.utils.ShapeDispatcher;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 //#if MC >= 1.19.4
 //$$ import java.util.function.Consumer;
@@ -41,39 +41,54 @@ import java.util.List;
 @Mixin(ShapeDispatcher.class)
 public abstract class ShapeDispatcherMixin
 {
-	//#if MC >= 1.19.4
-	//$$ // Carpet 1.4.101 visits the vanilla recipients after partitioning the player list.
-	//$$ @WrapOperation(
-	//$$ 		method = "lambda$sendShape$4",
-	//$$ 		at = @At(
-	//$$ 				value = "INVOKE",
-	//$$ 				target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"
-	//$$ 		),
-	//$$ 		remap = false
-	//$$ )
-	//$$ private static void playerAttach_routeVanillaParticles(Consumer<ServerPlayer> particles, Object value, Operation<Void> original)
-	//$$ {
-	//$$ 	ServerPlayer recipient = PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)value);
-	//$$ 	if (recipient != null)
-	//$$ 	{
-	//$$ 		original.call(particles, recipient);
-	//$$ 	}
-	//$$ }
-	//#else
-	// Carpet splits recipients into modded clients (first add) and vanilla particle recipients (second add).
-	@WrapOperation(
+	@ModifyArg(
+			//#if MC >= 1.19.4
+			//$$ // Carpet visits the vanilla recipients after partitioning the player list.
+			//$$ method = "lambda$sendShape$4",
+			//#else
 			method = "sendShape",
+			//#endif
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.19.4
+					//$$ target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"
+					//#else
+					target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
+					ordinal = 1  // The first add is for modded clients, the second is for vanilla clients.
+					//#endif
+			),
+			index = 0,
+			remap = false
+	)
+	private static Object playerAttach_routeVanillaParticles(Object subscriber)
+	{
+		return PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)subscriber);
+	}
+
+	@WrapWithCondition(
+			//#if MC >= 1.19.4
+			//$$ method = "lambda$sendShape$4",
+			//#else
+			method = "sendShape",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					//#if MC >= 1.19.4
+					//$$ target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"
+					//#else
+					// Carpet discards the result immediately, so the condition can skip this call.
 					target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
 					ordinal = 1
+					//#endif
 			),
 			remap = false
 	)
-	private static boolean playerAttach_routeVanillaParticles(List<ServerPlayer> list, Object value, Operation<Boolean> original)
-	{
-		ServerPlayer recipient = PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)value);
-		return recipient != null && original.call(list, recipient);
-	}
+	//#if MC >= 1.19.4
+	//$$ private static boolean playerAttach_hasVanillaParticleRecipient(Consumer<?> particles, Object recipient)
+	//#else
+	private static boolean playerAttach_hasVanillaParticleRecipient(List<?> list, Object recipient)
 	//#endif
+	{
+		return recipient != null;
+	}
 }

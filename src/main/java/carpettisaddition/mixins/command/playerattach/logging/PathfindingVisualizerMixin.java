@@ -22,18 +22,33 @@ package carpettisaddition.mixins.command.playerattach.logging;
 
 import carpet.logging.logHelpers.PathfindingVisualizer;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(PathfindingVisualizer.class)
 public abstract class PathfindingVisualizerMixin
 {
 	// slowPath's logger callback has already checked the subscriber's distance.
-	@WrapOperation(
+	@ModifyArg(
+			method = "lambda$slowPath$0",
+			at = @At(
+					value = "INVOKE",
+					target = "Lcarpet/helpers/ParticleDisplay;drawParticleLine(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Ljava/lang/String;Ljava/lang/String;ID)V",
+					remap = true
+			),
+			index = 0,
+			remap = false
+	)
+	private static ServerPlayer playerAttach_routePathParticles(ServerPlayer subscriber)
+	{
+		return PlayerAttachmentManager.getInstance().getLoggerParticleRecipient(subscriber);
+	}
+
+	@WrapWithCondition(
 			method = "lambda$slowPath$0",
 			at = @At(
 					value = "INVOKE",
@@ -42,12 +57,8 @@ public abstract class PathfindingVisualizerMixin
 			),
 			remap = false
 	)
-	private static void playerAttach_sendPathToSubscriber(ServerPlayer subscriber, Vec3 from, Vec3 to, String main, String accent, int count, double spread, Operation<Void> original)
+	private static boolean playerAttach_hasPathParticleRecipient(ServerPlayer recipient, Vec3 from, Vec3 to, String main, String accent, int count, double spread)
 	{
-		ServerPlayer recipient = PlayerAttachmentManager.getInstance().getLoggerParticleRecipient(subscriber);
-		if (recipient != null)
-		{
-			original.call(recipient, from, to, main, accent, count, spread);
-		}
+		return recipient != null;
 	}
 }

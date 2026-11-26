@@ -24,36 +24,34 @@ import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import carpettisaddition.helpers.rule.fakePlayerTicksLikeRealPlayer.FakePlayerTicker;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(EntityPlayerMPFake.class)
 public abstract class EntityPlayerMPFakeMixin
 {
-	@WrapOperation(
+	@WrapWithCondition(
 			method = "tick",
 			at = @At(
 					value = "INVOKE",
 					target = "Lcarpet/patches/EntityPlayerMPFake;doTick()V"
 			)
 	)
-	private void fakePlayerTicksLikeRealPlayer_delayedPlayerEntityTick(EntityPlayerMPFake player, Operation<Void> original)
+	private boolean fakePlayerTicksLikeRealPlayer_allowImmediatePlayerEntityTick(EntityPlayerMPFake player)
 	{
 		// The real listener already drives this player in the network phase.
 		if (PlayerAttachmentAccess.isClientControlledFakePlayer(player))
 		{
-			return;
+			return false;
 		}
 
 		if (CarpetTISAdditionSettings.fakePlayerTicksLikeRealPlayer)
 		{
 			FakePlayerTicker.getInstance().addPlayerEntityTick(player);
-			return;
+			return false;
 		}
 
-		// vanilla carpet
-		original.call(player);
+		return true;
 	}
 }

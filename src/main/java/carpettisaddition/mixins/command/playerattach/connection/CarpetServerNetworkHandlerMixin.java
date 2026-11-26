@@ -23,8 +23,7 @@ package carpettisaddition.mixins.command.playerattach.connection;
 import carpet.network.ServerNetworkHandler;
 import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,24 +74,28 @@ public abstract class CarpetServerNetworkHandlerMixin
 		return PlayerAttachmentAccess.getClientListener(listener);
 	}
 
-	@WrapOperation(
+	@ModifyExpressionValue(
+			method = "sendCustomCommand",
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/level/ServerPlayer;connection:Lnet/minecraft/server/network/ServerGamePacketListenerImpl;"
+			)
+	)
+	private static ServerGamePacketListenerImpl playerAttach_deliverAccountShapes(ServerGamePacketListenerImpl listener, @Local(argsOnly = true) String command)
+	{
+		return "scShapes".equals(command) ? PlayerAttachmentAccess.getClientListener(listener) : listener;
+	}
+
+	@WrapWithCondition(
 			method = "sendCustomCommand",
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"
 			)
 	)
-	private static void playerAttach_deliverAccountShapes(ServerGamePacketListenerImpl listener, Packet<?> packet, Operation<Void> original,
+	private static boolean playerAttach_allowShapeDelivery(ServerGamePacketListenerImpl listener, Packet<?> packet,
 			@Local(argsOnly = true) ServerPlayer player, @Local(argsOnly = true) String command)
 	{
-		if ("scShapes".equals(command))
-		{
-			if (PlayerAttachmentAccess.isClientControlledFakePlayer(player))
-			{
-				return;
-			}
-			listener = PlayerAttachmentAccess.getClientListener(listener);
-		}
-		original.call(listener, packet);
+		return !"scShapes".equals(command) || !PlayerAttachmentAccess.isClientControlledFakePlayer(player);
 	}
 }
