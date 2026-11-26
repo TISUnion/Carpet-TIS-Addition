@@ -23,7 +23,6 @@ package carpettisaddition.commands.playerattach;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
-/** Read-only attachment queries for other features and protocol integrations. */
 public final class PlayerAttachmentAccess
 {
 	private PlayerAttachmentAccess()
@@ -32,31 +31,20 @@ public final class PlayerAttachmentAccess
 
 	public static ServerPlayer getAccountPlayer(ServerPlayer player)
 	{
-		//#if MC >= 1.15.2 && MC <= 1.17.1
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
-		//#else
-		//$$ return player;
-		//#endif
 	}
 
-	/** Unwraps the original player's temporary listener during attachment. */
 	public static ServerGamePacketListenerImpl getClientListener(ServerGamePacketListenerImpl listener)
 	{
-		//#if MC >= 1.15.2 && MC <= 1.17.1
 		if (listener instanceof DetachedPlayerNetworkHandler)
 		{
 			return ((DetachedPlayerNetworkHandler)listener).getClientListener();
 		}
-		//#endif
 		return listener;
 	}
 
 	public static boolean isClientControlledFakePlayer(ServerPlayer player)
 	{
-		//#if MC >= 1.15.2 && MC <= 1.17.1
 		return PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
-		//#else
-		//$$ return false;
-		//#endif
 	}
 }

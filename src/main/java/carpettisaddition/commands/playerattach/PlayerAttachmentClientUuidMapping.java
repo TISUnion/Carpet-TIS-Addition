@@ -22,7 +22,6 @@ package carpettisaddition.commands.playerattach;
 
 import java.util.UUID;
 
-/** Maps player UUIDs between the server and the controlling client for one attachment. */
 public final class PlayerAttachmentClientUuidMapping
 {
 	private final UUID originalPlayerUuid;

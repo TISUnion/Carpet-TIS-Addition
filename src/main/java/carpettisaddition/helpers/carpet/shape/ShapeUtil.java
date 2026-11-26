@@ -20,14 +20,9 @@
 
 package carpettisaddition.helpers.carpet.shape;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
-
-//#if MC < 11500
-//$$ import carpettisaddition.utils.compat.carpet.scarpet.FormattedTextValue;
-//#endif
-
 import carpet.script.utils.ShapeDispatcher;
 import carpet.script.value.*;
+import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import carpettisaddition.mixins.carpet.shape.ShapeDispatcherLineAccessor;
 import carpettisaddition.mixins.carpet.shape.ShapeDispatcherSphereAccessor;
 import carpettisaddition.network.TISCMFeature;
@@ -42,6 +37,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+
+//#if MC < 11500
+//$$ import carpettisaddition.utils.compat.carpet.scarpet.FormattedTextValue;
+//#endif
 
 public class ShapeUtil
 {

@@ -20,13 +20,11 @@
 
 package carpettisaddition.mixins.command.playerattach.tracking;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//#if MC >= 1.15.2 && MC <= 1.17.1
 import carpettisaddition.commands.playerattach.PlayerAttachmentCamera;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -36,22 +34,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ServerPlayerCameraMixin implements PlayerAttachmentCamera
 {
 	@Unique
-	private boolean playerAttach_waitingForCamera;
+	private boolean waitingForCamera$TISCM;
 
 	@Override
 	public void syncCameraWhenTracked$TISCM()
 	{
 		ServerPlayer player = (ServerPlayer)(Object)this;
-		this.playerAttach_waitingForCamera = player.getCamera() != player;
+		this.waitingForCamera$TISCM = player.getCamera() != player;
 	}
 
 	@Override
 	public void sendCameraAfterSpawn$TISCM(Entity entity)
 	{
 		ServerPlayer player = (ServerPlayer)(Object)this;
-		if (this.playerAttach_waitingForCamera && player.getCamera() == entity)
+		if (this.waitingForCamera$TISCM && player.getCamera() == entity)
 		{
-			this.playerAttach_waitingForCamera = false;
+			this.waitingForCamera$TISCM = false;
 			player.connection.send(new ClientboundSetCameraPacket(entity));
 		}
 	}
@@ -60,12 +58,6 @@ public abstract class ServerPlayerCameraMixin implements PlayerAttachmentCamera
 	@Inject(method = "setCamera", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))
 	private void playerAttach_cancelPendingCamera(CallbackInfo ci)
 	{
-		this.playerAttach_waitingForCamera = false;
+		this.waitingForCamera$TISCM = false;
 	}
 }
-//#else
-//$$ import carpettisaddition.utils.compat.DummyClass;
-//$$
-//$$ @Mixin(DummyClass.class)
-//$$ public abstract class ServerPlayerCameraMixin {}
-//#endif

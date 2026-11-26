@@ -224,6 +224,7 @@
     "command.playerattach.connection.ServerboundTeleportToEntityPacketAccessor",
     "command.playerattach.initialization.CooldownInstanceAccessor",
     "command.playerattach.initialization.ItemCooldownsAccessor",
+    "command.playerattach.initialization.PlayerAdvancementsMixin",
     "command.playerattach.initialization.PlayerListAccessor",
     "command.playerattach.initialization.RecipeBookAccessor",
     "command.playerattach.logging.PathfindingVisualizerMixin",

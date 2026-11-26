@@ -53,11 +53,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
-//#if MC >= 1.16.5 && MC <= 1.17.1
+//#if MC >= 1.16.5
 //$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+//$$ import net.minecraft.server.network.TextFilter;
+//#endif
+//#if MC >= 1.16.5 && MC < 1.19.1
 //$$ import net.minecraft.network.protocol.PacketUtils;
 //$$ import net.minecraft.network.protocol.game.ServerGamePacketListener;
-//$$ import net.minecraft.server.network.TextFilter;
 //$$ import org.spongepowered.asm.mixin.Final;
 //$$ import org.spongepowered.asm.mixin.Shadow;
 //$$ import org.spongepowered.asm.mixin.injection.Coerce;
@@ -69,15 +71,17 @@ import java.util.UUID;
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerMixin
 {
-	//#if MC >= 1.16.5 && MC <= 1.17.1
-	//$$ @Shadow @Final private MinecraftServer server;
-	//$$
+	//#if MC >= 1.16.5
 	//$$ // The account already joined its filter on the real connection.
 	//$$ @WrapWithCondition(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/TextFilter;join()V"))
 	//$$ private boolean playerAttach_joinFilterOnLogin(TextFilter filter)
 	//$$ {
 	//$$ 	return !((Object)this instanceof DetachedPlayerNetworkHandler);
 	//$$ }
+	//$$
+	//#endif
+	//#if MC >= 1.16.5 && MC < 1.19.1
+	//$$ @Shadow @Final private MinecraftServer server;
 	//$$
 	//$$ // Text filtering can enqueue work without going through PacketUtils.
 	//$$ @Inject(method = {"handleChat(Lnet/minecraft/network/protocol/game/ServerboundChatPacket;)V", "handleEditBook", "handleSignUpdate"}, at = @At("HEAD"))

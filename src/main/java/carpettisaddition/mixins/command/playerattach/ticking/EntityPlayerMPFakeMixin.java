@@ -53,7 +53,7 @@ public abstract class EntityPlayerMPFakeMixin
 		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
 	}
 
-	//#if MC == 1.17.1
+	//#if MC >= 1.17.1 && MC < 1.19.4
 	//$$ // The real listener clears the dimension-change flag when the client confirms its teleport.
 	//$$ @WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lcarpet/patches/EntityPlayerMPFake;hasChangedDimension()V"))
 	//$$ private boolean playerAttach_waitForClientTeleport(EntityPlayerMPFake player)

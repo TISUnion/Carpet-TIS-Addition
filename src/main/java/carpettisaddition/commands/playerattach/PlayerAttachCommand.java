@@ -33,7 +33,6 @@ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.Util;
 //#endif
 
-/** Validates command arguments and reports attachment request results. */
 public final class PlayerAttachCommand
 {
 	private PlayerAttachCommand()

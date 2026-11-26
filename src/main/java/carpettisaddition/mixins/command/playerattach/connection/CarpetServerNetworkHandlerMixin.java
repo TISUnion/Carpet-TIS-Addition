@@ -20,9 +20,6 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//#if MC >= 1.15.2 && MC <= 1.17.1
 import carpet.network.ServerNetworkHandler;
 import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -32,9 +29,14 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
+/**
+ * mc >= 1.15: subproject 1.15.2 (main project)  <--------
+ * mc <  1.15: subproject 1.14.4
+ */
 @Mixin(ServerNetworkHandler.class)
 public abstract class CarpetServerNetworkHandlerMixin
 {
@@ -73,9 +75,3 @@ public abstract class CarpetServerNetworkHandlerMixin
 		original.call(listener, packet);
 	}
 }
-//#else
-//$$ import carpettisaddition.utils.compat.DummyClass;
-//$$
-//$$ @Mixin(DummyClass.class)
-//$$ public abstract class CarpetServerNetworkHandlerMixin {}
-//#endif

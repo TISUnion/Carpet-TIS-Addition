@@ -25,7 +25,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
-/** Owns the players, connections and transition state of one attachment. */
 public final class PlayerAttachmentSession
 {
 	private final ServerPlayer originalPlayer;

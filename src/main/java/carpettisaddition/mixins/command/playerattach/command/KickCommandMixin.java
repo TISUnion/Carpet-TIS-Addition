@@ -20,9 +20,6 @@
 
 package carpettisaddition.mixins.command.playerattach.command;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//#if MC >= 1.15.2 && MC <= 1.17.1
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -31,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.KickCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(KickCommand.class)
@@ -50,9 +48,3 @@ public abstract class KickCommandMixin
 		manager.scheduleKickAfterDetach(target, () -> original.call(target.connection, reason));
 	}
 }
-//#else
-//$$ import carpettisaddition.utils.compat.DummyClass;
-//$$
-//$$ @Mixin(DummyClass.class)
-//$$ public abstract class KickCommandMixin {}
-//#endif

@@ -26,11 +26,13 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
 
+/**
+ * mc >= 1.17: subproject 1.17.1
+ * mc <  1.17: subproject 1.15.2 (main project)  <--------
+ */
 @Mixin(ServerPlayer.class)
 public interface ServerPlayerAccessor
 {
-	//#if MC < 1.17.1
 	@Accessor("entitiesToRemove")
 	List<Integer> getEntitiesToRemove$TISCM();
-	//#endif
 }

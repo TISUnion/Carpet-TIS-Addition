@@ -20,11 +20,6 @@
 
 package carpettisaddition.commands.playerattach;
 
-//#if MC >= 1.17.1
-//$$ import carpet.patches.FakeClientConnection;
-//#else
-import carpet.patches.NetworkManagerFake;
-//#endif
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import io.netty.util.concurrent.ImmediateEventExecutor;
@@ -43,7 +38,12 @@ import org.jetbrains.annotations.Nullable;
 import java.net.SocketAddress;
 import java.util.Set;
 
-/** Receives network calls for the original player during attachment. */
+//#if MC >= 1.17.1
+//$$ import carpet.patches.FakeClientConnection;
+//#else
+import carpet.patches.NetworkManagerFake;
+//#endif
+
 public final class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 {
 	private final PlayerAttachmentSession attachment;

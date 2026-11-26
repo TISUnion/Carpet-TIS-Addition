@@ -27,9 +27,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQuery;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
-//#if MC < 1.17.1
-import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
-//#endif
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -45,13 +42,6 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
-//#if MC >= 1.16.5
-//$$ import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
-//$$ import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
-//$$ import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
-//#else
-import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
-//#endif
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
@@ -68,7 +58,20 @@ import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+
+//#if MC < 1.17.1
+import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
+//#endif
+
+//#if MC >= 1.16.5
+//$$ import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
+//#else
+import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
+//#endif
 
 @Mixin(PacketUtils.class)
 public abstract class PacketUtilsMixin
@@ -81,12 +84,13 @@ public abstract class PacketUtilsMixin
 	{
 		if (listener instanceof ServerGamePacketListenerImpl && PlayerAttachmentManager.getInstance().isClientSwitchPending((ServerGamePacketListenerImpl)listener))
 		{
-			return !playerAttach_requiresCurrentPlayer(packet);
+			return !requiresCurrentPlayer$TISCM(packet);
 		}
 		return true;
 	}
 
-	private static boolean playerAttach_requiresCurrentPlayer(Packet<?> packet)
+	@Unique
+	private static boolean requiresCurrentPlayer$TISCM(Packet<?> packet)
 	{
 		return packet instanceof ServerboundMovePlayerPacket || packet instanceof ServerboundMoveVehiclePacket
 				|| packet instanceof ServerboundPlayerInputPacket || packet instanceof ServerboundPlayerCommandPacket

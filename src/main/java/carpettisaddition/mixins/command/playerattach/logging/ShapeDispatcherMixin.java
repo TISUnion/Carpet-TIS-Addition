@@ -20,18 +20,20 @@
 
 package carpettisaddition.mixins.command.playerattach.logging;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//#if MC >= 1.15.2 && MC <= 1.17.1
 import carpet.script.utils.ShapeDispatcher;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ServerPlayer;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.List;
 
+/**
+ * mc >= 1.15: subproject 1.15.2 (main project)  <--------
+ * mc <  1.15: subproject 1.14.4
+ */
 @Mixin(ShapeDispatcher.class)
 public abstract class ShapeDispatcherMixin
 {
@@ -43,9 +45,3 @@ public abstract class ShapeDispatcherMixin
 		return recipient != null && original.call(list, recipient);
 	}
 }
-//#else
-//$$ import carpettisaddition.utils.compat.DummyClass;
-//$$
-//$$ @Mixin(DummyClass.class)
-//$$ public abstract class ShapeDispatcherMixin {}
-//#endif

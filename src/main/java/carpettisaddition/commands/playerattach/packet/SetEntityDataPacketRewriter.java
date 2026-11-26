@@ -26,15 +26,15 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 
-//#if MC >= 1.17.1
-//$$ import io.netty.buffer.Unpooled;
-//$$ import net.minecraft.network.FriendlyByteBuf;
-//#endif
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+//#if MC >= 1.17.1
+//$$ import io.netty.buffer.Unpooled;
+//$$ import net.minecraft.network.FriendlyByteBuf;
+//#endif
 
 public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundSetEntityDataPacket>
 {

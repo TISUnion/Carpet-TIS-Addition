@@ -20,12 +20,15 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import it.unimi.dsi.fastutil.ints.Int2ShortMap;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
+
+//#if MC < 1.17.1
+import it.unimi.dsi.fastutil.ints.Int2ShortMap;
+//#endif
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public interface ServerGamePacketListenerAccessor

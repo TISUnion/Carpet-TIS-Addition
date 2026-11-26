@@ -36,7 +36,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** Indexes active attachments and executes queued lifecycle requests. */
 public final class PlayerAttachmentManager
 {
 	private static final PlayerAttachmentManager INSTANCE = new PlayerAttachmentManager();
@@ -62,8 +61,7 @@ public final class PlayerAttachmentManager
 	}
 
 	/**
-	 * Reference: {@link net.minecraft.client.player.LocalPlayer#tick} sends movement for the root vehicle.
-	 * {@link Mob#isControlledByLocalInstance} also checks whether the rider can steer the mob.
+	 * Reference: {@link net.minecraft.client.player.LocalPlayer#tick} and {@link Mob#isControlledByLocalInstance}
 	 */
 	boolean isDrivingVehicle(ServerPlayer player)
 	{
@@ -178,7 +176,7 @@ public final class PlayerAttachmentManager
 		return session == null ? player : session.getOriginalPlayer();
 	}
 
-	/** Vanilla particle packets have coordinates but no dimension. */
+	// Particle packets do not carry a dimension.
 	@Nullable
 	public ServerPlayer getLoggerParticleRecipient(ServerPlayer subscriber)
 	{

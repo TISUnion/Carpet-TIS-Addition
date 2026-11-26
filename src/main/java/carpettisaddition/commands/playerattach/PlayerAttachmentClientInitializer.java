@@ -27,17 +27,11 @@ import carpettisaddition.mixins.command.playerattach.initialization.ItemCooldown
 import carpettisaddition.mixins.command.playerattach.initialization.PlayerListAccessor;
 import carpettisaddition.mixins.command.playerattach.initialization.RecipeBookAccessor;
 import carpettisaddition.mixins.command.playerattach.tracking.ChunkMapAccessor;
-import carpettisaddition.mixins.command.playerattach.tracking.ServerPlayerAccessor;
 import carpettisaddition.mixins.command.playerattach.tracking.TrackedEntityAccessor;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-//#if MC >= 1.17.1
-//$$ import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
-//#else
-import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
-//#endif
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
@@ -62,6 +56,13 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+//#if MC >= 1.17.1
+//$$ import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
+//#else
+import carpettisaddition.mixins.command.playerattach.tracking.ServerPlayerAccessor;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
+//#endif
+
 //#if MC >= 1.16.5
 //$$ import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
 //$$ import net.minecraft.world.level.biome.BiomeManager;
@@ -71,17 +72,12 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelData;
 //#endif
 
-/** Rebuilds the controlling client's player and world state. */
 public final class PlayerAttachmentClientInitializer
 {
 	private PlayerAttachmentClientInitializer()
 	{
 	}
 
-	/**
-	 * Reference: {@link PlayerList#placeNewPlayer} for player list and tracking order, {@link ServerPlayer#tick} for queued entity removals.
-	 * See {@link net.minecraft.client.multiplayer.ClientPacketListener#handleMovePlayer} for teleport confirmation and {@link ServerPlayer#die} for the death screen packet.
-	 */
 	static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;
@@ -114,8 +110,7 @@ public final class PlayerAttachmentClientInitializer
 	}
 
 	/**
-	 * Reference: {@link PlayerList#placeNewPlayer} and {@link PlayerList#respawn} for the login and respawn packets.
-	 * See {@link net.minecraft.client.multiplayer.ClientPacketListener#handleLogin} and {@link net.minecraft.client.multiplayer.ClientPacketListener#handleRespawn} for the dimension change.
+	 * Reference: {@link PlayerList#placeNewPlayer} and {@link PlayerList#respawn}
 	 */
 	private static void sendWorldInitialization(ServerPlayer player)
 	{
@@ -153,10 +148,6 @@ public final class PlayerAttachmentClientInitializer
 		((PlayerListAccessor)playerList).invokeUpdateEntireScoreboard$TISCM(level.getScoreboard(), player);
 	}
 
-	/**
-	 * Reference: {@link PlayerList#placeNewPlayer} and {@link PlayerList#sendAllPlayerInfo} for account permissions, abilities, recipes and inventory.
-	 * {@link ServerPlayer#doTick} normally sends health and experience as they change.
-	 */
 	private static void sendControlledPlayerState(ServerPlayer player, ServerPlayer previousPlayer)
 	{
 		PlayerList playerList = player.server.getPlayerList();
@@ -170,6 +161,7 @@ public final class PlayerAttachmentClientInitializer
 		// Vanilla sends dirty statistics when the client next requests them.
 		player.getStats().markAllDirty();
 		replaceClientRecipeBook(player, previousPlayer);
+		((PlayerAttachmentAdvancements)player.getAdvancements()).syncVisibleAdvancements$TISCM(player);
 		playerList.sendAllPlayerInfo(player);
 
 		player.connection.send(new ClientboundSetHealthPacket(player.getHealth(), player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel()));
@@ -180,8 +172,7 @@ public final class PlayerAttachmentClientInitializer
 	}
 
 	/**
-	 * Reference: {@link net.minecraft.server.level.ServerEntity#sendPairingData} for metadata, attributes and active effects.
-	 * Send all values to the controlling client while preserving dirty metadata for other observers.
+	 * Reference: {@link net.minecraft.server.level.ServerEntity#sendPairingData}
 	 */
 	private static void sendEntityState(ServerPlayer player)
 	{
@@ -190,7 +181,7 @@ public final class PlayerAttachmentClientInitializer
 		//#if MC >= 1.16.5
 		//$$ player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
 		//#else
-		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), ((ModifiableAttributeMap) player.getAttributes()).getSyncableAttributes()));
+		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), ((ModifiableAttributeMap)player.getAttributes()).getSyncableAttributes()));
 		//#endif
 		for (MobEffectInstance effect : player.getActiveEffects())
 		{
@@ -199,11 +190,11 @@ public final class PlayerAttachmentClientInitializer
 	}
 
 	/**
-	 * Reference: {@link net.minecraft.client.multiplayer.ClientPacketListener#handleAddOrRemoveRecipes}. INIT adds to the retained recipe book.
+	 * Recipe book INIT adds recipes to the existing book in {@link net.minecraft.client.multiplayer.ClientPacketListener#handleAddOrRemoveRecipes}.
 	 */
 	private static void replaceClientRecipeBook(ServerPlayer player, ServerPlayer previousPlayer)
 	{
-		RecipeBookAccessor previousBook = (RecipeBookAccessor) previousPlayer.getRecipeBook();
+		RecipeBookAccessor previousBook = (RecipeBookAccessor)previousPlayer.getRecipeBook();
 		Set<ResourceLocation> recipes = new HashSet<>(previousBook.getKnown$TISCM());
 		recipes.addAll(previousBook.getHighlight$TISCM());
 
@@ -216,14 +207,14 @@ public final class PlayerAttachmentClientInitializer
 	}
 
 	/**
-	 * Reference: {@link net.minecraft.world.item.ItemCooldowns#getCooldownPercent} for remaining ticks and {@link net.minecraft.world.item.ServerItemCooldowns#onCooldownStarted} for the packet.
+	 * Reference: {@link net.minecraft.world.item.ItemCooldowns#getCooldownPercent}
 	 */
 	private static void sendRemainingItemCooldowns(ServerPlayer player)
 	{
-		ItemCooldownsAccessor cooldowns = (ItemCooldownsAccessor) player.getCooldowns();
+		ItemCooldownsAccessor cooldowns = (ItemCooldownsAccessor)player.getCooldowns();
 		for (Map.Entry<Item, ?> entry : cooldowns.getCooldowns$TISCM().entrySet())
 		{
-			int remaining = ((CooldownInstanceAccessor) entry.getValue()).getEndTime$TISCM() - cooldowns.getTickCount$TISCM();
+			int remaining = ((CooldownInstanceAccessor)entry.getValue()).getEndTime$TISCM() - cooldowns.getTickCount$TISCM();
 			if (remaining > 0)
 			{
 				player.connection.send(new ClientboundCooldownPacket(entry.getKey(), remaining));
@@ -231,10 +222,6 @@ public final class PlayerAttachmentClientInitializer
 		}
 	}
 
-	/**
-	 * Reference: {@link ServerGamePacketListenerImpl#tick}, {@link ServerGamePacketListenerImpl#handleAcceptTeleportPacket} and {@link ServerGamePacketListenerImpl#handleContainerAck}.
-	 * Their pending checks belong to the previously controlled player.
-	 */
 	private static void resetPlayerMovementAndContainerChecks(ServerGamePacketListenerImpl listener)
 	{
 		ServerGamePacketListenerAccessor accessor = (ServerGamePacketListenerAccessor)listener;
@@ -251,7 +238,7 @@ public final class PlayerAttachmentClientInitializer
 	}
 
 	/**
-	 * Reference: {@link ChunkMap#removeEntity}. Remove the player's subscriptions while keeping the entity visible to other players.
+	 * Remove the player as an observer while keeping its entity visible to other players.
 	 */
 	static void removePlayerFromEntityTracking(ServerPlayer player)
 	{
@@ -267,9 +254,6 @@ public final class PlayerAttachmentClientInitializer
 		((ChunkMapAccessor)player.getLevel().getChunkSource().chunkMap).invokeUpdatePlayerStatus$TISCM(player, false);
 	}
 
-	/**
-	 * Reference: {@link ChunkMap#updatePlayerStatus} and {@link ChunkMap#move} for chunk subscriptions and entity pairing.
-	 */
 	private static void addPlayerToChunkAndEntityTracking(ServerPlayer player)
 	{
 		ChunkMap chunkMap = player.getLevel().getChunkSource().chunkMap;
