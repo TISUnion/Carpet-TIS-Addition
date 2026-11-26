@@ -214,6 +214,7 @@
     "command.manipulate.entity.MobEntityAccessor",
     "command.playerattach.command.KickCommandMixin",
     "command.playerattach.command.PlayerCommandMixin",
+    "command.playerattach.connection.CarpetCustomPayloadMixin",
     "command.playerattach.connection.CarpetServerNetworkHandlerMixin",
     "command.playerattach.connection.ClientboundAddPlayerPacketAccessor",
     "command.playerattach.connection.ClientboundPlayerInfoPacketAccessor",

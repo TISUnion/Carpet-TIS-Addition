@@ -23,6 +23,9 @@ package carpettisaddition.commands.playerattach;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
+/**
+ * Read-only attachment queries for other features
+ */
 public final class PlayerAttachmentAccess
 {
 	private PlayerAttachmentAccess()

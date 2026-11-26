@@ -52,16 +52,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
-//#if MC >= 1.15
-import carpet.network.CarpetClient;
-import carpettisaddition.mixins.network.CustomPayloadC2SPacketAccessor;
-import io.netty.buffer.ByteBufUtil;
-import io.netty.buffer.Unpooled;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
-import net.minecraft.server.MinecraftServer;
-//#endif
-
 //#if MC >= 1.16.4
 //$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 //$$ import com.llamalad7.mixinextras.sugar.Share;
@@ -197,46 +187,6 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	{
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
-
-	//#if MC >= 1.15
-	// ServerboundCustomPayloadPacket.handle releases the received data when this method returns.
-	@WrapMethod(method = "handleCustomPayload")
-	private void playerAttach_handleCarpetPayloadOnServerThread(ServerboundCustomPayloadPacket packet, Operation<Void> original)
-	{
-		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
-		CustomPayloadC2SPacketAccessor received = (CustomPayloadC2SPacketAccessor)packet;
-		MinecraftServer server = listener.player.server;
-		if (server.isSameThread() || !CarpetClient.CARPET_CHANNEL.equals(received.getChannel$TISCM()))
-		{
-			original.call(packet);
-			return;
-		}
-
-		byte[] payload = ByteBufUtil.getBytes(received.getData$TISCM());
-		server.execute(() -> {
-			if (((ServerGamePacketListenerAccessor)listener).getConnection$TISCM().isConnected())
-			{
-				FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.wrappedBuffer(payload));
-				try
-				{
-					//#if MC >= 1.17.1
-					//$$ ServerboundCustomPayloadPacket copy = new ServerboundCustomPayloadPacket(CarpetClient.CARPET_CHANNEL, data);
-					//#else
-					ServerboundCustomPayloadPacket copy = new ServerboundCustomPayloadPacket();
-					CustomPayloadC2SPacketAccessor fields = (CustomPayloadC2SPacketAccessor)copy;
-					fields.setChannel$TISCM(CarpetClient.CARPET_CHANNEL);
-					fields.setData$TISCM(data);
-					//#endif
-					original.call(copy);
-				}
-				finally
-				{
-					data.release();
-				}
-			}
-		});
-	}
-	//#endif
 
 	// Finish the controlled player's movement checks before ticking the original player.
 	@Inject(method = "tick", at = @At("RETURN"))

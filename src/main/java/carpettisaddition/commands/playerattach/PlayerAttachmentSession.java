@@ -75,12 +75,8 @@ public final class PlayerAttachmentSession
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
 		((PlayerAttachmentConnection)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
 
-		this.originalPlayer.closeContainer();
-		this.fakePlayer.closeContainer();
-		this.originalPlayer.stopUsingItem();
-		this.fakePlayer.stopUsingItem();
-		clearPlayerMovementInput(this.originalPlayer);
-		clearPlayerMovementInput(this.fakePlayer);
+		PlayerAttachmentSession.endPlayerActions(this.originalPlayer);
+		PlayerAttachmentSession.endPlayerActions(this.fakePlayer);
 
 		PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.fakePlayer);
 		//#if MC >= 1.17.1
@@ -105,9 +101,7 @@ public final class PlayerAttachmentSession
 	{
 		((PlayerAttachmentConnection)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
 
-		this.fakePlayer.closeContainer();
-		this.fakePlayer.stopUsingItem();
-		clearPlayerMovementInput(this.fakePlayer);
+		PlayerAttachmentSession.endPlayerActions(this.fakePlayer);
 
 		//#if MC < 1.17.1
 		PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
@@ -125,6 +119,7 @@ public final class PlayerAttachmentSession
 		PlayerAttachmentConnection connection = (PlayerAttachmentConnection)this.clientListener;
 		connection.beginClientSwitch$TISCM(this.originalPlayer);
 		this.restorePlayerConnections();
+		PlayerAttachmentSession.endPlayerActions(this.fakePlayer);
 		connection.finishClientSwitch$TISCM();
 	}
 
@@ -134,10 +129,10 @@ public final class PlayerAttachmentSession
 		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
 		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.fakePlayer);
 		//#endif
-		PlayerAttachmentManager.getInstance().unregisterSession(this);
 		this.originalPlayer.connection = this.clientListener;
 		this.fakePlayer.connection = this.fakePlayerListener;
 		this.clientListener.player = this.originalPlayer;
+		PlayerAttachmentManager.getInstance().unregisterSession(this);
 		//#if MC >= 1.19.4
 		//$$ ((PlayerAttachmentChat)this.clientListener).setChatAccount$TISCM(null);
 		//#endif
@@ -196,8 +191,10 @@ public final class PlayerAttachmentSession
 		//#endif
 	}
 
-	private static void clearPlayerMovementInput(ServerPlayer player)
+	private static void endPlayerActions(ServerPlayer player)
 	{
+		player.closeContainer();
+		player.stopUsingItem();
 		player.xxa = 0;
 		player.zza = 0;
 		player.setJumping(false);

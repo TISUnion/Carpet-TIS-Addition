@@ -21,6 +21,7 @@
 package carpettisaddition.mixins.command.playerattach.connection;
 
 import carpettisaddition.commands.playerattach.PlayerAttachmentChat;
+import com.google.common.collect.EvictingQueue;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.commands.CommandSourceStack;
@@ -33,6 +34,7 @@ import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPingPacket;
 import net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPongPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.FutureChain;
@@ -47,22 +49,19 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
-import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * mc <  1.19.4: subproject 1.15.2 (main project)
  * mc >= 1.19.4: subproject 1.19.4                  <--------
+ * mc <  1.19.4: subproject 1.15.2 (main project)
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachmentChat
 {
+	@Shadow @Final private MinecraftServer server;
 	@Shadow @Final @Mutable private LastSeenMessagesValidator lastSeenMessages;
 	@Shadow @Final @Mutable private MessageSignatureCache messageSignatureCache;
 	@Shadow @Final private FutureChain chatMessageChain;
@@ -72,9 +71,9 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	@Unique private volatile ServerPlayer chatAccount$TISCM;
 	@Unique private LastSeenMessagesValidator outgoingChatAcks$TISCM;
 	@Unique private volatile Queue<Pair<Integer, LastSeenMessagesValidator>> pendingChatResets$TISCM;
+	@Unique private int nextChatPingId$TISCM;
 	@Unique private boolean expectingChatSession$TISCM;
 	@Unique private RemoteChatSession pendingAnnouncement$TISCM;
-	@Unique private Set<UUID> retiredChatSessions$TISCM;
 
 	@Override
 	public void setChatAccount$TISCM(@Nullable ServerPlayer account)
@@ -88,13 +87,16 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 		// ClientPacketListener.handleLogin resets both receive-side caches on the client thread.
 		this.messageSignatureCache = MessageSignatureCache.createDefault();
 		this.outgoingChatAcks$TISCM = new LastSeenMessagesValidator(20);
-		this.expectingChatSession$TISCM = true;
 		if (this.pendingChatResets$TISCM == null)
 		{
-			this.pendingChatResets$TISCM = new ConcurrentLinkedQueue<>();
+			this.pendingChatResets$TISCM = EvictingQueue.create(8);
+			this.nextChatPingId$TISCM = ThreadLocalRandom.current().nextInt();
 		}
-		int id = ThreadLocalRandom.current().nextInt();
-		this.pendingChatResets$TISCM.add(Pair.of(id, this.outgoingChatAcks$TISCM));
+		int id = this.nextChatPingId$TISCM++;
+		synchronized (this.pendingChatResets$TISCM)
+		{
+			this.pendingChatResets$TISCM.add(Pair.of(id, this.outgoingChatAcks$TISCM));
+		}
 		this.send(new ClientboundBundlePacket(List.of(packet, new ClientboundPingPacket(id))));
 	}
 
@@ -109,14 +111,22 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	@Inject(method = "handlePong", at = @At("HEAD"))
 	private void playerAttach_acceptNewChatWindow(ServerboundPongPacket packet, CallbackInfo ci)
 	{
-		if (this.pendingChatResets$TISCM != null)
+		Queue<Pair<Integer, LastSeenMessagesValidator>> pending = this.pendingChatResets$TISCM;
+		if (pending == null)
 		{
-			Pair<Integer, LastSeenMessagesValidator> reset = this.pendingChatResets$TISCM.peek();
-			if (reset != null && reset.getFirst() == packet.getId())
-			{
-				this.lastSeenMessages = this.pendingChatResets$TISCM.remove().getSecond();
-			}
+			return;
 		}
+		synchronized (pending)
+		{
+			Pair<Integer, LastSeenMessagesValidator> reset = pending.peek();
+			if (reset == null || reset.getFirst() != packet.getId())
+			{
+				return;
+			}
+			this.lastSeenMessages = pending.remove().getSecond();
+		}
+		// Queue this change in wire order with handleChatSessionUpdate.
+		this.server.executeIfPossible(() -> this.expectingChatSession$TISCM = true);
 	}
 
 	// method_44900 decorates a public message; method_46366 publishes the validated session.
@@ -132,26 +142,12 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	@ModifyExpressionValue(method = "handleChatSessionUpdate", at = @At(value = "INVOKE", target = "Ljava/util/Objects;equals(Ljava/lang/Object;Ljava/lang/Object;)Z"))
 	private boolean playerAttach_checkRenewedSession(boolean sameKey, ServerboundChatSessionUpdatePacket packet)
 	{
-		UUID id = packet.chatSession().sessionId();
-		return sameKey && !(this.expectingChatSession$TISCM && this.chatSession != null && !id.equals(this.chatSession.sessionId())
-				&& (this.retiredChatSessions$TISCM == null || !this.retiredChatSessions$TISCM.contains(id)));
+		return sameKey && !(this.expectingChatSession$TISCM && this.chatSession != null && !packet.chatSession().sessionId().equals(this.chatSession.sessionId()));
 	}
 
 	@Inject(method = "resetPlayerChatState", at = @At("HEAD"))
 	private void playerAttach_recordValidatedSession(RemoteChatSession session, CallbackInfo ci)
 	{
-		if (this.chatSession != null && !this.chatSession.profilePublicKey().equals(session.profilePublicKey()))
-		{
-			this.retiredChatSessions$TISCM = null;
-		}
-		else if (this.expectingChatSession$TISCM && this.chatSession != null)
-		{
-			if (this.retiredChatSessions$TISCM == null)
-			{
-				this.retiredChatSessions$TISCM = new HashSet<>();
-			}
-			this.retiredChatSessions$TISCM.add(this.chatSession.sessionId());
-		}
 		if (this.expectingChatSession$TISCM)
 		{
 			this.pendingAnnouncement$TISCM = session;

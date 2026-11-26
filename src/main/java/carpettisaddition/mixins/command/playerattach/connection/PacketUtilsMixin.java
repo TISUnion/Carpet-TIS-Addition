@@ -43,6 +43,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
+import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
@@ -110,7 +111,7 @@ public abstract class PacketUtilsMixin
 				//#else
 				|| packet instanceof ServerboundRecipeBookUpdatePacket
 				//#endif
-				|| packet instanceof ServerboundRenameItemPacket
+				|| packet instanceof ServerboundSeenAdvancementsPacket || packet instanceof ServerboundRenameItemPacket
 				|| packet instanceof ServerboundSelectTradePacket || packet instanceof ServerboundSetBeaconPacket
 				|| packet instanceof ServerboundEditBookPacket || packet instanceof ServerboundSignUpdatePacket
 				|| packet instanceof ServerboundSetCommandBlockPacket || packet instanceof ServerboundSetCommandMinecartPacket

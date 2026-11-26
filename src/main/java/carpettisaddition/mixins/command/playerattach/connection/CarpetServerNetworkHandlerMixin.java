@@ -31,7 +31,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+//#if MC >= 1.19.4
+//$$ import org.spongepowered.asm.mixin.injection.ModifyVariable;
+//#endif
 
 /**
  * mc >= 1.15: subproject 1.15.2 (main project)  <--------
@@ -40,11 +43,18 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(ServerNetworkHandler.class)
 public abstract class CarpetServerNetworkHandlerMixin
 {
-	@ModifyVariable(method = {"onHello", "handleClientCommand"}, at = @At("HEAD"), argsOnly = true, remap = false)
-	private static ServerPlayer playerAttach_useAccountForCarpetRequest(ServerPlayer player)
-	{
-		return PlayerAttachmentAccess.getAccountPlayer(player);
-	}
+	//#if MC >= 1.19.4
+	//$$ @ModifyVariable(
+	//$$ 		method = {"onHello", "handleClientCommand"},
+	//$$ 		at = @At("HEAD"),
+	//$$ 		argsOnly = true,
+	//$$ 		remap = false
+	//$$ )
+	//$$ private static ServerPlayer playerAttach_useAccountForCarpetRequest(ServerPlayer player)
+	//$$ {
+	//$$ 	return PlayerAttachmentAccess.getAccountPlayer(player);
+	//$$ }
+	//#endif
 
 	@ModifyExpressionValue(
 			//#if MC >= 1.16.5

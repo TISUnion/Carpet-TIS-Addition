@@ -22,12 +22,17 @@ package carpettisaddition.commands.playerattach;
 
 import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.utils.Messenger;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 //#if MC >= 1.16.5 && MC < 1.19
 //$$ import net.minecraft.Util;
@@ -40,6 +45,48 @@ public final class PlayerAttachCommand
 	}
 
 	public static int attach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+	{
+		return PlayerAttachCommand.runOnServerThread(context, "attach command", PlayerAttachCommand::requestAttachment);
+	}
+
+	public static int detach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+	{
+		return PlayerAttachCommand.runOnServerThread(context, "detach command", PlayerAttachCommand::requestDetach);
+	}
+
+	private static int runOnServerThread(CommandContext<CommandSourceStack> context, String operation, Command<CommandSourceStack> command) throws CommandSyntaxException
+	{
+		MinecraftServer server = context.getSource().getServer();
+		if (server.isSameThread())
+		{
+			return command.run(context);
+		}
+
+		PlayerAttachmentManager.warnOffThreadRequest(operation, StringArgumentType.getString(context, "player"));
+		try
+		{
+			return CompletableFuture.supplyAsync(() -> {
+				try
+				{
+					return command.run(context);
+				}
+				catch (CommandSyntaxException e)
+				{
+					throw new CompletionException(e);
+				}
+			}, server).join();
+		}
+		catch (CompletionException e)
+		{
+			if (e.getCause() instanceof CommandSyntaxException)
+			{
+				throw (CommandSyntaxException)e.getCause();
+			}
+			throw e;
+		}
+	}
+
+	private static int requestAttachment(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
 		ServerPlayer originalPlayer = context.getSource().getPlayerOrException();
@@ -85,7 +132,7 @@ public final class PlayerAttachCommand
 		return 1;
 	}
 
-	public static int detach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+	private static int requestDetach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
 		ServerPlayer originalPlayer = context.getSource().getPlayerOrException();

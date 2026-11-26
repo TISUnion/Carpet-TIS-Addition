@@ -38,7 +38,7 @@ public abstract class KickCommandMixin
 	private static void playerAttach_kickAfterDetach(ServerGamePacketListenerImpl listener, Component reason, Operation<Void> original, @Local ServerPlayer target)
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
-		if (manager.findSessionByPlayer(target) == null)
+		if (target.server.isSameThread() && manager.findSessionByPlayer(target) == null)
 		{
 			original.call(listener, reason);
 			return;

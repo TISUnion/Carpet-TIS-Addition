@@ -20,6 +20,7 @@
 
 package carpettisaddition.commands.playerattach;
 
+import carpettisaddition.CarpetTISAdditionServer;
 import carpettisaddition.mixins.command.playerattach.connection.ServerGamePacketListenerAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,8 +42,8 @@ public final class PlayerAttachmentManager
 {
 	private static final PlayerAttachmentManager INSTANCE = new PlayerAttachmentManager();
 
-	private final Map<ServerGamePacketListenerImpl, PlayerAttachmentSession> sessionsByConnection = new IdentityHashMap<>();
-	private final Map<ServerPlayer, PlayerAttachmentSession> sessionsByPlayer = new IdentityHashMap<>();
+	private final Map<ServerGamePacketListenerImpl, PlayerAttachmentSession> sessionsByConnection = Collections.synchronizedMap(new IdentityHashMap<>());
+	private final Map<ServerPlayer, PlayerAttachmentSession> sessionsByPlayer = Collections.synchronizedMap(new IdentityHashMap<>());
 	private final Map<MinecraftServer, Deque<Runnable>> pendingRequests = new IdentityHashMap<>();
 	private final Set<ServerPlayer> reservedPlayers = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -105,9 +106,22 @@ public final class PlayerAttachmentManager
 	public void scheduleDetachForPlayer(ServerPlayer player)
 	{
 		PlayerAttachmentSession session = this.findSessionByPlayer(player);
-		if (session != null && session.markDetachRequested())
+		if (session != null)
 		{
-			this.enqueueAttachmentRequest(player.server, () -> {
+			this.runOnServerThread(player, "detach", () -> {
+				if (this.findSessionByPlayer(player) == session)
+				{
+					this.scheduleDetach(session);
+				}
+			});
+		}
+	}
+
+	private void scheduleDetach(PlayerAttachmentSession session)
+	{
+		if (session.markDetachRequested())
+		{
+			this.enqueueAttachmentRequest(session.getOriginalPlayer().server, () -> {
 				if (this.findSessionByConnection(session.getClientListener()) == session)
 				{
 					if (((ServerGamePacketListenerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
@@ -126,29 +140,80 @@ public final class PlayerAttachmentManager
 
 	public void scheduleKickAfterDetach(ServerPlayer target, Runnable kick)
 	{
-		this.scheduleDetachForPlayer(target);
-		this.enqueueAttachmentRequest(target.server, () -> {
-			if (target.server.getPlayerList().getPlayer(target.getUUID()) == target)
+		this.runOnServerThread(target, "kick", () -> {
+			PlayerAttachmentSession session = this.findSessionByPlayer(target);
+			if (session == null)
 			{
 				kick.run();
+				return;
 			}
+			this.scheduleDetach(session);
+			this.enqueuePlayerAction(target, kick);
 		});
 	}
 
 	public void scheduleFakePlayerRemovalAfterDetach(ServerPlayer fakePlayer, Runnable removeFakePlayer)
 	{
-		PlayerAttachmentSession session = this.findSessionByPlayer(fakePlayer);
-		if (session == null || session.markFakePlayerRemovalScheduled())
+		this.runOnServerThread(fakePlayer, "fake player removal", () -> {
+			PlayerAttachmentSession session = this.findSessionByPlayer(fakePlayer);
+			if (session != null)
+			{
+				if (!session.markFakePlayerRemovalScheduled())
+				{
+					return;
+				}
+				this.scheduleDetach(session);
+			}
+			this.enqueuePlayerAction(fakePlayer, removeFakePlayer);
+		});
+	}
+
+	private void enqueuePlayerAction(ServerPlayer player, Runnable action)
+	{
+		this.enqueueAttachmentRequest(player.server, () -> {
+			if (player.server.getPlayerList().getPlayer(player.getUUID()) == player)
+			{
+				action.run();
+			}
+		});
+	}
+
+	private void runOnServerThread(ServerPlayer player, String operation, Runnable action)
+	{
+		MinecraftServer server = player.server;
+		if (server.isSameThread())
 		{
-			this.scheduleDetachForPlayer(fakePlayer);
-			this.enqueueAttachmentRequest(fakePlayer.server, removeFakePlayer);
+			action.run();
+			return;
 		}
+		PlayerAttachmentManager.warnOffThreadRequest(operation, player.getGameProfile().getName());
+		server.execute(() -> {
+			if (server.getPlayerList().getPlayer(player.getUUID()) == player)
+			{
+				action.run();
+			}
+		});
+	}
+
+	static void warnOffThreadRequest(String operation, String playerName)
+	{
+		CarpetTISAdditionServer.LOGGER.warn("Moving {} for player {} from thread '{}' to the server thread", operation, playerName, Thread.currentThread().getName());
 	}
 
 	@Nullable
 	public PlayerAttachmentSession findSessionByConnection(ServerGamePacketListenerImpl listener)
 	{
 		return this.sessionsByConnection.get(listener);
+	}
+
+	public ServerPlayer getAccountPlayer(ServerGamePacketListenerImpl listener)
+	{
+		// The session must exist whenever listener.player points to the controlled fake player.
+		synchronized (this.sessionsByConnection)
+		{
+			PlayerAttachmentSession session = this.sessionsByConnection.get(listener);
+			return session == null ? listener.player : session.getOriginalPlayer();
+		}
 	}
 
 	@Nullable
