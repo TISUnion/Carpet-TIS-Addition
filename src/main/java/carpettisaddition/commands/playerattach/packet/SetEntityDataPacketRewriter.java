@@ -36,6 +36,10 @@ import java.util.UUID;
 //$$ import net.minecraft.network.FriendlyByteBuf;
 //#endif
 
+/**
+ * mc <  1.19.4: subproject 1.15.2 (main project)  <--------
+ * mc >= 1.19.4: subproject 1.19.4
+ */
 public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundSetEntityDataPacket>
 {
 	SetEntityDataPacketRewriter()

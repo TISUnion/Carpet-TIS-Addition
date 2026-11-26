@@ -26,9 +26,26 @@ import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC >= 1.19.4
+//$$ import org.spongepowered.asm.mixin.injection.Inject;
+//$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//#endif
+
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin
 {
+	//#if MC >= 1.19.4
+	//$$ // Skip the fake recipient before vanilla packs and records a signed message on the real connection.
+	//$$ @Inject(method = "sendChatMessage", at = @At("HEAD"), cancellable = true)
+	//$$ private void playerAttach_skipFakeChatRecipient(CallbackInfo ci)
+	//$$ {
+	//$$ 	if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
+	//$$ 	{
+	//$$ 		ci.cancel();
+	//$$ 	}
+	//$$ }
+	//$$
+	//#endif
 	@ModifyReceiver(method = "resetLastActionTime", at = @At(value = "FIELD", target = "Lnet/minecraft/server/level/ServerPlayer;lastActionTime:J"))
 	private ServerPlayer playerAttach_recordAccountActivity(ServerPlayer player, long time)
 	{

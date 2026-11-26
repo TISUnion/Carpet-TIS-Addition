@@ -26,7 +26,7 @@ import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-//#if MC >= 1.16.5 && MC < 1.18.2
+//#if MC >= 1.19.4 || MC >= 1.16.5 && MC < 1.18.2
 //$$ import net.minecraft.core.RegistryAccess;
 //$$ import org.spongepowered.asm.mixin.gen.Accessor;
 //#endif
@@ -34,7 +34,10 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(PlayerList.class)
 public interface PlayerListAccessor
 {
-	//#if MC >= 1.16.5 && MC < 1.18.2
+	//#if MC >= 1.19.4
+	//$$ @Accessor("synchronizedRegistries")
+	//$$ RegistryAccess.Frozen getSynchronizedRegistries$TISCM();
+	//#elseif MC >= 1.16.5 && MC < 1.18.2
 	//$$ @Accessor("registryHolder")
 	//$$ RegistryAccess.RegistryHolder getRegistryHolder$TISCM();
 	//#endif

@@ -32,7 +32,15 @@ import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
+//#if MC >= 1.19.3
+//$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+//$$ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+//$$ import net.minecraft.network.syncher.SynchedEntityData;
+//$$
+//$$ import java.util.List;
+//#else
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
+//#endif
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -57,8 +65,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-//#if MC >= 1.18.2
+//#if MC >= 1.18.2 && MC < 1.19
 //$$ import net.minecraft.core.Holder;
+//#endif
+//#if MC >= 1.18.2
 //$$ import net.minecraft.tags.TagNetworkSerialization;
 //#endif
 
@@ -94,7 +104,11 @@ public final class PlayerAttachmentClientInitializer
 		//#endif
 
 		sendWorldInitialization(controlledPlayer);
+		//#if MC >= 1.19.3
+		//$$ clientListener.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(controlledPlayer, previousPlayer)));
+		//#else
 		clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, controlledPlayer, previousPlayer));
+		//#endif
 		sendControlledPlayerState(controlledPlayer, previousPlayer);
 		((PlayerAttachmentCamera)controlledPlayer).syncCameraWhenTracked$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
@@ -130,6 +144,13 @@ public final class PlayerAttachmentClientInitializer
 		//#if MC >= 1.16.5
 		//$$ long seed = BiomeManager.obfuscateSeed(level.getSeed());
 		//$$ GameType previousMode = player.gameMode.getPreviousGameModeForPlayer();
+		//#if MC >= 1.19.4
+		//$$ ((PlayerAttachmentChat)player.connection).sendPlayerLogin$TISCM(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(),
+		//$$ 		((PlayerListAccessor)playerList).getSynchronizedRegistries$TISCM(), level.dimensionTypeId(), level.dimension(), seed, playerList.getMaxPlayers(),
+		//$$ 		playerList.getViewDistance(), playerList.getSimulationDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO),
+		//$$ 		!rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat(), player.getLastDeathLocation()));
+		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionTypeId(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), (byte)0, player.getLastDeathLocation()));
+		//#else
 		//#if MC >= 1.18.2
 		//$$ Holder<DimensionType> dimensionType = level.dimensionTypeRegistration();
 		//#else
@@ -146,8 +167,11 @@ public final class PlayerAttachmentClientInitializer
 				//#endif
 		//$$ 		rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat()));
 		//$$ player.connection.send(new ClientboundRespawnPacket(dimensionType, level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
+		//#endif
 		//$$ // Login clears the remote client's tag bindings.
-		//#if MC >= 1.18.2
+		//#if MC >= 1.19.3
+		//$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registries())));
+		//#elseif MC >= 1.18.2
 		//$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registryAccess())));
 		//#elseif MC >= 1.17.1
 		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags().serializeToNetwork(player.server.registryAccess())));
@@ -203,7 +227,15 @@ public final class PlayerAttachmentClientInitializer
 	 */
 	private static void sendEntityState(ServerPlayer player)
 	{
+		//#if MC >= 1.19.3
+		//$$ List<SynchedEntityData.DataValue<?>> values = player.getEntityData().getNonDefaultValues();
+		//$$ if (values != null)
+		//$$ {
+		//$$ 	player.connection.send(new ClientboundSetEntityDataPacket(player.getId(), values));
+		//$$ }
+		//#else
 		player.connection.send(SetEntityDataPacketRewriter.createPacket(player.getId(), player.getEntityData().getAll()));
+		//#endif
 
 		//#if MC >= 1.16.5
 		//$$ player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));

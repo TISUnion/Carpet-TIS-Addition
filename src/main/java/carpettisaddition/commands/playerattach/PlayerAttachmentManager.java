@@ -20,6 +20,7 @@
 
 package carpettisaddition.commands.playerattach;
 
+import carpettisaddition.mixins.command.playerattach.connection.ServerGamePacketListenerAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -66,7 +67,11 @@ public final class PlayerAttachmentManager
 	boolean isDrivingVehicle(ServerPlayer player)
 	{
 		Entity vehicle = player.getRootVehicle();
+		//#if MC >= 1.19.4
+		//$$ return vehicle != player && vehicle.getControllingPassenger() == player;
+		//#else
 		return vehicle != player && vehicle.getControllingPassenger() == player && (!(vehicle instanceof Mob) || ((Mob)vehicle).canBeControlledByRider());
+		//#endif
 	}
 
 	void scheduleAttachment(ServerPlayer originalPlayer, ServerPlayer fakePlayer, Consumer<AttachmentRequestResult> reportResult)
@@ -78,7 +83,7 @@ public final class PlayerAttachmentManager
 		this.enqueueAttachmentRequest(originalPlayer.server, () -> {
 			try
 			{
-				if (!clientListener.connection.isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
+				if (!((ServerGamePacketListenerAccessor)clientListener).getConnection$TISCM().isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
 						|| !originalPlayer.isAlive() || !fakePlayer.isAlive() || this.sessionsByPlayer.containsKey(fakePlayer)
 						|| this.isDrivingVehicle(originalPlayer))
 				{
@@ -106,7 +111,7 @@ public final class PlayerAttachmentManager
 			this.enqueueAttachmentRequest(player.server, () -> {
 				if (this.findSessionByConnection(session.getClientListener()) == session)
 				{
-					if (session.getClientListener().connection.isConnected())
+					if (((ServerGamePacketListenerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
 					{
 						session.detachAndResynchronizeOriginalPlayer();
 						PlayerAttachCommand.sendFeedback(session.getOriginalPlayer(), "Detached from " + session.getFakePlayer().getGameProfile().getName() + ".");

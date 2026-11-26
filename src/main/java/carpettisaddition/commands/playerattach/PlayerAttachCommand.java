@@ -21,15 +21,15 @@
 package carpettisaddition.commands.playerattach;
 
 import carpet.patches.EntityPlayerMPFake;
+import carpettisaddition.utils.Messenger;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.level.ServerPlayer;
 
-//#if MC >= 1.16.5
+//#if MC >= 1.16.5 && MC < 1.19
 //$$ import net.minecraft.Util;
 //#endif
 
@@ -102,15 +102,17 @@ public final class PlayerAttachCommand
 
 	static void sendFeedback(ServerPlayer player, String message)
 	{
-		//#if MC >= 1.16.5
-		//$$ player.sendMessage(new TextComponent(message), Util.NIL_UUID);
+		//#if MC >= 1.19
+		//$$ player.sendSystemMessage(Messenger.s(message));
+		//#elseif MC >= 1.16.5
+		//$$ player.sendMessage(Messenger.s(message), Util.NIL_UUID);
 		//#else
-		player.sendMessage(new TextComponent(message));
+		player.sendMessage(Messenger.s(message));
 		//#endif
 	}
 
 	private static CommandSyntaxException commandError(String message)
 	{
-		return new SimpleCommandExceptionType(new TextComponent(message)).create();
+		return new SimpleCommandExceptionType(Messenger.s(message)).create();
 	}
 }

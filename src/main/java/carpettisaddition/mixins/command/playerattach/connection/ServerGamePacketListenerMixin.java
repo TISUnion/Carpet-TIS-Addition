@@ -28,8 +28,12 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+//#if MC >= 1.19.1
+//$$ import net.minecraft.network.PacketSendListener;
+//#else
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
@@ -116,7 +120,9 @@ public abstract class ServerGamePacketListenerMixin
 	//#endif
 
 	@ModifyExpressionValue(
-			//#if MC >= 1.17.1
+			//#if MC >= 1.19.4
+			//$$ method = {"handleCustomCommandSuggestions", "isSingleplayerOwner", "parseCommand", "broadcastChatMessage", "detectRateSpam", "handleMessageDecodeFailure"},
+			//#elseif MC >= 1.17.1
 			//$$ // method_33798 selects the filtered chat message for each recipient.
 			//$$ method = {"handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V", "method_33798", "handleCommand", "handleCustomCommandSuggestions", "isSingleplayerOwner"},
 			//#elseif MC >= 1.16.5
@@ -156,7 +162,7 @@ public abstract class ServerGamePacketListenerMixin
 
 		byte[] payload = ByteBufUtil.getBytes(received.getData$TISCM());
 		server.execute(() -> {
-			if (listener.connection.isConnected())
+			if (((ServerGamePacketListenerAccessor)listener).getConnection$TISCM().isConnected())
 			{
 				FriendlyByteBuf data = new FriendlyByteBuf(Unpooled.wrappedBuffer(payload));
 				try
@@ -219,13 +225,15 @@ public abstract class ServerGamePacketListenerMixin
 
 	@ModifyReceiver(
 			method = {"handleSetCommandBlock", "handleSetCommandMinecart"},
-			//#if MC >= 1.16.5
+			//#if MC >= 1.19
+			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendSystemMessage(Lnet/minecraft/network/chat/Component;)V")
+			//#elseif MC >= 1.16.5
 			//$$ at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;Ljava/util/UUID;)V")
 			//#else
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;)V")
 			//#endif
 	)
-	//#if MC >= 1.16.5
+	//#if MC >= 1.16.5 && MC < 1.19
 	//$$ private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(ServerPlayer player, Component message, UUID sender)
 	//#else
 	private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(ServerPlayer player, Component message)
@@ -235,10 +243,18 @@ public abstract class ServerGamePacketListenerMixin
 	}
 
 	@Inject(
+			//#if MC >= 1.19.1
+			//$$ method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			//#else
 			method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V",
+			//#endif
 			at = @At("HEAD"), cancellable = true
 	)
+	//#if MC >= 1.19.1
+	//$$ private void playerAttach_receiveAccountMessagesThroughOriginalPlayer(Packet<?> packet, PacketSendListener listener, CallbackInfo ci)
+	//#else
 	private void playerAttach_receiveAccountMessagesThroughOriginalPlayer(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>> listener, CallbackInfo ci)
+	//#endif
 	{
 		if (DetachedPlayerNetworkHandler.isAccountMessage(packet)
 				&& PlayerAttachmentManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this) != null)
@@ -249,7 +265,11 @@ public abstract class ServerGamePacketListenerMixin
 	}
 
 	@ModifyVariable(
+			//#if MC >= 1.19.1
+			//$$ method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			//#else
 			method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V",
+			//#endif
 			at = @At("HEAD"), argsOnly = true
 	)
 	private Packet<?> playerAttach_rewriteClientPlayerUuids(Packet<?> packet)

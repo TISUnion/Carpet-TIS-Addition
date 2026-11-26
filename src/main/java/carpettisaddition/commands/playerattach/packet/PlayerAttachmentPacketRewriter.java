@@ -26,6 +26,13 @@ import net.minecraft.network.protocol.Packet;
 
 import java.util.List;
 
+//#if MC >= 1.19.4
+//$$ import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+//$$ import net.minecraft.network.protocol.game.ClientGamePacketListener;
+//$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
+//$$ import java.util.ArrayList;
+//#endif
+
 public abstract class PlayerAttachmentPacketRewriter<P extends Packet<?>>
 {
 	private static final List<PlayerAttachmentPacketRewriter<?>> REWRITERS = ImmutableList.of(
@@ -43,6 +50,25 @@ public abstract class PlayerAttachmentPacketRewriter<P extends Packet<?>>
 
 	public static Packet<?> rewriteForClient(Packet<?> packet, PlayerAttachmentSession session)
 	{
+		//#if MC >= 1.19.4
+		//$$ if (packet instanceof ClientboundBundlePacket bundle)
+		//$$ {
+		//$$ 	List<Packet<ClientGamePacketListener>> rewritten = new ArrayList<>();
+		//$$ 	boolean changed = false;
+		//$$ 	for (Packet<ClientGamePacketListener> child : bundle.subPackets())
+		//$$ 	{
+		//$$ 		@SuppressWarnings("unchecked")
+		//$$ 		Packet<ClientGamePacketListener> mapped = (Packet<ClientGamePacketListener>)rewriteForClient(child, session);
+		//$$ 		rewritten.add(mapped);
+		//$$ 		changed |= mapped != child;
+		//$$ 	}
+		//$$ 	return changed ? new ClientboundBundlePacket(rewritten) : packet;
+		//$$ }
+		//$$ if (packet instanceof ClientboundPlayerInfoRemovePacket remove)
+		//$$ {
+		//$$ 	return new ClientboundPlayerInfoRemovePacket(remove.profileIds().stream().map(session.getClientUuidMapping()::toClientUuid).toList());
+		//$$ }
+		//#endif
 		for (PlayerAttachmentPacketRewriter<?> rewriter : REWRITERS)
 		{
 			if (rewriter.packetClass.isInstance(packet))

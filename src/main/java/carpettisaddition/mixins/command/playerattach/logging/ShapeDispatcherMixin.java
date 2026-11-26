@@ -28,7 +28,11 @@ import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC >= 1.19.4
+//$$ import java.util.function.Consumer;
+//#else
 import java.util.List;
+//#endif
 
 /**
  * mc >= 1.15: subproject 1.15.2 (main project)  <--------
@@ -37,6 +41,18 @@ import java.util.List;
 @Mixin(ShapeDispatcher.class)
 public abstract class ShapeDispatcherMixin
 {
+	//#if MC >= 1.19.4
+	//$$ // Carpet 1.4.101 visits the vanilla recipients after partitioning the player list.
+	//$$ @WrapOperation(method = "lambda$sendShape$4", at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"), remap = false)
+	//$$ private static void playerAttach_routeVanillaParticles(Consumer<ServerPlayer> particles, Object value, Operation<Void> original)
+	//$$ {
+	//$$ 	ServerPlayer recipient = PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)value);
+	//$$ 	if (recipient != null)
+	//$$ 	{
+	//$$ 		original.call(particles, recipient);
+	//$$ 	}
+	//$$ }
+	//#else
 	// Carpet splits recipients into modded clients (first add) and vanilla particle recipients (second add).
 	@WrapOperation(method = "sendShape", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", ordinal = 1), remap = false)
 	private static boolean playerAttach_routeVanillaParticles(List<ServerPlayer> list, Object value, Operation<Boolean> original)
@@ -44,4 +60,5 @@ public abstract class ShapeDispatcherMixin
 		ServerPlayer recipient = PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)value);
 		return recipient != null && original.call(list, recipient);
 	}
+	//#endif
 }

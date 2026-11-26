@@ -30,11 +30,20 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.Set;
 
+//#if MC >= 1.19.4
+//$$ import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
+//$$ import java.util.Collections;
+//#endif
+
 @Mixin(PlayerAdvancements.class)
 public abstract class PlayerAdvancementsMixin implements PlayerAttachmentAdvancements
 {
 	@Shadow @Final private Set<Advancement> visible;
+	//#if MC >= 1.19.4
+	//$$ @Shadow @Final private Set<Advancement> rootsToUpdate;
+	//#else
 	@Shadow @Final private Set<Advancement> visibilityChanged;
+	//#endif
 	@Shadow @Final private Set<Advancement> progressChanged;
 	@Shadow private boolean isFirstPacket;
 
@@ -44,10 +53,22 @@ public abstract class PlayerAdvancementsMixin implements PlayerAttachmentAdvance
 	public void syncVisibleAdvancements$TISCM(ServerPlayer player)
 	{
 		// A reset drops the previous player's definitions, including any pending removals.
+		//#if MC >= 1.19.4
+		//$$ for (Advancement advancement : this.visible)
+		//$$ {
+		//$$ 	this.rootsToUpdate.add(advancement.getRoot());
+		//$$ }
+		//$$ this.visible.clear();
+		//#else
 		this.visibilityChanged.clear();
 		this.visibilityChanged.addAll(this.visible);
 		this.progressChanged.addAll(this.visible);
+		//#endif
 		this.isFirstPacket = true;
+		//#if MC >= 1.19.4
+		//$$ // flushDirty omits empty updates. The old client's advancement list must still be cleared.
+		//$$ player.connection.send(new ClientboundUpdateAdvancementsPacket(true, Collections.emptySet(), Collections.emptySet(), Collections.emptyMap()));
+		//#endif
 		this.flushDirty(player);
 	}
 }

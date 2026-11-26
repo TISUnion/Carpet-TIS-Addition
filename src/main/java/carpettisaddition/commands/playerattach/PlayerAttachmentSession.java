@@ -21,7 +21,13 @@
 package carpettisaddition.commands.playerattach;
 
 import net.minecraft.network.chat.Component;
+//#if MC >= 1.19.3
+//$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
+//$$
+//$$ import java.util.List;
+//#else
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
+//#endif
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
@@ -87,6 +93,9 @@ public final class PlayerAttachmentSession
 		manager.registerSession(this);
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
 		this.fakePlayer.connection = this.clientListener;
+		//#if MC >= 1.19.4
+		//$$ ((PlayerAttachmentChat)this.clientListener).setChatAccount$TISCM(this.originalPlayer);
+		//#endif
 		this.clientListener.player = this.fakePlayer;
 
 		PlayerAttachmentClientInitializer.initializeClientForControlledPlayer(this.fakePlayer, this.originalPlayer);
@@ -121,6 +130,9 @@ public final class PlayerAttachmentSession
 		this.originalPlayer.connection = this.clientListener;
 		this.fakePlayer.connection = this.fakePlayerListener;
 		this.clientListener.player = this.originalPlayer;
+		//#if MC >= 1.19.4
+		//$$ ((PlayerAttachmentChat)this.clientListener).setChatAccount$TISCM(null);
+		//#endif
 	}
 
 	public void disconnectControllingClient(Component reason)
@@ -169,7 +181,11 @@ public final class PlayerAttachmentSession
 
 	private void removeClientPlayerListEntries()
 	{
+		//#if MC >= 1.19.3
+		//$$ this.clientListener.send(new ClientboundPlayerInfoRemovePacket(List.of(this.originalPlayer.getUUID(), this.fakePlayer.getUUID())));
+		//#else
 		this.clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.REMOVE_PLAYER, this.originalPlayer, this.fakePlayer));
+		//#endif
 	}
 
 	private static void clearPlayerMovementInput(ServerPlayer player)

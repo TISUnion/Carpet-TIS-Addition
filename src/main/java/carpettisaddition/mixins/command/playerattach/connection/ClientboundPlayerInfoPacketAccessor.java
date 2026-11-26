@@ -26,6 +26,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
 
+/**
+ * mc <  1.19.4: subproject 1.15.2 (main project)  <--------
+ * mc >= 1.19.4: subproject 1.19.4
+ */
 @Mixin(ClientboundPlayerInfoPacket.class)
 public interface ClientboundPlayerInfoPacketAccessor
 {
