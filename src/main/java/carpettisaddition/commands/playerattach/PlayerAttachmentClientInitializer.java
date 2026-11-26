@@ -50,11 +50,17 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.dimension.DimensionType;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+
+//#if MC >= 1.18.2
+//$$ import net.minecraft.core.Holder;
+//$$ import net.minecraft.tags.TagNetworkSerialization;
+//#endif
 
 //#if MC >= 1.17.1
 //$$ import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
@@ -68,7 +74,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
 //$$ import net.minecraft.world.level.biome.BiomeManager;
 //#else
 import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelData;
 //#endif
 
@@ -121,14 +126,26 @@ public final class PlayerAttachmentClientInitializer
 		//#if MC >= 1.16.5
 		//$$ long seed = BiomeManager.obfuscateSeed(level.getSeed());
 		//$$ GameType previousMode = player.gameMode.getPreviousGameModeForPlayer();
+		//#if MC >= 1.18.2
+		//$$ Holder<DimensionType> dimensionType = level.dimensionTypeRegistration();
+		//#else
+		//$$ DimensionType dimensionType = level.dimensionType();
+		//#endif
 		//$$
-		//$$ // Respawn resets the loading state even when the dimension key stays the same.
-		//$$ player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, previousMode, seed, level.getLevelData().isHardcore(), player.server.levelKeys(),
-		//$$ 		((PlayerListAccessor)playerList).getRegistryHolder$TISCM(), level.dimensionType(), level.dimension(), playerList.getMaxPlayers(), playerList.getViewDistance(),
+		//$$ player.connection.send(new ClientboundLoginPacket(player.getId(),
+				//#if MC >= 1.18.2
+				//$$ level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(), player.server.registryAccess(), dimensionType, level.dimension(), seed,
+				//$$ playerList.getMaxPlayers(), playerList.getViewDistance(), playerList.getSimulationDistance(),
+				//#else
+				//$$ gameType, previousMode, seed, level.getLevelData().isHardcore(), player.server.levelKeys(),
+				//$$ ((PlayerListAccessor)playerList).getRegistryHolder$TISCM(), dimensionType, level.dimension(), playerList.getMaxPlayers(), playerList.getViewDistance(),
+				//#endif
 		//$$ 		rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat()));
-		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionType(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
-		//$$ // Login clears the remote client's static tag bindings.
-		//#if MC >= 1.17.1
+		//$$ player.connection.send(new ClientboundRespawnPacket(dimensionType, level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
+		//$$ // Login clears the remote client's tag bindings.
+		//#if MC >= 1.18.2
+		//$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registryAccess())));
+		//#elseif MC >= 1.17.1
 		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags().serializeToNetwork(player.server.registryAccess())));
 		//#else
 		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags()));
