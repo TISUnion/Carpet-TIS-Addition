@@ -74,7 +74,9 @@ import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
 //$$ import net.minecraft.world.level.biome.BiomeManager;
 //#else
 import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
+//#if MC >= 1.15
 import net.minecraft.world.level.storage.LevelData;
+//#endif
 //#endif
 
 public final class PlayerAttachmentClientInitializer
@@ -99,8 +101,10 @@ public final class PlayerAttachmentClientInitializer
 
 		//#if MC >= 1.17.1
 		//$$ clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.getYRot(), controlledPlayer.getXRot());
-		//#else
+		//#elseif MC >= 1.15
 		clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.yRot, controlledPlayer.xRot);
+		//#else
+		//$$ clientListener.teleport(controlledPlayer.x, controlledPlayer.y, controlledPlayer.z, controlledPlayer.yRot, controlledPlayer.xRot);
 		//#endif
 		clientListener.send(new ClientboundSetEntityMotionPacket(controlledPlayer));
 
@@ -151,13 +155,19 @@ public final class PlayerAttachmentClientInitializer
 		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags()));
 		//#endif
 		//#else
-		long seed = LevelData.obfuscateSeed(level.getLevelData().getSeed());
 		DimensionType temporaryDimension = player.dimension == DimensionType.OVERWORLD ? DimensionType.NETHER : DimensionType.OVERWORLD;
 
 		// Login assigns the entity ID. A dimension change rebuilds the world and resets the client's loading state.
+		//#if MC >= 1.15
+		long seed = LevelData.obfuscateSeed(level.getLevelData().getSeed());
 		player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, seed, level.getLevelData().isHardcore(), temporaryDimension, playerList.getMaxPlayers(),
 				level.getLevelData().getGeneratorType(), playerList.getViewDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN)));
 		player.connection.send(new ClientboundRespawnPacket(player.dimension, seed, level.getLevelData().getGeneratorType(), gameType));
+		//#else
+		//$$ player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, level.getLevelData().isHardcore(), temporaryDimension, playerList.getMaxPlayers(),
+		//$$ 		level.getLevelData().getGeneratorType(), playerList.getViewDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO)));
+		//$$ player.connection.send(new ClientboundRespawnPacket(player.dimension, level.getLevelData().getGeneratorType(), gameType));
+		//#endif
 		//#endif
 
 		player.connection.send(new ClientboundChangeDifficultyPacket(level.getLevelData().getDifficulty(), level.getLevelData().isDifficultyLocked()));

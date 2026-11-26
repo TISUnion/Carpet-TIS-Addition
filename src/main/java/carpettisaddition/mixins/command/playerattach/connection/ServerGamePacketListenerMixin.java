@@ -20,27 +20,20 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import carpet.network.CarpetClient;
 import carpettisaddition.commands.playerattach.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
 import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
-import carpettisaddition.mixins.network.CustomPayloadC2SPacketAccessor;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import io.netty.buffer.ByteBufUtil;
-import io.netty.buffer.Unpooled;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
-import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -52,6 +45,16 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
+
+//#if MC >= 1.15
+import carpet.network.CarpetClient;
+import carpettisaddition.mixins.network.CustomPayloadC2SPacketAccessor;
+import io.netty.buffer.ByteBufUtil;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
+import net.minecraft.server.MinecraftServer;
+//#endif
 
 //#if MC >= 1.16.5
 //$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -137,6 +140,7 @@ public abstract class ServerGamePacketListenerMixin
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
 
+	//#if MC >= 1.15
 	// ServerboundCustomPayloadPacket.handle releases the received data when this method returns.
 	@WrapMethod(method = "handleCustomPayload")
 	private void playerAttach_handleCarpetPayloadOnServerThread(ServerboundCustomPayloadPacket packet, Operation<Void> original)
@@ -174,6 +178,7 @@ public abstract class ServerGamePacketListenerMixin
 			}
 		});
 	}
+	//#endif
 
 	// Finish the controlled player's movement checks before ticking the original player.
 	@Inject(method = "tick", at = @At("RETURN"))

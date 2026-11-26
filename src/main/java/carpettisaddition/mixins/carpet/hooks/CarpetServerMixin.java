@@ -28,9 +28,27 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC < 1.15
+//$$ import carpettisaddition.commands.playerattach.DetachedPlayerNetworkHandler;
+//$$ import net.minecraft.server.level.ServerPlayer;
+//#endif
+
 @Mixin(CarpetServer.class)
 public abstract class CarpetServerMixin
 {
+	//#if MC < 1.15
+	//$$ // Carpet 1.3.7 reports a login from the network listener constructor.
+	//$$ @Inject(method = "onPlayerLoggedIn", at = @At("HEAD"), cancellable = true, remap = false)
+	//$$ private static void playerAttach_skipLoginForDetachedListener(ServerPlayer player, CallbackInfo ci)
+	//$$ {
+	//$$ 	if (player.connection instanceof DetachedPlayerNetworkHandler)
+	//$$ 	{
+	//$$ 		ci.cancel();
+	//$$ 	}
+	//$$ }
+	//$$
+	//#endif
+
 	/**
 	 * We need to steal the MinecraftServer object fast enough, and {@link carpet.CarpetExtension#onServerLoaded} is too late
 	 * <p>
