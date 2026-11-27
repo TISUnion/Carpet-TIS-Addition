@@ -33,7 +33,6 @@ import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
@@ -45,11 +44,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 
 import java.util.List;
-import java.util.Map;
+
+//#if MC >= 1.21.2
+//$$ import net.minecraft.world.entity.PositionMoveRotation;
+//$$ import net.minecraft.world.item.crafting.RecipeManager;
+//$$ import java.util.Set;
+//#else
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+//#endif
 
 /**
  * mc >= 1.20.2: subproject 1.20.2                 <--------
@@ -74,8 +79,12 @@ public final class PlayerAttachmentClientInitializer
 		((PlayerAttachmentEntityTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
 
+		//#if MC >= 1.21.2
+		//$$ clientListener.teleport(new PositionMoveRotation(controlledPlayer.position(), controlledPlayer.getDeltaMovement(), controlledPlayer.getYRot(), controlledPlayer.getXRot()), Set.of());
+		//#else
 		clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.getYRot(), controlledPlayer.getXRot());
 		clientListener.send(new ClientboundSetEntityMotionPacket(controlledPlayer));
+		//#endif
 
 		if (!controlledPlayer.isAlive())
 		{
@@ -99,7 +108,10 @@ public final class PlayerAttachmentClientInitializer
 				//$$ , player.server.enforceSecureProfile()
 				//#endif
 		));
-		//#if MC >= 1.20.5
+		//#if MC >= 1.21.2
+		//$$ RecipeManager recipes = player.server.getRecipeManager();
+		//$$ player.connection.send(new ClientboundUpdateRecipesPacket(recipes.getSynchronizedItemProperties(), recipes.getSynchronizedStonecutterRecipes()));
+		//#elseif MC >= 1.20.5
 		//$$ player.connection.send(new ClientboundUpdateRecipesPacket(player.server.getRecipeManager().getOrderedRecipes()));
 		//#else
 		player.connection.send(new ClientboundUpdateRecipesPacket(player.server.getRecipeManager().getRecipes()));
@@ -155,7 +167,7 @@ public final class PlayerAttachmentClientInitializer
 	private static void sendRemainingItemCooldowns(ServerPlayer player)
 	{
 		ItemCooldownsAccessor cooldowns = (ItemCooldownsAccessor)player.getCooldowns();
-		for (Map.Entry<Item, ?> entry : cooldowns.getCooldowns$TISCM().entrySet())
+		for (var entry : cooldowns.getCooldowns$TISCM().entrySet())
 		{
 			int remaining = ((CooldownInstanceAccessor)entry.getValue()).getEndTime$TISCM() - cooldowns.getTickCount$TISCM();
 			if (remaining > 0)

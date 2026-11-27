@@ -33,6 +33,10 @@ import org.jetbrains.annotations.Nullable;
 import java.net.SocketAddress;
 import java.util.Set;
 
+//#if MC >= 1.21.2
+//$$ import net.minecraft.world.entity.PositionMoveRotation;
+//#endif
+
 //#if MC >= 1.21
 //$$ import net.minecraft.network.DisconnectionDetails;
 //#else
@@ -111,11 +115,15 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 
 	@Override
 	public void teleport(
+			//#if MC >= 1.21.2
+			//$$ PositionMoveRotation change,
+			//#else
 			double x,
 			double y,
 			double z,
 			float yaw,
 			float pitch,
+			//#endif
 			//#if MC >= 1.19.4
 			//$$ Set<RelativeMovement> relatives
 			//#else
@@ -126,7 +134,12 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 			//#endif
 	)
 	{
-		super.teleport(x, y, z, yaw, pitch, relatives
+		super.teleport(
+				//#if MC >= 1.21.2
+				//$$ change, relatives
+				//#else
+				x, y, z, yaw, pitch, relatives
+				//#endif
 				//#if MC >= 1.17.1 && MC < 1.19.4
 				//$$ , dismount
 				//#endif

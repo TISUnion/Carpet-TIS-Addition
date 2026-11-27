@@ -27,6 +27,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.Set;
 
+/**
+ * mc >= 1.20.2: subproject 1.20.2
+ * mc <  1.20.2: subproject 1.15.2 (main project)  <--------
+ */
 @Mixin(RecipeBook.class)
 public interface RecipeBookAccessor
 {

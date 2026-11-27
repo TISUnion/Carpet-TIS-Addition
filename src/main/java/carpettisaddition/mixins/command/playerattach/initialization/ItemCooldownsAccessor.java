@@ -20,18 +20,27 @@
 
 package carpettisaddition.mixins.command.playerattach.initialization;
 
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.Map;
 
+//#if MC >= 1.21.2
+//$$ import net.minecraft.resources.ResourceLocation;
+//#else
+import net.minecraft.world.item.Item;
+//#endif
+
 @Mixin(ItemCooldowns.class)
 public interface ItemCooldownsAccessor
 {
 	@Accessor("cooldowns")
+	//#if MC >= 1.21.2
+	//$$ Map<ResourceLocation, ?> getCooldowns$TISCM();
+	//#else
 	Map<Item, ?> getCooldowns$TISCM();
+	//#endif
 
 	@Accessor("tickCount")
 	int getTickCount$TISCM();

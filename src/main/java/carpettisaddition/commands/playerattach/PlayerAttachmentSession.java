@@ -23,6 +23,11 @@ package carpettisaddition.commands.playerattach;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
+//#if MC >= 1.21.2
+//$$ import net.minecraft.world.entity.player.Input;
+//$$ import net.minecraft.world.phys.Vec3;
+//#endif
+
 //#if MC >= 1.21
 //$$ import net.minecraft.network.DisconnectionDetails;
 //#else
@@ -214,6 +219,12 @@ public final class PlayerAttachmentSession
 	{
 		player.closeContainer();
 		player.stopUsingItem();
+		//#if MC >= 1.21.2
+		//$$ // A fresh LocalPlayer only reports input when it changes from EMPTY.
+		//$$ player.setLastClientInput(Input.EMPTY);
+		//$$ // The old controller will no longer send tick-end packets to clear its last movement.
+		//$$ player.setKnownMovement(Vec3.ZERO);
+		//#endif
 		player.xxa = 0;
 		player.zza = 0;
 		player.setJumping(false);

@@ -70,7 +70,11 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 			RemoteChatSession.Data chat = local && sessionForAccount != null ? sessionForAccount.asData() : null;
 			//#endif
 			Component displayName = local && entry.displayName() == null ? controlled.getName() : entry.displayName();
-			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), displayName, chat));
+			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), displayName,
+					//#if MC >= 1.21.2
+					//$$ entry.listOrder(),
+					//#endif
+					chat));
 
 			// Vanilla announces a new session with a standalone INITIALIZE_CHAT update for the account.
 			if (!local && packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT) && !packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER))
@@ -81,7 +85,11 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 						//#else
 						controlled.latency,
 						//#endif
-						controlled.gameMode.getGameModeForPlayer(), controlled.getTabListDisplayName(), entry.chatSession()));
+						controlled.gameMode.getGameModeForPlayer(), controlled.getTabListDisplayName(),
+						//#if MC >= 1.21.2
+						//$$ controlled.getTabListOrder(),
+						//#endif
+						entry.chatSession()));
 			}
 		}
 		if (!changed)

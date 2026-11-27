@@ -34,7 +34,10 @@ public abstract class CommandsMixin
 			method = "sendCommands",
 			at = @At(
 					value = "INVOKE",
+					// In 1.21.2 the command source moved to ServerPlayer; Entity's mapped method only resolves names.
+					//#disable-remap
 					target = "Lnet/minecraft/server/level/ServerPlayer;createCommandSourceStack()Lnet/minecraft/commands/CommandSourceStack;"
+					//#enable-remap
 			)
 	)
 	private ServerPlayer playerAttach_buildCommandTreeForOriginalPlayer(ServerPlayer player)

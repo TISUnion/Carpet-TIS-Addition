@@ -237,6 +237,7 @@
     "command.playerattach.logging.ShapeDispatcherMixin",
     "command.playerattach.movement.EndPortalBlockMixin",
     "command.playerattach.movement.PlayerMixin",
+    "command.playerattach.movement.ServerPlayerRotationMixin",
     "command.playerattach.permissions.CommandsMixin",
     "command.playerattach.permissions.PlayerListMixin",
     "command.playerattach.permissions.ServerLevelMixin",
