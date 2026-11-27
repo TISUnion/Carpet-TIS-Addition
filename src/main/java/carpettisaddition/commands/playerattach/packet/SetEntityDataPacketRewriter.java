@@ -42,13 +42,13 @@ import java.util.UUID;
  */
 public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundSetEntityDataPacket>
 {
-	SetEntityDataPacketRewriter()
+	public SetEntityDataPacketRewriter()
 	{
 		super(ClientboundSetEntityDataPacket.class);
 	}
 
 	@Override
-	ClientboundSetEntityDataPacket rewrite(ClientboundSetEntityDataPacket packet, PlayerAttachmentSession session)
+	protected ClientboundSetEntityDataPacket rewrite(ClientboundSetEntityDataPacket packet, PlayerAttachmentSession session)
 	{
 		ClientboundSetEntityDataPacketAccessor source = (ClientboundSetEntityDataPacketAccessor)packet;
 		List<SynchedEntityData.DataItem<?>> items = source.getPackedItems$TISCM();

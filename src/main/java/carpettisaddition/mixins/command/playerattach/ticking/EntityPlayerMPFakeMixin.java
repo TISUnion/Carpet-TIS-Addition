@@ -48,7 +48,7 @@ public abstract class EntityPlayerMPFakeMixin
 					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;resetPosition()V"
 			)
 	)
-	private boolean playerAttach_skipFakePositionReset(ServerGamePacketListenerImpl listener)
+	private boolean playerAttach_allowFakePositionReset(ServerGamePacketListenerImpl listener)
 	{
 		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this);
 	}
@@ -60,7 +60,7 @@ public abstract class EntityPlayerMPFakeMixin
 					target = "Lnet/minecraft/server/level/ServerChunkCache;move(Lnet/minecraft/server/level/ServerPlayer;)V"
 			)
 	)
-	private boolean playerAttach_skipFakeTrackingUpdate(ServerChunkCache chunks, ServerPlayer player)
+	private boolean playerAttach_allowFakeTrackingUpdate(ServerChunkCache chunks, ServerPlayer player)
 	{
 		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
 	}
@@ -74,7 +74,7 @@ public abstract class EntityPlayerMPFakeMixin
 	//$$ 				target = "Lcarpet/patches/EntityPlayerMPFake;hasChangedDimension()V"
 	//$$ 		)
 	//$$ )
-	//$$ private boolean playerAttach_waitForClientTeleport(EntityPlayerMPFake player)
+	//$$ private boolean playerAttach_allowFakeDimensionChangeCompletion(EntityPlayerMPFake player)
 	//$$ {
 	//$$ 	return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
 	//$$ }

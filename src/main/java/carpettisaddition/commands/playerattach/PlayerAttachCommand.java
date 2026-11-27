@@ -147,7 +147,7 @@ public final class PlayerAttachCommand
 		return 1;
 	}
 
-	static void sendFeedback(ServerPlayer player, String message)
+	public static void sendFeedback(ServerPlayer player, String message)
 	{
 		//#if MC >= 1.19
 		//$$ player.sendSystemMessage(Messenger.s(message));

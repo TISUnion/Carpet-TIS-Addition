@@ -56,7 +56,7 @@ public final class PlayerAttachmentManager
 		return INSTANCE;
 	}
 
-	enum AttachmentRequestResult
+	public enum AttachmentRequestResult
 	{
 		ATTACHED, CANCELLED
 	}
@@ -64,7 +64,7 @@ public final class PlayerAttachmentManager
 	/**
 	 * Reference: {@link net.minecraft.client.player.LocalPlayer#tick} and {@link Mob#isControlledByLocalInstance}
 	 */
-	boolean isDrivingVehicle(ServerPlayer player)
+	public boolean isDrivingVehicle(ServerPlayer player)
 	{
 		Entity vehicle = player.getRootVehicle();
 		//#if MC >= 1.19.4
@@ -74,7 +74,7 @@ public final class PlayerAttachmentManager
 		//#endif
 	}
 
-	void scheduleAttachment(ServerPlayer originalPlayer, ServerPlayer fakePlayer, Consumer<AttachmentRequestResult> reportResult)
+	public void scheduleAttachment(ServerPlayer originalPlayer, ServerPlayer fakePlayer, Consumer<AttachmentRequestResult> reportResult)
 	{
 		ServerGamePacketListenerImpl clientListener = originalPlayer.connection;
 
@@ -195,7 +195,7 @@ public final class PlayerAttachmentManager
 		});
 	}
 
-	static void warnOffThreadRequest(String operation, String playerName)
+	public static void warnOffThreadRequest(String operation, String playerName)
 	{
 		CarpetTISAdditionServer.LOGGER.warn("Moving {} for player {} from thread '{}' to the server thread", operation, playerName, Thread.currentThread().getName());
 	}
@@ -261,19 +261,19 @@ public final class PlayerAttachmentManager
 		return null;
 	}
 
-	boolean isPlayerReservedForAttachment(ServerPlayer player)
+	public boolean isPlayerReservedForAttachment(ServerPlayer player)
 	{
 		return this.reservedPlayers.contains(player);
 	}
 
-	void registerSession(PlayerAttachmentSession session)
+	public void registerSession(PlayerAttachmentSession session)
 	{
 		this.sessionsByConnection.put(session.getClientListener(), session);
 		this.sessionsByPlayer.put(session.getOriginalPlayer(), session);
 		this.sessionsByPlayer.put(session.getFakePlayer(), session);
 	}
 
-	void unregisterSession(PlayerAttachmentSession session)
+	public void unregisterSession(PlayerAttachmentSession session)
 	{
 		this.sessionsByConnection.remove(session.getClientListener());
 		this.sessionsByPlayer.remove(session.getOriginalPlayer());

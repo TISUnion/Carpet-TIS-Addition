@@ -37,15 +37,15 @@ import java.util.UUID;
  * mc <  1.19.4: subproject 1.15.2 (main project)
  * mc >= 1.19.4: subproject 1.19.4                 <--------
  */
-final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundPlayerInfoUpdatePacket>
+public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundPlayerInfoUpdatePacket>
 {
-	PlayerInfoPacketRewriter()
+	public PlayerInfoPacketRewriter()
 	{
 		super(ClientboundPlayerInfoUpdatePacket.class);
 	}
 
 	@Override
-	ClientboundPlayerInfoUpdatePacket rewrite(ClientboundPlayerInfoUpdatePacket packet, PlayerAttachmentSession session)
+	protected ClientboundPlayerInfoUpdatePacket rewrite(ClientboundPlayerInfoUpdatePacket packet, PlayerAttachmentSession session)
 	{
 		ServerPlayer account = session.getOriginalPlayer();
 		ServerPlayer controlled = session.getFakePlayer();

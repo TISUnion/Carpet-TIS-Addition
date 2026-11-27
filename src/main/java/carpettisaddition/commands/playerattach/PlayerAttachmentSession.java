@@ -41,7 +41,7 @@ public final class PlayerAttachmentSession
 	private boolean detachRequested;
 	private boolean fakePlayerRemovalScheduled;
 
-	PlayerAttachmentSession(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
+	public PlayerAttachmentSession(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
 	{
 		this.originalPlayer = originalPlayer;
 		this.fakePlayer = fakePlayer;
@@ -70,7 +70,7 @@ public final class PlayerAttachmentSession
 		return this.clientUuidMapping;
 	}
 
-	void attachToFakePlayer()
+	public void attachToFakePlayer()
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
 		((PlayerAttachmentConnection)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
@@ -97,7 +97,7 @@ public final class PlayerAttachmentSession
 		PlayerAttachmentClientInitializer.initializeClientForControlledPlayer(this.fakePlayer, this.originalPlayer);
 	}
 
-	void detachAndResynchronizeOriginalPlayer()
+	public void detachAndResynchronizeOriginalPlayer()
 	{
 		((PlayerAttachmentConnection)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
 
@@ -162,7 +162,7 @@ public final class PlayerAttachmentSession
 		}
 	}
 
-	boolean markDetachRequested()
+	public boolean markDetachRequested()
 	{
 		if (this.detachRequested)
 		{
@@ -172,7 +172,7 @@ public final class PlayerAttachmentSession
 		return true;
 	}
 
-	boolean markFakePlayerRemovalScheduled()
+	public boolean markFakePlayerRemovalScheduled()
 	{
 		if (this.fakePlayerRemovalScheduled)
 		{

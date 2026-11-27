@@ -313,7 +313,7 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 			//#endif
 			at = @At("HEAD"), cancellable = true
 	)
-	private void playerAttach_receiveAccountMessagesThroughOriginalPlayer(
+	private void playerAttach_suppressFakePlayerAccountMessages(
 			Packet<?> packet,
 			//#if MC >= 1.19.1
 			//$$ PacketSendListener listener,
@@ -339,7 +339,7 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 			//#endif
 			at = @At("HEAD"), argsOnly = true
 	)
-	private Packet<?> playerAttach_rewriteClientPlayerUuids(Packet<?> packet)
+	private Packet<?> playerAttach_rewritePacketForClient(Packet<?> packet)
 	{
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
 		return session == null ? packet : PlayerAttachmentPacketRewriter.rewriteForClient(packet, session);

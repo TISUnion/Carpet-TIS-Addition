@@ -28,7 +28,7 @@ public final class PlayerAttachmentClientUuidMapping
 	private final UUID fakePlayerUuid;
 	private final UUID originalPlayerClientUuid = UUID.randomUUID();
 
-	PlayerAttachmentClientUuidMapping(UUID originalPlayerUuid, UUID fakePlayerUuid)
+	public PlayerAttachmentClientUuidMapping(UUID originalPlayerUuid, UUID fakePlayerUuid)
 	{
 		this.originalPlayerUuid = originalPlayerUuid;
 		this.fakePlayerUuid = fakePlayerUuid;

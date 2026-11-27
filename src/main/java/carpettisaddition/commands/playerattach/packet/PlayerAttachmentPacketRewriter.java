@@ -43,7 +43,7 @@ public abstract class PlayerAttachmentPacketRewriter<P extends Packet<?>>
 
 	private final Class<P> packetClass;
 
-	PlayerAttachmentPacketRewriter(Class<P> packetClass)
+	protected PlayerAttachmentPacketRewriter(Class<P> packetClass)
 	{
 		this.packetClass = packetClass;
 	}
@@ -84,5 +84,5 @@ public abstract class PlayerAttachmentPacketRewriter<P extends Packet<?>>
 		return this.rewrite(this.packetClass.cast(packet), session);
 	}
 
-	abstract P rewrite(P packet, PlayerAttachmentSession session);
+	protected abstract P rewrite(P packet, PlayerAttachmentSession session);
 }

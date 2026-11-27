@@ -26,15 +26,15 @@ import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 
 import java.util.UUID;
 
-final class AddPlayerPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundAddPlayerPacket>
+public final class AddPlayerPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundAddPlayerPacket>
 {
-	AddPlayerPacketRewriter()
+	public AddPlayerPacketRewriter()
 	{
 		super(ClientboundAddPlayerPacket.class);
 	}
 
 	@Override
-	ClientboundAddPlayerPacket rewrite(ClientboundAddPlayerPacket packet, PlayerAttachmentSession session)
+	protected ClientboundAddPlayerPacket rewrite(ClientboundAddPlayerPacket packet, PlayerAttachmentSession session)
 	{
 		UUID uuid = ((ClientboundAddPlayerPacketAccessor)packet).getPlayerId$TISCM();
 		if (!uuid.equals(session.getOriginalPlayer().getUUID()))

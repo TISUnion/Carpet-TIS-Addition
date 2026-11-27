@@ -36,13 +36,13 @@ import java.util.UUID;
  */
 public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundSetEntityDataPacket>
 {
-	SetEntityDataPacketRewriter()
+	public SetEntityDataPacketRewriter()
 	{
 		super(ClientboundSetEntityDataPacket.class);
 	}
 
 	@Override
-	ClientboundSetEntityDataPacket rewrite(ClientboundSetEntityDataPacket packet, PlayerAttachmentSession session)
+	protected ClientboundSetEntityDataPacket rewrite(ClientboundSetEntityDataPacket packet, PlayerAttachmentSession session)
 	{
 		List<SynchedEntityData.DataValue<?>> items = packet.packedItems();
 		List<SynchedEntityData.DataValue<?>> copy = null;

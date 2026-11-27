@@ -63,7 +63,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 {
 	private final PlayerAttachmentSession attachment;
 
-	DetachedPlayerNetworkHandler(PlayerAttachmentSession attachment)
+	public DetachedPlayerNetworkHandler(PlayerAttachmentSession attachment)
 	{
 		super(attachment.getOriginalPlayer().server, new DiscardingConnection(attachment), attachment.getOriginalPlayer());
 		this.attachment = attachment;
@@ -134,7 +134,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	//$$ }
 	//$$
 	//#endif
-	ServerGamePacketListenerImpl getClientListener()
+	public ServerGamePacketListenerImpl getClientListener()
 	{
 		return this.attachment.getClientListener();
 	}

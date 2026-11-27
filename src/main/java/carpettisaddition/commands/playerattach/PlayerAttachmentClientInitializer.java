@@ -95,7 +95,7 @@ public final class PlayerAttachmentClientInitializer
 	{
 	}
 
-	static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
+	public static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;
 		resetPlayerMovementAndContainerChecks(clientListener);
@@ -309,7 +309,7 @@ public final class PlayerAttachmentClientInitializer
 	/**
 	 * Remove the player as an observer while keeping its entity visible to other players.
 	 */
-	static void removePlayerFromEntityTracking(ServerPlayer player)
+	public static void removePlayerFromEntityTracking(ServerPlayer player)
 	{
 		ChunkMapAccessor chunkMap = (ChunkMapAccessor)player.getLevel().getChunkSource().chunkMap;
 		for (Object tracker : chunkMap.getEntityTrackers$TISCM().values())
@@ -318,7 +318,7 @@ public final class PlayerAttachmentClientInitializer
 		}
 	}
 
-	static void removePlayerFromChunkTracking(ServerPlayer player)
+	public static void removePlayerFromChunkTracking(ServerPlayer player)
 	{
 		((ChunkMapAccessor)player.getLevel().getChunkSource().chunkMap).invokeUpdatePlayerStatus$TISCM(player, false);
 	}
