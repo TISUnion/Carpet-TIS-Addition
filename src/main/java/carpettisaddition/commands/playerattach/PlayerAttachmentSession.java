@@ -21,15 +21,16 @@
 package carpettisaddition.commands.playerattach;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+
 //#if MC >= 1.19.3
 //$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
-//$$
+
 //$$ import java.util.List;
 //#else
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 //#endif
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
 public final class PlayerAttachmentSession
 {
@@ -83,8 +84,10 @@ public final class PlayerAttachmentSession
 		//$$ // TrackedEntity.seenBy stores the connection being transferred, even across dimensions.
 		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
 		//#endif
+		//#if MC < 1.20.2
 		PlayerAttachmentClientInitializer.removePlayerFromChunkTracking(this.fakePlayer);
 		this.removeClientPlayerListEntries();
+		//#endif
 
 		manager.registerSession(this);
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
@@ -94,7 +97,11 @@ public final class PlayerAttachmentSession
 		//#endif
 		this.clientListener.player = this.fakePlayer;
 
+		//#if MC >= 1.20.2
+		//$$ ((PlayerAttachmentConnection)this.clientListener).startReconfiguration$TISCM(this.originalPlayer);
+		//#else
 		PlayerAttachmentClientInitializer.initializeClientForControlledPlayer(this.fakePlayer, this.originalPlayer);
+		//#endif
 	}
 
 	public void detachAndResynchronizeOriginalPlayer()
@@ -106,12 +113,18 @@ public final class PlayerAttachmentSession
 		//#if MC < 1.17.1
 		PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
 		//#endif
+		//#if MC < 1.20.2
 		PlayerAttachmentClientInitializer.removePlayerFromChunkTracking(this.originalPlayer);
 		this.removeClientPlayerListEntries();
+		//#endif
 
 		this.restorePlayerConnections();
 
+		//#if MC >= 1.20.2
+		//$$ ((PlayerAttachmentConnection)this.clientListener).startReconfiguration$TISCM(this.originalPlayer);
+		//#else
 		PlayerAttachmentClientInitializer.initializeClientForControlledPlayer(this.originalPlayer, this.fakePlayer);
+		//#endif
 	}
 
 	public void detachWithoutClientSync()

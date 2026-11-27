@@ -63,14 +63,25 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 			boolean local = id.equals(account.getUUID());
 			GameProfile profile = new GameProfile(id, account.getGameProfile().getName());
 			profile.getProperties().putAll(entry.profile().getProperties());
-			RemoteChatSession chat = account.getChatSession();
+			//#if MC >= 1.20.2
+			//$$ RemoteChatSession.Data chat = local ? PlayerInfoPacketRewriter.getAccountChatSession(packet, account) : null;
+			//#else
+			RemoteChatSession sessionForAccount = account.getChatSession();
+			RemoteChatSession.Data chat = local && sessionForAccount != null ? sessionForAccount.asData() : null;
+			//#endif
 			Component displayName = local && entry.displayName() == null ? controlled.getName() : entry.displayName();
-			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), displayName, local && chat != null ? chat.asData() : null));
+			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), displayName, chat));
 
 			// Vanilla announces a new session with a standalone INITIALIZE_CHAT update for the account.
 			if (!local && packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT) && !packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER))
 			{
-				entries.add(new Entry(account.getUUID(), account.getGameProfile(), true, controlled.latency, controlled.gameMode.getGameModeForPlayer(), controlled.getTabListDisplayName(), entry.chatSession()));
+				entries.add(new Entry(account.getUUID(), account.getGameProfile(), true,
+						//#if MC >= 1.20.2
+						//$$ controlled.connection.latency(),
+						//#else
+						controlled.latency,
+						//#endif
+						controlled.gameMode.getGameModeForPlayer(), controlled.getTabListDisplayName(), entry.chatSession()));
 			}
 		}
 		if (!changed)
@@ -81,4 +92,24 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 		((ClientboundPlayerInfoPacketAccessor)copy).setEntries$TISCM(entries);
 		return copy;
 	}
+
+	//#if MC >= 1.20.2
+	//$$ private static RemoteChatSession.Data getAccountChatSession(ClientboundPlayerInfoUpdatePacket packet, ServerPlayer account)
+	//$$ {
+	//$$ 	if (!packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT))
+	//$$ 	{
+	//$$ 		return null;
+	//$$ 	}
+	//$$ 	// Use the session from the roster snapshot when replaying chat received during configuration.
+	//$$ 	for (Entry entry : packet.entries())
+	//$$ 	{
+	//$$ 		if (entry.profileId().equals(account.getUUID()))
+	//$$ 		{
+	//$$ 			return entry.chatSession();
+	//$$ 		}
+	//$$ 	}
+	//$$ 	RemoteChatSession chat = account.getChatSession();
+	//$$ 	return chat == null ? null : chat.asData();
+	//$$ }
+	//#endif
 }

@@ -20,6 +20,7 @@
 
 package carpettisaddition.mixins.network;
 
+import net.minecraft.network.Connection;
 import net.minecraft.server.MinecraftServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -39,6 +40,9 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 )
 public interface ServerPlayNetworkHandlerAccessor
 {
+	@Accessor("connection")
+	Connection getConnection$TISCM();
+
 	@Accessor
 	MinecraftServer getServer();
 }

@@ -20,7 +20,6 @@
 
 package carpettisaddition.commands.playerattach;
 
-import carpettisaddition.commands.playerattach.packet.SetEntityDataPacketRewriter;
 import carpettisaddition.mixins.command.playerattach.connection.ServerGamePacketListenerAccessor;
 import carpettisaddition.mixins.command.playerattach.initialization.CooldownInstanceAccessor;
 import carpettisaddition.mixins.command.playerattach.initialization.ItemCooldownsAccessor;
@@ -32,15 +31,6 @@ import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-//#if MC >= 1.19.3
-//$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
-//$$ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-//$$ import net.minecraft.network.syncher.SynchedEntityData;
-//$$
-//$$ import java.util.List;
-//#else
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
-//#endif
 import net.minecraft.network.protocol.game.ClientboundRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -58,18 +48,33 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.dimension.DimensionType;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-//#if MC >= 1.18.2 && MC < 1.19
-//$$ import net.minecraft.core.Holder;
+//#if MC >= 1.19.3
+//$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+//$$ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+//$$ import net.minecraft.network.syncher.SynchedEntityData;
+
+//$$ import java.util.List;
+//#else
+import carpettisaddition.commands.playerattach.packet.SetEntityDataPacketRewriter;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 //#endif
+
+//#if MC < 1.19.4
+import net.minecraft.world.level.dimension.DimensionType;
+//#endif
+
 //#if MC >= 1.18.2
 //$$ import net.minecraft.tags.TagNetworkSerialization;
+//#endif
+
+//#if MC >= 1.18.2 && MC < 1.19
+//$$ import net.minecraft.core.Holder;
 //#endif
 
 //#if MC >= 1.17
@@ -82,13 +87,22 @@ import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
 //#if MC >= 1.16.5
 //$$ import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
 //$$ import net.minecraft.world.level.biome.BiomeManager;
-//#else
-import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
-//#if MC >= 1.15
-import net.minecraft.world.level.storage.LevelData;
-//#endif
 //#endif
 
+//#if MC < 1.16.5
+import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
+//#endif
+
+//#if MC >= 1.15 && MC < 1.16.5
+import net.minecraft.world.level.storage.LevelData;
+//#endif
+
+/**
+ * mc >= 1.20.2: subproject 1.20.2
+ * mc <  1.20.2: subproject 1.15.2 (main project)  <--------
+ *
+ * Rebuild the local player on the existing client play listener.
+ */
 public final class PlayerAttachmentClientInitializer
 {
 	private PlayerAttachmentClientInitializer()
@@ -146,48 +160,38 @@ public final class PlayerAttachmentClientInitializer
 		//#if MC >= 1.16.5
 		//$$ long seed = BiomeManager.obfuscateSeed(level.getSeed());
 		//$$ GameType previousMode = player.gameMode.getPreviousGameModeForPlayer();
+		//#endif
+
 		//#if MC >= 1.19.4
 		//$$ ((PlayerAttachmentChat)player.connection).sendPlayerLogin$TISCM(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(),
 		//$$ 		((PlayerListAccessor)playerList).getSynchronizedRegistries$TISCM(), level.dimensionTypeId(), level.dimension(), seed, playerList.getMaxPlayers(),
 		//$$ 		playerList.getViewDistance(), playerList.getSimulationDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO),
 		//$$ 		!rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat(), player.getLastDeathLocation()
-				//#if MC >= 1.20
-				//$$ , player.getPortalCooldown()
-				//#endif
+		//$$ 		//#if MC >= 1.20
+		//$$ 		//$$ , player.getPortalCooldown()
+		//$$ 		//#endif
 		//$$ ));
 		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionTypeId(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), (byte)0, player.getLastDeathLocation()
-				//#if MC >= 1.20
-				//$$ , player.getPortalCooldown()
-				//#endif
+		//$$ 		//#if MC >= 1.20
+		//$$ 		//$$ , player.getPortalCooldown()
+		//$$ 		//#endif
 		//$$ ));
-		//#else
-		//#if MC >= 1.18.2
-		//$$ Holder<DimensionType> dimensionType = level.dimensionTypeRegistration();
-		//#else
+		//#elseif MC >= 1.16.5
+		//$$ //#if MC >= 1.18.2
+		//$$ //$$ Holder<DimensionType> dimensionType = level.dimensionTypeRegistration();
+		//$$ //#else
 		//$$ DimensionType dimensionType = level.dimensionType();
-		//#endif
-		//$$
+		//$$ //#endif
 		//$$ player.connection.send(new ClientboundLoginPacket(player.getId(),
-				//#if MC >= 1.18.2
-				//$$ level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(), player.server.registryAccess(), dimensionType, level.dimension(), seed,
-				//$$ playerList.getMaxPlayers(), playerList.getViewDistance(), playerList.getSimulationDistance(),
-				//#else
-				//$$ gameType, previousMode, seed, level.getLevelData().isHardcore(), player.server.levelKeys(),
-				//$$ ((PlayerListAccessor)playerList).getRegistryHolder$TISCM(), dimensionType, level.dimension(), playerList.getMaxPlayers(), playerList.getViewDistance(),
-				//#endif
+		//$$ 		//#if MC >= 1.18.2
+		//$$ 		//$$ level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(), player.server.registryAccess(), dimensionType, level.dimension(), seed,
+		//$$ 		//$$ playerList.getMaxPlayers(), playerList.getViewDistance(), playerList.getSimulationDistance(),
+		//$$ 		//#else
+		//$$ 		gameType, previousMode, seed, level.getLevelData().isHardcore(), player.server.levelKeys(),
+		//$$ 		((PlayerListAccessor)playerList).getRegistryHolder$TISCM(), dimensionType, level.dimension(), playerList.getMaxPlayers(), playerList.getViewDistance(),
+		//$$ 		//#endif
 		//$$ 		rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat()));
 		//$$ player.connection.send(new ClientboundRespawnPacket(dimensionType, level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
-		//#endif
-		//$$ // Login clears the remote client's tag bindings.
-		//#if MC >= 1.19.3
-		//$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registries())));
-		//#elseif MC >= 1.18.2
-		//$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registryAccess())));
-		//#elseif MC >= 1.17.1
-		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags().serializeToNetwork(player.server.registryAccess())));
-		//#else
-		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags()));
-		//#endif
 		//#else
 		DimensionType temporaryDimension = player.dimension == DimensionType.OVERWORLD ? DimensionType.NETHER : DimensionType.OVERWORLD;
 
@@ -202,6 +206,19 @@ public final class PlayerAttachmentClientInitializer
 		//$$ 		level.getLevelData().getGeneratorType(), playerList.getViewDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO)));
 		//$$ player.connection.send(new ClientboundRespawnPacket(player.dimension, level.getLevelData().getGeneratorType(), gameType));
 		//#endif
+		//#endif
+
+		//#if MC >= 1.16.5
+		//$$ // Login clears the remote client's tag bindings.
+		//$$ //#if MC >= 1.19.3
+		//$$ //$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registries())));
+		//$$ //#elseif MC >= 1.18.2
+		//$$ //$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registryAccess())));
+		//$$ //#elseif MC >= 1.17.1
+		//$$ //$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags().serializeToNetwork(player.server.registryAccess())));
+		//$$ //#else
+		//$$ player.connection.send(new ClientboundUpdateTagsPacket(player.server.getTags()));
+		//$$ //#endif
 		//#endif
 
 		player.connection.send(new ClientboundChangeDifficultyPacket(level.getLevelData().getDifficulty(), level.getLevelData().isDifficultyLocked()));

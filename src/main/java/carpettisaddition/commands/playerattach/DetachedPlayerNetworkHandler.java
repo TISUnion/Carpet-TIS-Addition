@@ -20,7 +20,38 @@
 
 package carpettisaddition.commands.playerattach;
 
-import carpettisaddition.mixins.command.playerattach.connection.ServerGamePacketListenerAccessor;
+import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
+import net.minecraft.network.protocol.game.ClientboundTabListPacket;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.jetbrains.annotations.Nullable;
+
+import java.net.SocketAddress;
+import java.util.Set;
+
+//#if MC >= 1.20.2
+//$$ import net.minecraft.server.network.CommonListenerCookie;
+//#endif
+
+//#if MC >= 1.19.4
+//$$ import net.minecraft.world.entity.RelativeMovement;
+//#else
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+//#endif
+
+//#if MC >= 1.19.3
+//$$ import net.minecraft.network.chat.PlayerChatMessage;
+//$$ import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
+//$$ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+//#else
+import net.minecraft.network.protocol.game.ClientboundChatPacket;
+//#endif
+
 //#if MC >= 1.19.1
 //$$ import net.minecraft.network.PacketSendListener;
 //#else
@@ -28,30 +59,6 @@ import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import io.netty.util.concurrent.ImmediateEventExecutor;
 //#endif
-import net.minecraft.network.Connection;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketFlow;
-//#if MC >= 1.19.3
-//$$ import net.minecraft.network.chat.PlayerChatMessage;
-//$$ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
-//$$ import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
-//#else
-import net.minecraft.network.protocol.game.ClientboundChatPacket;
-//#endif
-import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
-import net.minecraft.network.protocol.game.ClientboundTabListPacket;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import org.jetbrains.annotations.Nullable;
-
-//#if MC >= 1.19.4
-//$$ import net.minecraft.world.entity.RelativeMovement;
-//#endif
-
-import java.net.SocketAddress;
-import java.util.Set;
 
 //#if MC >= 1.17.1
 //$$ import carpet.patches.FakeClientConnection;
@@ -65,7 +72,11 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 
 	public DetachedPlayerNetworkHandler(PlayerAttachmentSession attachment)
 	{
-		super(attachment.getOriginalPlayer().server, new DiscardingConnection(attachment), attachment.getOriginalPlayer());
+		super(attachment.getOriginalPlayer().server, new DiscardingConnection(attachment), attachment.getOriginalPlayer()
+				//#if MC >= 1.20.2
+				//$$ , new CommonListenerCookie(attachment.getOriginalPlayer().getGameProfile(), attachment.getClientListener().latency(), attachment.getOriginalPlayer().clientInformation())
+				//#endif
+		);
 		this.attachment = attachment;
 	}
 
@@ -160,7 +171,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		private DiscardingConnection(PlayerAttachmentSession attachment)
 		{
 			super(PacketFlow.SERVERBOUND);
-			this.realConnection = ((ServerGamePacketListenerAccessor)attachment.getClientListener()).getConnection$TISCM();
+			this.realConnection = ((ServerPlayNetworkHandlerAccessor)attachment.getClientListener()).getConnection$TISCM();
 			this.attachment = attachment;
 		}
 
@@ -202,11 +213,26 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 				//#else
 				@Nullable GenericFutureListener<? extends Future<? super Void>> listener
 				//#endif
+				//#if MC >= 1.20.2
+				//$$ , boolean flush
+				//#endif
 		)
 		{
 			if (isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket)
 			{
+				//#if MC >= 1.20.2
+				//$$ PlayerAttachmentReconfiguration configuration = ((PlayerAttachmentConnection)this.attachment.getClientListener()).getReconfiguration$TISCM();
+				//$$ if (configuration != null)
+				//$$ {
+				//$$ 	configuration.deferAccountPacket(packet, listener, flush);
+				//$$ }
+				//$$ else
+				//$$ {
+				//$$ 	this.realConnection.send(packet, listener, flush);
+				//$$ }
+				//#else
 				this.realConnection.send(packet, listener);
+				//#endif
 			}
 			else
 			{

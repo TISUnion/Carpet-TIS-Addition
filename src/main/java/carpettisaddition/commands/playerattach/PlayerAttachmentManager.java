@@ -21,7 +21,7 @@
 package carpettisaddition.commands.playerattach;
 
 import carpettisaddition.CarpetTISAdditionServer;
-import carpettisaddition.mixins.command.playerattach.connection.ServerGamePacketListenerAccessor;
+import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -83,7 +83,7 @@ public final class PlayerAttachmentManager
 		this.enqueueAttachmentRequest(originalPlayer.server, () -> {
 			try
 			{
-				if (!((ServerGamePacketListenerAccessor)clientListener).getConnection$TISCM().isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
+				if (!((ServerPlayNetworkHandlerAccessor)clientListener).getConnection$TISCM().isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
 						|| !originalPlayer.isAlive() || !fakePlayer.isAlive() || this.sessionsByPlayer.containsKey(fakePlayer)
 						|| this.isDrivingVehicle(originalPlayer))
 				{
@@ -124,7 +124,7 @@ public final class PlayerAttachmentManager
 			this.enqueueAttachmentRequest(session.getOriginalPlayer().server, () -> {
 				if (this.findSessionByConnection(session.getClientListener()) == session)
 				{
-					if (((ServerGamePacketListenerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
+					if (((ServerPlayNetworkHandlerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
 					{
 						session.detachAndResynchronizeOriginalPlayer();
 						PlayerAttachCommand.sendFeedback(session.getOriginalPlayer(), "Detached from " + session.getFakePlayer().getGameProfile().getName() + ".");

@@ -22,6 +22,10 @@ package carpettisaddition.commands.playerattach;
 
 import net.minecraft.server.level.ServerPlayer;
 
+//#if MC >= 1.20.2
+//$$ import org.jetbrains.annotations.Nullable;
+//#endif
+
 public interface PlayerAttachmentConnection
 {
 	void beginClientSwitch$TISCM(ServerPlayer account);
@@ -29,4 +33,13 @@ public interface PlayerAttachmentConnection
 	void finishClientSwitch$TISCM();
 
 	boolean isClientSwitchPending$TISCM();
+
+	//#if MC >= 1.20.2
+	//$$ void startReconfiguration$TISCM(ServerPlayer account);
+	//$$
+	//$$ @Nullable
+	//$$ PlayerAttachmentReconfiguration getReconfiguration$TISCM();
+	//$$
+	//$$ void finishReconfiguration$TISCM();
+	//#endif
 }

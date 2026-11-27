@@ -24,20 +24,12 @@ import carpettisaddition.commands.playerattach.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.playerattach.PlayerAttachmentConnection;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
-import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-//#if MC >= 1.19.1
-//$$ import net.minecraft.network.PacketSendListener;
-//#else
-import io.netty.util.concurrent.Future;
-import io.netty.util.concurrent.GenericFutureListener;
-//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,10 +39,26 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
+
+//#if MC >= 1.20.2
+//$$ import net.minecraft.server.level.ClientInformation;
+//#else
+import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
+import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+//#endif
+
+//#if MC >= 1.19.1 && MC < 1.20.2
+//$$ import net.minecraft.network.PacketSendListener;
+//#endif
+
+//#if MC < 1.19.1
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
+//#endif
 
 //#if MC >= 1.16.4
 //$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -61,7 +69,7 @@ import java.util.UUID;
 //$$ import net.minecraft.server.network.TextFilter;
 //$$ import org.spongepowered.asm.mixin.injection.Coerce;
 //$$ import org.spongepowered.asm.mixin.injection.ModifyArg;
-//$$
+
 //$$ import java.util.function.Consumer;
 //#endif
 
@@ -138,7 +146,7 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	//$$ 	}
 	//$$ }
 	//$$
-	//#if MC < 1.19.1
+	//$$ //#if MC < 1.19.1
 	//$$ @ModifyReceiver(
 	//$$ 		method = "filterTextPacket(Ljava/lang/Object;Ljava/util/function/Consumer;Ljava/util/function/BiFunction;)V",
 	//$$ 		at = @At(
@@ -152,22 +160,22 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	//$$ 	return account == null ? player : account;
 	//$$ }
 	//$$
-	//#endif
+	//$$ //#endif
 	//$$ @ModifyArg(
 	//$$ 		method = {"handleEditBook", "handleSignUpdate"},
-			//#if MC >= 1.19.1
-			//$$ at = @At(
-			//$$ 		value = "INVOKE",
-			//$$ 		target = "Ljava/util/concurrent/CompletableFuture;thenAcceptAsync(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
-			//$$ ),
-			//$$ index = 0
-			//#else
-			//$$ at = @At(
-			//$$ 		value = "INVOKE",
-			//$$ 		target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V"
-			//$$ ),
-			//$$ index = 1
-			//#endif
+	//$$ 		//#if MC >= 1.19.1
+	//$$ 		//$$ at = @At(
+	//$$ 		//$$ 		value = "INVOKE",
+	//$$ 		//$$ 		target = "Ljava/util/concurrent/CompletableFuture;thenAcceptAsync(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
+	//$$ 		//$$ ),
+	//$$ 		//$$ index = 0
+	//$$ 		//#else
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V"
+	//$$ 		),
+	//$$ 		index = 1
+	//$$ 		//#endif
 	//$$ )
 	//$$ private <T> Consumer<T> playerAttach_checkFilteredGameInput(Consumer<T> apply, @Share("switchSeq") LocalIntRef switchSeq)
 	//$$ {
@@ -186,7 +194,11 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 			//#if MC >= 1.19.4
 			//$$ method = {
 			//$$ 		"handleCustomCommandSuggestions",
+			//$$ 		//#if MC >= 1.20.2
+			//$$ 		//$$ "playerProfile",
+			//$$ 		//#else
 			//$$ 		"isSingleplayerOwner",
+			//$$ 		//#endif
 			//$$ 		"parseCommand",
 			//$$ 		"broadcastChatMessage",
 			//$$ 		"detectRateSpam",
@@ -230,10 +242,21 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 			method = "handleClientInformation",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.20.2
+					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;updateOptions(Lnet/minecraft/server/level/ClientInformation;)V"
+					//#else
 					target = "Lnet/minecraft/server/level/ServerPlayer;updateOptions(Lnet/minecraft/network/protocol/game/ServerboundClientInformationPacket;)V"
+					//#endif
 			)
 	)
-	private ServerPlayer playerAttach_updateAccountOptions(ServerPlayer player, ServerboundClientInformationPacket options)
+	private ServerPlayer playerAttach_updateAccountOptions(
+			ServerPlayer player,
+			//#if MC >= 1.20.2
+			//$$ ClientInformation options
+			//#else
+			ServerboundClientInformationPacket options
+			//#endif
+	)
 	{
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
@@ -305,13 +328,15 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
 
+	//#if MC < 1.20.2
 	@Inject(
 			//#if MC >= 1.19.1
 			//$$ method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
 			//#else
 			method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V",
 			//#endif
-			at = @At("HEAD"), cancellable = true
+			at = @At("HEAD"),
+			cancellable = true
 	)
 	private void playerAttach_suppressFakePlayerAccountMessages(
 			Packet<?> packet,
@@ -337,13 +362,15 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 			//#else
 			method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V",
 			//#endif
-			at = @At("HEAD"), argsOnly = true
+			at = @At("HEAD"),
+			argsOnly = true
 	)
 	private Packet<?> playerAttach_rewritePacketForClient(Packet<?> packet)
 	{
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
 		return session == null ? packet : PlayerAttachmentPacketRewriter.rewriteForClient(packet, session);
 	}
+	//#endif
 
 	// Vanilla clears the pending position only after accepting the current teleport ID.
 	@Inject(
@@ -357,6 +384,12 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	)
 	private void playerAttach_resumeInputAfterTeleportConfirmation(CallbackInfo ci)
 	{
+		//#if MC >= 1.20.2
+		//$$ if (this.getReconfiguration$TISCM() != null)
+		//$$ {
+		//$$ 	return;
+		//$$ }
+		//#endif
 		this.finishClientSwitch$TISCM();
 	}
 

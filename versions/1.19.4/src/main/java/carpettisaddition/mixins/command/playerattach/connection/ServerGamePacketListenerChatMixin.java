@@ -56,8 +56,9 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * mc >= 1.19.4: subproject 1.19.4                  <--------
- * mc <  1.19.4: subproject 1.15.2 (main project)
+ *          mc >= 1.20.2: subproject 1.20.2
+ * 1.19.4 <= mc < 1.20.2: subproject 1.19.4                 <--------
+ *          mc <  1.19.4: subproject 1.15.2 (main project)
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachmentChat

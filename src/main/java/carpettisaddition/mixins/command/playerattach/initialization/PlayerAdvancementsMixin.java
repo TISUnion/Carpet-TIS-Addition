@@ -21,7 +21,6 @@
 package carpettisaddition.mixins.command.playerattach.initialization;
 
 import carpettisaddition.commands.playerattach.PlayerAttachmentAdvancements;
-import net.minecraft.advancements.Advancement;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Final;
@@ -30,22 +29,40 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.Set;
 
-//#if MC >= 1.19.4
+//#if MC >= 1.20.2
+//$$ import net.minecraft.advancements.AdvancementHolder;
+//#else
+import net.minecraft.advancements.Advancement;
+//#endif
+
+//#if MC >= 1.19.4 && MC < 1.20.2
 //$$ import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
+
 //$$ import java.util.Collections;
 //#endif
 
 @Mixin(PlayerAdvancements.class)
 public abstract class PlayerAdvancementsMixin implements PlayerAttachmentAdvancements
 {
-	@Shadow @Final private Set<Advancement> visible;
-	//#if MC >= 1.19.4
-	//$$ @Shadow @Final private Set<Advancement> rootsToUpdate;
+	//#if MC >= 1.20.2
+	//$$ @Shadow @Final private Set<AdvancementHolder> visible;
 	//#else
+	@Shadow @Final private Set<Advancement> visible;
+	//#endif
+	//#if MC >= 1.19.4 && MC < 1.20.2
+	//$$ @Shadow @Final private Set<Advancement> rootsToUpdate;
+	//#endif
+	//#if MC < 1.19.4
 	@Shadow @Final private Set<Advancement> visibilityChanged;
 	//#endif
+	//#if MC < 1.20.2
 	@Shadow @Final private Set<Advancement> progressChanged;
+	//#endif
 	@Shadow private boolean isFirstPacket;
+
+	//#if MC >= 1.20.2
+	//$$ @Shadow protected abstract void markForVisibilityUpdate(AdvancementHolder advancement);
+	//#endif
 
 	@Shadow public abstract void flushDirty(ServerPlayer player);
 
@@ -53,19 +70,23 @@ public abstract class PlayerAdvancementsMixin implements PlayerAttachmentAdvance
 	public void syncVisibleAdvancements$TISCM(ServerPlayer player)
 	{
 		// A reset drops the previous player's definitions, including any pending removals.
-		//#if MC >= 1.19.4
+		//#if MC >= 1.20.2
+		//$$ this.visible.forEach(this::markForVisibilityUpdate);
+		//#elseif MC >= 1.19.4
 		//$$ for (Advancement advancement : this.visible)
 		//$$ {
 		//$$ 	this.rootsToUpdate.add(advancement.getRoot());
 		//$$ }
-		//$$ this.visible.clear();
 		//#else
 		this.visibilityChanged.clear();
 		this.visibilityChanged.addAll(this.visible);
 		this.progressChanged.addAll(this.visible);
 		//#endif
-		this.isFirstPacket = true;
 		//#if MC >= 1.19.4
+		//$$ this.visible.clear();
+		//#endif
+		this.isFirstPacket = true;
+		//#if MC >= 1.19.4 && MC < 1.20.2
 		//$$ // flushDirty omits empty updates. The old client's advancement list must still be cleared.
 		//$$ player.connection.send(new ClientboundUpdateAdvancementsPacket(true, Collections.emptySet(), Collections.emptySet(), Collections.emptyMap()));
 		//#endif

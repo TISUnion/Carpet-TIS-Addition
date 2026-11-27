@@ -33,6 +33,11 @@ public interface ChunkMapAccessor
 	@Accessor("entityMap")
 	Int2ObjectMap<?> getEntityTrackers$TISCM();
 
+	//#if MC >= 1.20.2
+	//$$ @Invoker("updateChunkTracking")
+	//$$ void invokeUpdateChunkTracking$TISCM(ServerPlayer player);
+	//#endif
+
 	@Invoker("updatePlayerStatus")
 	void invokeUpdatePlayerStatus$TISCM(ServerPlayer player, boolean added);
 }

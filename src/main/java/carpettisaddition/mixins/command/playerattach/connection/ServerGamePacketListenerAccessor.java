@@ -20,7 +20,6 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import net.minecraft.network.Connection;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -34,9 +33,6 @@ import it.unimi.dsi.fastutil.ints.Int2ShortMap;
 @Mixin(ServerGamePacketListenerImpl.class)
 public interface ServerGamePacketListenerAccessor
 {
-	@Accessor("connection")
-	Connection getConnection$TISCM();
-
 	@Accessor("awaitingPositionFromClient")
 	void setAwaitingPositionFromClient$TISCM(Vec3 position);
 

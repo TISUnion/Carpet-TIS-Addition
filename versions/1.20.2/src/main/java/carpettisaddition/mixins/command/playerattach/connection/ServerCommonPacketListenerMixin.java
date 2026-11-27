@@ -1,0 +1,102 @@
+/*
+ * This file is part of the Carpet TIS Addition project, licensed under the
+ * GNU Lesser General Public License v3.0
+ *
+ * Copyright (C) 2026  Fallen_Breath and contributors
+ *
+ * Carpet TIS Addition is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Carpet TIS Addition is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package carpettisaddition.mixins.command.playerattach.connection;
+
+import carpettisaddition.commands.playerattach.DetachedPlayerNetworkHandler;
+import carpettisaddition.commands.playerattach.PlayerAttachmentConnection;
+import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachmentReconfiguration;
+import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * mc >= 1.20.2: subproject 1.20.2                 <--------
+ * mc <  1.20.2: subproject 1.15.2 (main project)
+ */
+@Mixin(ServerCommonPacketListenerImpl.class)
+public abstract class ServerCommonPacketListenerMixin
+{
+	@Inject(
+			method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private void playerAttach_filterOutgoingPacket(Packet<?> packet, @Nullable PacketSendListener callback, CallbackInfo ci)
+	{
+		if (!((Object)this instanceof ServerGamePacketListenerImpl game))
+		{
+			return;
+		}
+		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(game);
+		if (session != null && DetachedPlayerNetworkHandler.isAccountMessage(packet))
+		{
+			DetachedPlayerNetworkHandler.completeDiscardedPacket(callback);
+			ci.cancel();
+			return;
+		}
+
+		PlayerAttachmentReconfiguration configuration = ((PlayerAttachmentConnection)game).getReconfiguration$TISCM();
+		if (configuration != null && !(packet instanceof ClientboundKeepAlivePacket))
+		{
+			if (packet instanceof ClientboundPlayerInfoUpdatePacket || packet instanceof ClientboundPlayerInfoRemovePacket)
+			{
+				configuration.deferPlayerListPacket(packet, callback);
+			}
+			else if (DetachedPlayerNetworkHandler.isAccountMessage(packet))
+			{
+				configuration.deferAccountPacket(packet, callback, true);
+			}
+			else
+			{
+				DetachedPlayerNetworkHandler.completeDiscardedPacket(callback);
+			}
+			ci.cancel();
+		}
+	}
+
+	@ModifyVariable(
+			method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			at = @At("HEAD"),
+			argsOnly = true
+	)
+	private Packet<?> playerAttach_rewritePacketForClient(Packet<?> packet)
+	{
+		if ((Object)this instanceof ServerGamePacketListenerImpl game && ((PlayerAttachmentConnection)game).getReconfiguration$TISCM() == null)
+		{
+			PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(game);
+			return session == null ? packet : PlayerAttachmentPacketRewriter.rewriteForClient(packet, session);
+		}
+		return packet;
+	}
+}
