@@ -60,6 +60,9 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	@Shadow @Final private FutureChain chatMessageChain;
 	@Shadow private SignedMessageChain.Decoder signedMessageDecoder;
 	@Shadow @Nullable private RemoteChatSession chatSession;
+	//#if MC >= 1.21.5
+	//$$ @Shadow private int nextChatIndex;
+	//#endif
 	@Unique private volatile ServerPlayer chatAccount$TISCM;
 
 	@Override
@@ -73,6 +76,9 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	{
 		this.lastSeenMessages = new LastSeenMessagesValidator(20);
 		this.messageSignatureCache = MessageSignatureCache.createDefault();
+		//#if MC >= 1.21.5
+		//$$ this.nextChatIndex = 0;
+		//#endif
 		if (this.chatSession != null)
 		{
 			this.chatSession = null;

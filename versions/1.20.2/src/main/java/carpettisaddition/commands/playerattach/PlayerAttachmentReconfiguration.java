@@ -137,7 +137,9 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 	{
 		PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.game.player);
 		((PlayerAttachmentChat)this.game).resetChatForLogin$TISCM(this.account);
-		//#if MC >= 1.20.5
+		//#if MC >= 1.21.5
+		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), this.game), this.game);
+		//#elseif MC >= 1.20.5
 		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())), this.game);
 		//#else
 		this.connection.setListener(this.game);

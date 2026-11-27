@@ -30,6 +30,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+//#if MC >= 1.21.5
+//$$ import net.minecraft.world.entity.EntityReference;
+//$$ import net.minecraft.world.entity.LivingEntity;
+//#endif
+
 /**
  * mc <  1.19.4: subproject 1.15.2 (main project)
  * mc >= 1.19.4: subproject 1.19.4                 <--------
@@ -44,15 +49,24 @@ public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRew
 	@Override
 	protected ClientboundSetEntityDataPacket rewrite(ClientboundSetEntityDataPacket packet, PlayerAttachmentSession session)
 	{
+		//#if MC >= 1.21.5
+		//$$ var serializer = EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE;
+		//#else
+		var serializer = EntityDataSerializers.OPTIONAL_UUID;
+		//#endif
 		List<SynchedEntityData.DataValue<?>> items = packet.packedItems();
 		List<SynchedEntityData.DataValue<?>> copy = null;
 		for (int i = 0; i < items.size(); i++)
 		{
 			SynchedEntityData.DataValue<?> item = items.get(i);
-			if (item.serializer() == EntityDataSerializers.OPTIONAL_UUID)
+			if (item.serializer() == serializer)
 			{
 				@SuppressWarnings("unchecked")
+				//#if MC >= 1.21.5
+				//$$ Optional<UUID> value = ((Optional<EntityReference<LivingEntity>>)item.value()).map(EntityReference::getUUID);
+				//#else
 				Optional<UUID> value = (Optional<UUID>)item.value();
+				//#endif
 				Optional<UUID> mapped = value.map(session.getClientUuidMapping()::toClientUuid);
 				if (!value.equals(mapped))
 				{
@@ -60,7 +74,11 @@ public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRew
 					{
 						copy = new ArrayList<>(items);
 					}
-					copy.set(i, new SynchedEntityData.DataValue<>(item.id(), EntityDataSerializers.OPTIONAL_UUID, mapped));
+					//#if MC >= 1.21.5
+					//$$ copy.set(i, new SynchedEntityData.DataValue<>(item.id(), serializer, mapped.map(EntityReference::new)));
+					//#else
+					copy.set(i, new SynchedEntityData.DataValue<>(item.id(), serializer, mapped));
+					//#endif
 				}
 			}
 		}

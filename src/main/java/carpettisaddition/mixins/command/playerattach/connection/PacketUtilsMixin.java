@@ -61,6 +61,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC >= 1.21.5
+//$$ import net.minecraft.network.protocol.game.ServerboundSetTestBlockPacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundTestInstanceBlockActionPacket;
+//#endif
+
 //#if MC >= 1.21.4
 //$$ import carpettisaddition.commands.playerattach.PlayerAttachmentConnection;
 //$$ import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
@@ -154,6 +159,9 @@ public abstract class PacketUtilsMixin
 				|| packet instanceof ServerboundEditBookPacket || packet instanceof ServerboundSignUpdatePacket
 				|| packet instanceof ServerboundSetCommandBlockPacket || packet instanceof ServerboundSetCommandMinecartPacket
 				|| packet instanceof ServerboundSetJigsawBlockPacket || packet instanceof ServerboundSetStructureBlockPacket
+				//#if MC >= 1.21.5
+				//$$ || packet instanceof ServerboundSetTestBlockPacket || packet instanceof ServerboundTestInstanceBlockActionPacket
+				//#endif
 				|| packet instanceof ServerboundEntityTagQuery || packet instanceof ServerboundBlockEntityTagQuery
 				|| packet instanceof ServerboundTeleportToEntityPacket
 				|| packet instanceof ServerboundClientCommandPacket && ((ServerboundClientCommandPacket)packet).getAction() == ServerboundClientCommandPacket.Action.PERFORM_RESPAWN;

@@ -64,7 +64,11 @@ public abstract class PlayerAdvancementsMixin implements PlayerAttachmentAdvance
 	//$$ @Shadow protected abstract void markForVisibilityUpdate(AdvancementHolder advancement);
 	//#endif
 
+	//#if MC >= 1.21.5
+	//$$ @Shadow public abstract void flushDirty(ServerPlayer player, boolean showAdvancements);
+	//#else
 	@Shadow public abstract void flushDirty(ServerPlayer player);
+	//#endif
 
 	@Override
 	public void syncVisibleAdvancements$TISCM(ServerPlayer player)
@@ -90,6 +94,10 @@ public abstract class PlayerAdvancementsMixin implements PlayerAttachmentAdvance
 		//$$ // flushDirty omits empty updates. The old client's advancement list must still be cleared.
 		//$$ player.connection.send(new ClientboundUpdateAdvancementsPacket(true, Collections.emptySet(), Collections.emptySet(), Collections.emptyMap()));
 		//#endif
+		//#if MC >= 1.21.5
+		//$$ this.flushDirty(player, false);
+		//#else
 		this.flushDirty(player);
+		//#endif
 	}
 }

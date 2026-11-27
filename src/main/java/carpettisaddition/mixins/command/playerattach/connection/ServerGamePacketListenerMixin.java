@@ -43,6 +43,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
+//#if MC >= 1.21.5
+//$$ import org.spongepowered.asm.mixin.injection.Slice;
+//#endif
+
 //#if MC >= 1.21
 //$$ import net.minecraft.network.DisconnectionDetails;
 //#endif
@@ -299,6 +303,44 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
 
+	@ModifyReceiver(
+			method = "handleSetStructureBlock",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/server/level/ServerPlayer;displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V"
+			)
+	)
+	private ServerPlayer playerAttach_sendStructureBlockFeedbackToAccount(ServerPlayer player, Component message, boolean overlay)
+	{
+		return overlay ? player : PlayerAttachmentManager.getInstance().getAccountPlayer(player);
+	}
+
+	//#if MC >= 1.21.5
+	//$$ // These four actions capture player::sendSystemMessage for their result.
+	//$$ @ModifyExpressionValue(
+	//$$ 		method = "handleTestInstanceBlockAction",
+	//$$ 		at = @At(
+	//$$ 				value = "FIELD",
+	//$$ 				target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
+	//$$ 		),
+	//$$ 		slice = @Slice(
+	//$$ 				from = @At(
+	//$$ 						value = "INVOKE",
+	//$$ 						target = "Lnet/minecraft/world/level/block/entity/TestInstanceBlockEntity;set(Lnet/minecraft/world/level/block/entity/TestInstanceBlockEntity$Data;)V"
+	//$$ 				),
+	//$$ 				to = @At(
+	//$$ 						value = "INVOKE",
+	//$$ 						target = "Lnet/minecraft/world/level/block/entity/TestInstanceBlockEntity;runTest(Ljava/util/function/Consumer;)V"
+	//$$ 				)
+	//$$ 		),
+	//$$ 		require = 4
+	//$$ )
+	//$$ private ServerPlayer playerAttach_sendTestFeedbackToAccount(ServerPlayer player)
+	//$$ {
+	//$$ 	return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
+	//$$ }
+	//$$
+	//#endif
 	//#if MC < 1.20.2
 	@Inject(
 			//#if MC >= 1.19.1

@@ -29,6 +29,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
+//#if MC >= 1.21.5
+//$$ import net.minecraft.core.particles.ParticleOptions;
+//#endif
+
 @Mixin(PathfindingVisualizer.class)
 public abstract class PathfindingVisualizerMixin
 {
@@ -37,7 +41,11 @@ public abstract class PathfindingVisualizerMixin
 			method = "lambda$slowPath$0",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.21.5
+					//$$ target = "Lcarpet/helpers/ParticleDisplay;drawParticleLine(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/particles/ParticleOptions;ID)V",
+					//#else
 					target = "Lcarpet/helpers/ParticleDisplay;drawParticleLine(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Ljava/lang/String;Ljava/lang/String;ID)V",
+					//#endif
 					remap = true
 			),
 			index = 0,
@@ -52,12 +60,29 @@ public abstract class PathfindingVisualizerMixin
 			method = "lambda$slowPath$0",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.21.5
+					//$$ target = "Lcarpet/helpers/ParticleDisplay;drawParticleLine(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/core/particles/ParticleOptions;Lnet/minecraft/core/particles/ParticleOptions;ID)V",
+					//#else
 					target = "Lcarpet/helpers/ParticleDisplay;drawParticleLine(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Ljava/lang/String;Ljava/lang/String;ID)V",
+					//#endif
 					remap = true
 			),
 			remap = false
 	)
-	private static boolean playerAttach_hasPathParticleRecipient(ServerPlayer recipient, Vec3 from, Vec3 to, String main, String accent, int count, double spread)
+	private static boolean playerAttach_hasPathParticleRecipient(
+			ServerPlayer recipient,
+			Vec3 from,
+			Vec3 to,
+			//#if MC >= 1.21.5
+			//$$ ParticleOptions main,
+			//$$ ParticleOptions accent,
+			//#else
+			String main,
+			String accent,
+			//#endif
+			int count,
+			double spread
+	)
 	{
 		return recipient != null;
 	}
