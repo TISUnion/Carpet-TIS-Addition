@@ -62,6 +62,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC >= 1.20.3
+//$$ import net.minecraft.network.protocol.game.ServerboundContainerSlotStateChangedPacket;
+//#endif
+
 //#if MC < 1.17.1
 import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
 //#endif
@@ -104,6 +108,9 @@ public abstract class PacketUtilsMixin
 				|| packet instanceof ServerboundSetCarriedItemPacket || packet instanceof ServerboundPickItemPacket
 				|| packet instanceof ServerboundContainerClickPacket || packet instanceof ServerboundContainerButtonClickPacket
 				|| packet instanceof ServerboundContainerClosePacket
+				//#if MC >= 1.20.3
+				//$$ || packet instanceof ServerboundContainerSlotStateChangedPacket
+				//#endif
 				//#if MC < 1.17.1
 				|| packet instanceof ServerboundContainerAckPacket
 				//#endif

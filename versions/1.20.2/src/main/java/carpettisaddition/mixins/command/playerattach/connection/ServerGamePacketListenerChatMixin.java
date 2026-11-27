@@ -40,7 +40,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.EnumSet;
 import java.util.List;
+
+//#if MC < 1.20.3
 import java.util.concurrent.CompletableFuture;
+//#endif
 
 /**
  *          mc >= 1.20.2: subproject 1.20.2                 <--------
@@ -73,16 +76,26 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 		if (this.chatSession != null)
 		{
 			this.chatSession = null;
+			//#if MC >= 1.20.3
+			//$$ this.chatMessageChain.append(() -> {
+			//#else
 			this.chatMessageChain.append(executor -> {
+			//#endif
 				account.setChatSession(null);
 				account.server.getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT), List.of(account)));
+				//#if MC < 1.20.3
 				return CompletableFuture.completedFuture(null);
+				//#endif
 			});
 		}
+		//#if MC >= 1.20.3
+		//$$ this.signedMessageDecoder = SignedMessageChain.Decoder.unsigned(account.getUUID(), account.server::enforceSecureProfile);
+		//#else
 		this.signedMessageDecoder = account.server.enforceSecureProfile() ? SignedMessageChain.Decoder.REJECT_ALL : SignedMessageChain.Decoder.unsigned(account.getUUID());
+		//#endif
 	}
 
-	// method_44900 decorates a public message; method_46366 publishes the validated session.
+	// Include the callbacks that decorate public messages and publish the validated session.
 	@ModifyExpressionValue(
 			method = {
 					"tryHandleChat",
@@ -90,7 +103,11 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 					"method_44900",
 					"handleChatSessionUpdate",
 					"resetPlayerChatState",
+					//#if MC >= 1.20.3
+					//$$ "method_54439"
+					//#else
 					"method_46366"
+					//#endif
 			},
 			at = @At(
 					value = "FIELD",

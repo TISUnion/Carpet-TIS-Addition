@@ -51,19 +51,19 @@ public abstract class CarpetServerNetworkHandlerMixin
 	//#endif
 
 	@ModifyExpressionValue(
-			//#if MC >= 1.16.5
-			//$$ method = {
-			//$$ 		"onHello",
-			//$$ 		"handleClientCommand",
-			//$$ 		"updateRuleWithConnectedClients",
-			//$$ 		"updateTickSpeedToConnectedPlayers",
-			//$$ 		"updateFrozenStateToConnectedPlayers",
-			//$$ 		"updateSuperHotStateToConnectedPlayers",
-			//$$ 		"updateTickPlayerActiveTimeoutToConnectedPlayers"
-			//$$ },
-			//#else
-			method = {"onHello", "handleClientCommand", "updateRuleWithConnectedClients", "updateTickSpeedToConnectedPlayers"},
-			//#endif
+			method = {
+					"onHello",
+					"handleClientCommand",
+					"updateRuleWithConnectedClients",
+					//#if MC < 1.20.3
+					"updateTickSpeedToConnectedPlayers",
+					//#endif
+					//#if MC >= 1.16.5 && MC < 1.20.3
+					//$$ "updateFrozenStateToConnectedPlayers",
+					//$$ "updateSuperHotStateToConnectedPlayers",
+					//$$ "updateTickPlayerActiveTimeoutToConnectedPlayers",
+					//#endif
+			},
 			at = @At(
 					value = "FIELD",
 					target = "Lnet/minecraft/server/level/ServerPlayer;connection:Lnet/minecraft/server/network/ServerGamePacketListenerImpl;"

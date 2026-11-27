@@ -94,7 +94,12 @@ public abstract class ServerGamePacketListenerConfigurationMixin implements Play
 			((ServerPlayNetworkHandlerAccessor)this).getServer().execute(() -> {
 				if (connection.isConnected() && connection.getPacketListener() == configuration)
 				{
+					//#if MC >= 1.20.3
+					//$$ // The client keeps its registries, feature flags and resource pack stack across reconfiguration.
+					//$$ configuration.returnToWorld();
+					//#else
 					configuration.startConfiguration();
+					//#endif
 				}
 			});
 			ci.cancel();

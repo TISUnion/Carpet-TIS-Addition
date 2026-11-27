@@ -47,6 +47,10 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 
+//#if MC >= 1.20.3
+//$$ import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
+//#endif
+
 /**
  * Keep both players in the world while the client temporarily replaces its play listener.
  */
@@ -86,6 +90,15 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 		this.game.handleKeepAlive(packet);
 	}
 
+	//#if MC >= 1.20.3
+	//$$ @Override
+	//$$ public void handleResourcePackResponse(ServerboundResourcePackPacket packet)
+	//$$ {
+	//$$ 	// No pack task was started. Handle replies for the existing stack as in play.
+	//$$ 	this.game.handleResourcePackResponse(packet);
+	//$$ }
+	//$$
+	//#endif
 	@Override
 	public void handleClientInformation(ServerboundClientInformationPacket packet)
 	{
