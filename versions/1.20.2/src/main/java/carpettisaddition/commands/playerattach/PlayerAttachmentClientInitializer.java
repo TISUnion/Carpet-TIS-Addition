@@ -76,6 +76,7 @@ public final class PlayerAttachmentClientInitializer
 		sendWorldInitialization(controlledPlayer);
 		configuration.sendPlayerListAndMessages();
 		sendControlledPlayerState(controlledPlayer);
+		PlayerUtils.sendCustomBossEvents(controlledPlayer);
 		((PlayerAttachmentEntityTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
 

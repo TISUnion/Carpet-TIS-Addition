@@ -20,6 +20,7 @@
 
 package carpettisaddition.commands.playerattach;
 
+import carpettisaddition.commands.speedtest.SpeedTestCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
@@ -84,6 +85,7 @@ public final class PlayerAttachmentSession
 	public void attachToFakePlayer()
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
+		SpeedTestCommand.getInstance().abortTestFor(this.originalPlayer);
 		((PlayerAttachmentConnection)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
 
 		PlayerAttachmentSession.endPlayerActions(this.originalPlayer);

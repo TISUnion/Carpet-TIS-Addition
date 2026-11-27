@@ -20,6 +20,8 @@
 
 package carpettisaddition.utils;
 
+import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
+import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,5 +66,40 @@ public class PlayerUtils
 			));
 		}
 		//#endif
+	}
+
+	public static void sendCustomBossEvents(
+			ServerPlayer player
+			//#if MC < 1.20.2
+			, ServerPlayer previousPlayer
+			//#endif
+	)
+	{
+		for (CustomBossEvent event : PlayerUtils.getServerFromPlayer(player).getCustomBossEvents().getEvents())
+		{
+			if (!event.isVisible())
+			{
+				continue;
+			}
+			if (event.getPlayers().contains(player))
+			{
+				//#if MC >= 1.17
+				//$$ player.connection.send(ClientboundBossEventPacket.createAddPacket(event));
+				//#else
+				player.connection.send(new ClientboundBossEventPacket(ClientboundBossEventPacket.Operation.ADD, event));
+				//#endif
+			}
+			//#if MC < 1.20.2
+			// The play-only switch retains the previous player's boss overlay.
+			else if (event.getPlayers().contains(previousPlayer))
+			{
+				//#if MC >= 1.17
+				//$$ player.connection.send(ClientboundBossEventPacket.createRemovePacket(event.getId()));
+				//#else
+				player.connection.send(new ClientboundBossEventPacket(ClientboundBossEventPacket.Operation.REMOVE, event));
+				//#endif
+			}
+			//#endif
+		}
 	}
 }

@@ -46,6 +46,20 @@ public abstract class ServerPlayerMixin
 	//$$ }
 	//$$
 	//#endif
+	//#if MC >= 1.17
+	//$$ @ModifyReceiver(
+	//$$ 		method = "isTextFilteringEnabled",
+	//$$ 		at = @At(
+	//$$ 				value = "FIELD",
+	//$$ 				target = "Lnet/minecraft/server/level/ServerPlayer;textFilteringEnabled:Z"
+	//$$ 		)
+	//$$ )
+	//$$ private ServerPlayer playerAttach_readAccountTextFiltering(ServerPlayer player)
+	//$$ {
+	//$$ 	return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
+	//$$ }
+	//$$
+	//#endif
 	@ModifyReceiver(
 			method = "resetLastActionTime",
 			at = @At(

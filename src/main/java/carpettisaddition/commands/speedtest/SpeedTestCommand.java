@@ -24,6 +24,7 @@ import carpettisaddition.CarpetTISAdditionMod;
 import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.AbstractCommand;
 import carpettisaddition.commands.CommandTreeContext;
+import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
 import carpettisaddition.commands.speedtest.ping.PongReceiver;
 import carpettisaddition.commands.speedtest.session.SpeedTestClientSessionHolder;
 import carpettisaddition.commands.speedtest.session.SpeedTestServerSession;
@@ -100,7 +101,7 @@ public class SpeedTestCommand extends AbstractCommand
 
 	public void onPlayerDisconnected(ServerPlayer player)
 	{
-		this.serverSessionHolder.abortAndClearFor(player);
+		this.abortTestFor(player);
 	}
 
 	// ============================ commands ============================
@@ -108,6 +109,10 @@ public class SpeedTestCommand extends AbstractCommand
 	private int showHelp(CommandSourceStack source) throws CommandSyntaxException
 	{
 		ServerPlayer player = source.getPlayerOrException();
+		if (this.rejectIfAttachedOrSwitching(player))
+		{
+			return 0;
+		}
 
 		List<TISCMProtocol.S2C> idToCheck = Lists.newArrayList(
 				TISCMProtocol.S2C.SPEED_TEST_DOWNLOAD_PAYLOAD,
@@ -158,7 +163,7 @@ public class SpeedTestCommand extends AbstractCommand
 		}
 
 		session.getMessenger().sendMessage(tr("command.abort_test"), false);
-		this.serverSessionHolder.abortAndClearFor(player);
+		this.abortTestFor(player);
 
 		return 1;
 	}
@@ -213,9 +218,28 @@ public class SpeedTestCommand extends AbstractCommand
 
 	// ============================ utils ============================
 
+	public void abortTestFor(ServerPlayer player)
+	{
+		this.serverSessionHolder.abortAndClearFor(player);
+	}
+
+	private boolean rejectIfAttachedOrSwitching(ServerPlayer player)
+	{
+		if (PlayerAttachmentAccess.isAttachedOrSwitching(player))
+		{
+			Messenger.tell(player, Messenger.s("Run the speed test after returning to your own player."));
+			return true;
+		}
+		return false;
+	}
+
 	@SuppressWarnings("BooleanMethodIsAlwaysInverted")
 	private boolean checkSpeedTestRequirements(ServerPlayer player, @Nullable Integer testSizeMb, TISCMProtocol.S2C ...packetIds)
 	{
+		if (this.rejectIfAttachedOrSwitching(player))
+		{
+			return false;
+		}
 		if (testSizeMb != null && testSizeMb > CarpetTISAdditionSettings.speedTestCommandMaxTestSize)
 		{
 			Messenger.tell(player, tr("command.test_size_too_large", testSizeMb, CarpetTISAdditionSettings.speedTestCommandMaxTestSize));

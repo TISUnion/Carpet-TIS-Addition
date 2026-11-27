@@ -50,4 +50,10 @@ public final class PlayerAttachmentAccess
 	{
 		return PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
 	}
+
+	public static boolean isAttachedOrSwitching(ServerPlayer player)
+	{
+		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
+		return manager.findSessionByPlayer(player) != null || manager.isClientSwitchPending(player.connection);
+	}
 }
