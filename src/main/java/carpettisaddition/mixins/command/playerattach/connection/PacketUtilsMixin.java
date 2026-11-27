@@ -36,7 +36,6 @@ import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket;
-import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
 import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -61,6 +60,15 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+
+//#if MC >= 1.21.4
+//$$ import carpettisaddition.commands.playerattach.PlayerAttachmentConnection;
+//$$ import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundPickItemFromEntityPacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+//#else
+import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
+//#endif
 
 //#if MC >= 1.21.2
 //$$ import net.minecraft.network.protocol.game.ServerboundClientTickEndPacket;
@@ -97,6 +105,13 @@ public abstract class PacketUtilsMixin
 	{
 		if (listener instanceof ServerGamePacketListenerImpl && PlayerAttachmentManager.getInstance().isClientSwitchPending((ServerGamePacketListenerImpl)listener))
 		{
+			//#if MC >= 1.21.4
+			//$$ if (packet instanceof ServerboundPlayerLoadedPacket)
+			//$$ {
+			//$$ 	// A load notification belongs to the new world only after configuration finishes.
+			//$$ 	return ((PlayerAttachmentConnection)listener).getReconfiguration$TISCM() == null;
+			//$$ }
+			//#endif
 			return !requiresCurrentPlayer$TISCM(packet);
 		}
 		return true;
@@ -110,7 +125,12 @@ public abstract class PacketUtilsMixin
 				|| packet instanceof ServerboundPaddleBoatPacket || packet instanceof ServerboundPlayerAbilitiesPacket
 				|| packet instanceof ServerboundPlayerActionPacket || packet instanceof ServerboundInteractPacket
 				|| packet instanceof ServerboundUseItemOnPacket || packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundSwingPacket
-				|| packet instanceof ServerboundSetCarriedItemPacket || packet instanceof ServerboundPickItemPacket
+				|| packet instanceof ServerboundSetCarriedItemPacket
+				//#if MC >= 1.21.4
+				//$$ || packet instanceof ServerboundPickItemFromBlockPacket || packet instanceof ServerboundPickItemFromEntityPacket
+				//#else
+				|| packet instanceof ServerboundPickItemPacket
+				//#endif
 				|| packet instanceof ServerboundContainerClickPacket || packet instanceof ServerboundContainerButtonClickPacket
 				|| packet instanceof ServerboundContainerClosePacket
 				//#if MC >= 1.21.2

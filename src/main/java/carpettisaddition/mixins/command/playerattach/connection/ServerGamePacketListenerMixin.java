@@ -47,11 +47,8 @@ import java.util.UUID;
 //$$ import net.minecraft.network.DisconnectionDetails;
 //#endif
 
-//#if MC >= 1.20.2
-//$$ import net.minecraft.server.level.ClientInformation;
-//#else
+//#if MC < 1.20.2
 import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
-import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 //#endif
 
@@ -195,76 +192,42 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	//#endif
 
 	@ModifyExpressionValue(
-			//#if MC >= 1.19.4
-			//$$ method = {
-			//$$ 		"handleCustomCommandSuggestions",
-			//$$ 		//#if MC >= 1.20.5
-			//$$ 		//$$ "handleDebugSampleSubscription",
-			//$$ 		//$$ "performUnsignedChatCommand",
-			//$$ 		//#endif
-			//$$ 		//#if MC >= 1.20.2
-			//$$ 		//$$ "playerProfile",
-			//$$ 		//#else
-			//$$ 		"isSingleplayerOwner",
-			//$$ 		//#endif
-			//$$ 		"parseCommand",
-			//$$ 		"broadcastChatMessage",
-			//$$ 		"detectRateSpam",
-			//$$ 		"handleMessageDecodeFailure"
-			//$$ },
-			//#elseif MC >= 1.17.1
-			//$$ // method_33798 selects the filtered chat message for each recipient.
-			//$$ method = {
-			//$$ 		"handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V",
-			//$$ 		"method_33798",
-			//$$ 		"handleCommand",
-			//$$ 		"handleCustomCommandSuggestions",
-			//$$ 		"isSingleplayerOwner"
-			//$$ },
-			//#elseif MC >= 1.16.5
-			//$$ method = {
-			//$$ 		"handleChat(Ljava/lang/String;)V",
-			//$$ 		"handleCommand",
-			//$$ 		"handleCustomCommandSuggestions",
-			//$$ 		"isSingleplayerOwner"
-			//$$ },
-			//#else
 			method = {
-					"handleChat",
-					"handleCommand",
+					"handleClientInformation",
 					"handleCustomCommandSuggestions",
-					"isSingleplayerOwner"
+					//#if MC >= 1.20.5
+					//$$ "handleDebugSampleSubscription",
+					//$$ "performUnsignedChatCommand",
+					//#endif
+					//#if MC >= 1.20.2
+					//$$ "playerProfile",
+					//#else
+					"isSingleplayerOwner",
+					//#endif
+					//#if MC >= 1.19.4
+					//$$ "parseCommand",
+					//$$ "broadcastChatMessage",
+					//$$ "detectRateSpam",
+					//$$ "handleMessageDecodeFailure"
+					//#else
+					"handleCommand",
+					//#if MC >= 1.17.1
+					//$$ // method_33798 selects the filtered chat message for each recipient.
+					//$$ "method_33798",
+					//$$ "handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V"
+					//#elseif MC >= 1.16.5
+					//$$ "handleChat(Ljava/lang/String;)V"
+					//#else
+					"handleChat"
+					//#endif
+					//#endif
 			},
-			//#endif
 			at = @At(
 					value = "FIELD",
 					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
 			)
 	)
 	private ServerPlayer playerAttach_useAccountIdentity(ServerPlayer player)
-	{
-		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
-	}
-
-	@ModifyReceiver(
-			method = "handleClientInformation",
-			at = @At(
-					value = "INVOKE",
-					//#if MC >= 1.20.2
-					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;updateOptions(Lnet/minecraft/server/level/ClientInformation;)V"
-					//#else
-					target = "Lnet/minecraft/server/level/ServerPlayer;updateOptions(Lnet/minecraft/network/protocol/game/ServerboundClientInformationPacket;)V"
-					//#endif
-			)
-	)
-	private ServerPlayer playerAttach_updateAccountOptions(
-			ServerPlayer player,
-			//#if MC >= 1.20.2
-			//$$ ClientInformation options
-			//#else
-			ServerboundClientInformationPacket options
-			//#endif
-	)
 	{
 		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}

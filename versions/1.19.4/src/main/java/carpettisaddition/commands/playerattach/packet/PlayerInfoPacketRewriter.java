@@ -33,6 +33,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+//#if MC >= 1.21.4
+//$$ import net.minecraft.world.entity.player.PlayerModelPart;
+//#endif
+
 /**
  * mc <  1.19.4: subproject 1.15.2 (main project)
  * mc >= 1.19.4: subproject 1.19.4                 <--------
@@ -61,8 +65,12 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 			}
 			changed = true;
 			boolean local = id.equals(account.getUUID());
-			GameProfile profile = new GameProfile(id, account.getGameProfile().getName());
-			profile.getProperties().putAll(entry.profile().getProperties());
+			GameProfile profile = null;
+			if (entry.profile() != null)
+			{
+				profile = new GameProfile(id, account.getGameProfile().getName());
+				profile.getProperties().putAll(entry.profile().getProperties());
+			}
 			//#if MC >= 1.20.2
 			//$$ RemoteChatSession.Data chat = local ? PlayerInfoPacketRewriter.getAccountChatSession(packet, account) : null;
 			//#else
@@ -71,6 +79,9 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 			//#endif
 			Component displayName = local && entry.displayName() == null ? controlled.getName() : entry.displayName();
 			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), displayName,
+					//#if MC >= 1.21.4
+					//$$ entry.showHat(),
+					//#endif
 					//#if MC >= 1.21.2
 					//$$ entry.listOrder(),
 					//#endif
@@ -86,6 +97,9 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 						controlled.latency,
 						//#endif
 						controlled.gameMode.getGameModeForPlayer(), controlled.getTabListDisplayName(),
+						//#if MC >= 1.21.4
+						//$$ controlled.isModelPartShown(PlayerModelPart.HAT),
+						//#endif
 						//#if MC >= 1.21.2
 						//$$ controlled.getTabListOrder(),
 						//#endif

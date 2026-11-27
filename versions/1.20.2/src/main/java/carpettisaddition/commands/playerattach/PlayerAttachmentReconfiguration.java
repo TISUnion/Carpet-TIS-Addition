@@ -113,7 +113,12 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 	public void handleClientInformation(ServerboundClientInformationPacket packet)
 	{
 		PacketUtils.ensureRunningOnSameThread(packet, this, this.server);
+		//#if MC >= 1.21.4
+		//$$ // The play handler also broadcasts changes to the account's player-list hat.
+		//$$ this.game.handleClientInformation(packet);
+		//#else
 		this.account.updateOptions(packet.information());
+		//#endif
 	}
 
 	@Override
