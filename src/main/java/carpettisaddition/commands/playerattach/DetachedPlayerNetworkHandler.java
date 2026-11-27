@@ -23,7 +23,6 @@ package carpettisaddition.commands.playerattach;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
@@ -33,6 +32,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.net.SocketAddress;
 import java.util.Set;
+
+//#if MC >= 1.21
+//$$ import net.minecraft.network.DisconnectionDetails;
+//#else
+import net.minecraft.network.chat.Component;
+//#endif
 
 //#if MC >= 1.20.5
 //$$ import net.minecraft.network.protocol.game.ClientboundDebugSamplePacket;
@@ -81,15 +86,27 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	}
 
 	@Override
-	public void disconnect(Component reason)
+	public void disconnect(
+			//#if MC >= 1.21
+			//$$ DisconnectionDetails reason
+			//#else
+			Component reason
+			//#endif
+	)
 	{
-		this.attachment.disconnectControllingClient(reason);
+		this.getClientListener().disconnect(reason);
 	}
 
 	@Override
-	public void onDisconnect(Component reason)
+	public void onDisconnect(
+			//#if MC >= 1.21
+			//$$ DisconnectionDetails reason
+			//#else
+			Component reason
+			//#endif
+	)
 	{
-		this.attachment.disconnectControllingClient(reason);
+		this.getClientListener().disconnect(reason);
 	}
 
 	@Override
@@ -194,9 +211,15 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		}
 
 		@Override
-		public void disconnect(Component reason)
+		public void disconnect(
+				//#if MC >= 1.21
+				//$$ DisconnectionDetails reason
+				//#else
+				Component reason
+				//#endif
+		)
 		{
-			this.attachment.disconnectControllingClient(reason);
+			this.attachment.getClientListener().disconnect(reason);
 		}
 
 		@Override

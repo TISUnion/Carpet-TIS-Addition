@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.tracking;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentCamera;
+import carpettisaddition.commands.playerattach.PlayerAttachmentEntityTracking;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -30,21 +30,33 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 1.20
+//$$ import carpettisaddition.utils.PlayerUtils;
+//$$ import net.minecraft.world.entity.LivingEntity;
+//#endif
+
 @Mixin(ServerPlayer.class)
-public abstract class ServerPlayerCameraMixin implements PlayerAttachmentCamera
+public abstract class ServerPlayerMixin implements PlayerAttachmentEntityTracking
 {
 	@Unique
 	private boolean waitingForCamera$TISCM;
+	//#if MC >= 1.20
+	//$$ @Unique private int pendingVehicleId$TISCM = -1;
+	//#endif
 
 	@Override
-	public void syncCameraWhenTracked$TISCM()
+	public void prepareEntityTracking$TISCM()
 	{
 		ServerPlayer player = (ServerPlayer)(Object)this;
 		this.waitingForCamera$TISCM = player.getCamera() != player;
+		//#if MC >= 1.20
+		//$$ Entity vehicle = player.getVehicle();
+		//$$ this.pendingVehicleId$TISCM = vehicle instanceof LivingEntity ? vehicle.getId() : -1;
+		//#endif
 	}
 
 	@Override
-	public void sendCameraAfterSpawn$TISCM(Entity entity)
+	public void onEntityPaired$TISCM(Entity entity)
 	{
 		ServerPlayer player = (ServerPlayer)(Object)this;
 		if (this.waitingForCamera$TISCM && player.getCamera() == entity)
@@ -52,6 +64,17 @@ public abstract class ServerPlayerCameraMixin implements PlayerAttachmentCamera
 			this.waitingForCamera$TISCM = false;
 			player.connection.send(new ClientboundSetCameraPacket(entity));
 		}
+		//#if MC >= 1.20
+		//$$ if (this.pendingVehicleId$TISCM == entity.getId())
+		//$$ {
+		//$$ 	this.pendingVehicleId$TISCM = -1;
+		//$$ 	if (player.getVehicle() == entity && entity instanceof LivingEntity vehicle)
+		//$$ 	{
+		//$$ 		// ServerPlayer.startRiding normally sends these after mounting an already visible entity.
+		//$$ 		PlayerUtils.sendActiveEffects(player, vehicle);
+		//$$ 	}
+		//$$ }
+		//#endif
 	}
 
 	// An ordinary camera change sends its own packet and supersedes the pending restore.

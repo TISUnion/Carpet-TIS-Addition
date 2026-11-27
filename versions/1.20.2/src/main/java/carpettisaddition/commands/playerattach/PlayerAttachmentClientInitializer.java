@@ -26,6 +26,7 @@ import carpettisaddition.mixins.command.playerattach.initialization.ItemCooldown
 import carpettisaddition.mixins.command.playerattach.initialization.PlayerListAccessor;
 import carpettisaddition.mixins.command.playerattach.tracking.ChunkMapAccessor;
 import carpettisaddition.mixins.command.playerattach.tracking.TrackedEntityAccessor;
+import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
@@ -36,7 +37,6 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ChunkMap;
@@ -45,7 +45,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 
@@ -72,7 +71,7 @@ public final class PlayerAttachmentClientInitializer
 		sendWorldInitialization(controlledPlayer);
 		configuration.sendPlayerListAndMessages();
 		sendControlledPlayerState(controlledPlayer);
-		((PlayerAttachmentCamera)controlledPlayer).syncCameraWhenTracked$TISCM();
+		((PlayerAttachmentEntityTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
 
 		clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.getYRot(), controlledPlayer.getXRot());
@@ -147,14 +146,7 @@ public final class PlayerAttachmentClientInitializer
 		}
 
 		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
-		for (MobEffectInstance effect : player.getActiveEffects())
-		{
-			player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect
-					//#if MC >= 1.20.5
-					//$$ , false
-					//#endif
-			));
-		}
+		PlayerUtils.sendActiveEffects(player, player);
 	}
 
 	/**

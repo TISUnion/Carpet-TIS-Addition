@@ -43,6 +43,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
+//#if MC >= 1.21
+//$$ import net.minecraft.network.DisconnectionDetails;
+//#endif
+
 //#if MC >= 1.20.2
 //$$ import net.minecraft.server.level.ClientInformation;
 //#else
@@ -399,7 +403,14 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	// Wrap the method body, including Carpet's onPlayerLoggedOut and scarpet HEAD injections.
 	@WrapMethod(method = "onDisconnect")
-	private void playerAttach_restoreBeforeLogout(Component reason, Operation<Void> original)
+	private void playerAttach_restoreBeforeLogout(
+			//#if MC >= 1.21
+			//$$ DisconnectionDetails reason,
+			//#else
+			Component reason,
+			//#endif
+			Operation<Void> original
+	)
 	{
 		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(listener);

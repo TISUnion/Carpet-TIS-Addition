@@ -23,7 +23,13 @@ package carpettisaddition.utils;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
+
+//#if MC < 1.21
+import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
+import net.minecraft.world.effect.MobEffectInstance;
+//#endif
 
 public class PlayerUtils
 {
@@ -42,5 +48,21 @@ public class PlayerUtils
 	public static MinecraftServer getServerFromPlayer(ServerPlayer player)
 	{
 		return player.getLevel().getServer();
+	}
+
+	public static void sendActiveEffects(ServerPlayer recipient, LivingEntity entity)
+	{
+		//#if MC >= 1.21
+		//$$ PlayerUtils.getServerFromPlayer(recipient).getPlayerList().sendActiveEffects(entity, recipient.connection);
+		//#else
+		for (MobEffectInstance effect : entity.getActiveEffects())
+		{
+			recipient.connection.send(new ClientboundUpdateMobEffectPacket(entity.getId(), effect
+					//#if MC >= 1.20.5
+					//$$ , false
+					//#endif
+			));
+		}
+		//#endif
 	}
 }

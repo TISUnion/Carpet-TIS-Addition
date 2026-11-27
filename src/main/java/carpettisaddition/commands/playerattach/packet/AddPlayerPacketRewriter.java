@@ -25,6 +25,11 @@ import carpettisaddition.mixins.command.playerattach.connection.ClientboundAddPl
 
 import java.util.UUID;
 
+//#if MC >= 1.21
+//$$ import io.netty.buffer.Unpooled;
+//$$ import net.minecraft.network.RegistryFriendlyByteBuf;
+//#endif
+
 //#if MC >= 1.20.2
 //$$ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 //#else
@@ -59,7 +64,20 @@ public final class AddPlayerPacketRewriter extends PlayerAttachmentPacketRewrite
 			return packet;
 		}
 
-		//#if MC >= 1.20.2
+		//#if MC >= 1.21
+		//$$ // The spawn packet contains the tracker's position and quantized motion, which may differ from the live entity.
+		//$$ RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), session.getOriginalPlayer().registryAccess());
+		//$$ ClientboundAddEntityPacket copy;
+		//$$ try
+		//$$ {
+		//$$ 	ClientboundAddEntityPacket.STREAM_CODEC.encode(buffer, packet);
+		//$$ 	copy = ClientboundAddEntityPacket.STREAM_CODEC.decode(buffer);
+		//$$ }
+		//$$ finally
+		//$$ {
+		//$$ 	buffer.release();
+		//$$ }
+		//#elseif MC >= 1.20.2
 		//$$ ClientboundAddEntityPacket copy = new ClientboundAddEntityPacket(session.getOriginalPlayer());
 		//#else
 		ClientboundAddPlayerPacket copy = new ClientboundAddPlayerPacket(session.getOriginalPlayer());

@@ -20,9 +20,14 @@
 
 package carpettisaddition.commands.playerattach;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+
+//#if MC >= 1.21
+//$$ import net.minecraft.network.DisconnectionDetails;
+//#else
+import net.minecraft.network.chat.Component;
+//#endif
 
 //#if MC >= 1.19.3
 //$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
@@ -151,12 +156,13 @@ public final class PlayerAttachmentSession
 		//#endif
 	}
 
-	public void disconnectControllingClient(Component reason)
-	{
-		this.clientListener.disconnect(reason);
-	}
-
-	public void scheduleQueuedFakePlayerLogout(Component reason)
+	public void scheduleQueuedFakePlayerLogout(
+			//#if MC >= 1.21
+			//$$ DisconnectionDetails reason
+			//#else
+			Component reason
+			//#endif
+	)
 	{
 		PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(this.fakePlayer, () -> this.fakePlayerListener.onDisconnect(reason));
 	}

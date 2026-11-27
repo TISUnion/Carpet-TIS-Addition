@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.tracking;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentCamera;
+import carpettisaddition.commands.playerattach.PlayerAttachmentEntityTracking;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -37,8 +37,8 @@ public abstract class ServerEntityMixin
 	@Shadow @Final private Entity entity;
 
 	@Inject(method = "addPairing", at = @At("RETURN"))
-	private void playerAttach_restoreCameraAfterSpawn(ServerPlayer player, CallbackInfo ci)
+	private void playerAttach_syncAfterEntitySpawn(ServerPlayer player, CallbackInfo ci)
 	{
-		((PlayerAttachmentCamera)player).sendCameraAfterSpawn$TISCM(this.entity);
+		((PlayerAttachmentEntityTracking)player).onEntityPaired$TISCM(this.entity);
 	}
 }

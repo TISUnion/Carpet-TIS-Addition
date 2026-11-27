@@ -25,7 +25,6 @@ import net.minecraft.Util;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
@@ -46,6 +45,12 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+
+//#if MC >= 1.21
+//$$ import net.minecraft.network.DisconnectionDetails;
+//#else
+import net.minecraft.network.chat.Component;
+//#endif
 
 //#if MC >= 1.20.5
 //$$ import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -112,7 +117,13 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 	}
 
 	@Override
-	public void onDisconnect(Component reason)
+	public void onDisconnect(
+			//#if MC >= 1.21
+			//$$ DisconnectionDetails reason
+			//#else
+			Component reason
+			//#endif
+	)
 	{
 		this.game.onDisconnect(reason);
 	}

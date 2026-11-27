@@ -27,6 +27,7 @@ import carpettisaddition.mixins.command.playerattach.initialization.PlayerListAc
 import carpettisaddition.mixins.command.playerattach.initialization.RecipeBookAccessor;
 import carpettisaddition.mixins.command.playerattach.tracking.ChunkMapAccessor;
 import carpettisaddition.mixins.command.playerattach.tracking.TrackedEntityAccessor;
+import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
@@ -37,14 +38,12 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -124,7 +123,7 @@ public final class PlayerAttachmentClientInitializer
 		clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, controlledPlayer, previousPlayer));
 		//#endif
 		sendControlledPlayerState(controlledPlayer, previousPlayer);
-		((PlayerAttachmentCamera)controlledPlayer).syncCameraWhenTracked$TISCM();
+		((PlayerAttachmentEntityTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
 
 		//#if MC >= 1.17.1
@@ -269,10 +268,7 @@ public final class PlayerAttachmentClientInitializer
 		//#else
 		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), ((ModifiableAttributeMap)player.getAttributes()).getSyncableAttributes()));
 		//#endif
-		for (MobEffectInstance effect : player.getActiveEffects())
-		{
-			player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect));
-		}
+		PlayerUtils.sendActiveEffects(player, player);
 	}
 
 	/**

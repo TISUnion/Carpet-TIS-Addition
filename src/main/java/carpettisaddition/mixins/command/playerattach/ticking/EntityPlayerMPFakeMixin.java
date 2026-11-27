@@ -34,6 +34,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 1.21
+//$$ import net.minecraft.network.DisconnectionDetails;
+//#endif
+
 //#if MC >= 1.16.5
 //$$ import org.spongepowered.asm.mixin.injection.Desc;
 //#endif
@@ -86,10 +90,21 @@ public abstract class EntityPlayerMPFakeMixin
 			method = "/^(kill|lambda\\$kill\\$[0-9]+)$/",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.21
+					//$$ target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/DisconnectionDetails;)V"
+					//#else
 					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/chat/Component;)V"
+					//#endif
 			)
 	)
-	private boolean playerAttach_deferQueuedLogout(ServerGamePacketListenerImpl listener, Component reason)
+	private boolean playerAttach_deferQueuedLogout(
+			ServerGamePacketListenerImpl listener,
+			//#if MC >= 1.21
+			//$$ DisconnectionDetails reason
+			//#else
+			Component reason
+			//#endif
+	)
 	{
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(listener);
 		if (session != null && session.getFakePlayer() == (Object)this)
