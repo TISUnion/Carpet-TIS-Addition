@@ -40,6 +40,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 1.20.5
+//$$ import com.llamalad7.mixinextras.injector.ModifyReceiver;
+//#endif
+
 /**
  * mc >= 1.20.2: subproject 1.20.2                 <--------
  * mc <  1.20.2: subproject 1.15.2 (main project)
@@ -47,6 +51,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerCommonPacketListenerImpl.class)
 public abstract class ServerCommonPacketListenerMixin
 {
+	//#if MC >= 1.20.5
+	//$$ // FinishConfiguration removes the encoder until the client acknowledges. Use the active listener's terminal-packet check.
+	//$$ @ModifyReceiver(
+	//$$ 		method = "keepConnectionAlive",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/server/network/ServerCommonPacketListenerImpl;checkIfClosed(J)Z"
+	//$$ 		)
+	//$$ )
+	//$$ private ServerCommonPacketListenerImpl playerAttach_checkConfigurationBeforeKeepAlive(ServerCommonPacketListenerImpl listener, long now)
+	//$$ {
+	//$$ 	if (listener instanceof ServerGamePacketListenerImpl game)
+	//$$ 	{
+	//$$ 		PlayerAttachmentReconfiguration configuration = ((PlayerAttachmentConnection)game).getReconfiguration$TISCM();
+	//$$ 		if (configuration != null)
+	//$$ 		{
+	//$$ 			return configuration;
+	//$$ 		}
+	//$$ 	}
+	//$$ 	return listener;
+	//$$ }
+	//$$
+	//#endif
 	@Inject(
 			method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
 			at = @At("HEAD"),

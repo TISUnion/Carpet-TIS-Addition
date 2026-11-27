@@ -34,8 +34,8 @@ import org.jetbrains.annotations.Nullable;
 import java.net.SocketAddress;
 import java.util.Set;
 
-//#if MC >= 1.20.2
-//$$ import net.minecraft.server.network.CommonListenerCookie;
+//#if MC >= 1.20.5
+//$$ import net.minecraft.network.protocol.game.ClientboundDebugSamplePacket;
 //#endif
 
 //#if MC >= 1.19.4
@@ -74,7 +74,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	{
 		super(attachment.getOriginalPlayer().server, new DiscardingConnection(attachment), attachment.getOriginalPlayer()
 				//#if MC >= 1.20.2
-				//$$ , new CommonListenerCookie(attachment.getOriginalPlayer().getGameProfile(), attachment.getClientListener().latency(), attachment.getOriginalPlayer().clientInformation())
+				//$$ , ((ServerPlayNetworkHandlerAccessor)attachment.getClientListener()).invokeCreateCookie$TISCM(attachment.getOriginalPlayer().clientInformation())
 				//#endif
 		);
 		this.attachment = attachment;
@@ -218,6 +218,14 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 				//#endif
 		)
 		{
+			//#if MC >= 1.20.5
+			//$$ if (packet instanceof ClientboundDebugSamplePacket)
+			//$$ {
+			//$$ 	// The real play listener drops live samples while the client is in configuration.
+			//$$ 	this.attachment.getClientListener().send(packet, listener);
+			//$$ 	return;
+			//$$ }
+			//#endif
 			if (isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket)
 			{
 				//#if MC >= 1.20.2

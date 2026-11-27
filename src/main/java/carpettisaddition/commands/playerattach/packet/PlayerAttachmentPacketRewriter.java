@@ -27,10 +27,10 @@ import net.minecraft.network.protocol.Packet;
 import java.util.List;
 
 //#if MC >= 1.19.4
+//$$ import com.google.common.collect.Lists;
 //$$ import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 //$$ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 //$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
-//$$ import java.util.ArrayList;
 //#endif
 
 public abstract class PlayerAttachmentPacketRewriter<P extends Packet<?>>
@@ -53,14 +53,19 @@ public abstract class PlayerAttachmentPacketRewriter<P extends Packet<?>>
 		//#if MC >= 1.19.4
 		//$$ if (packet instanceof ClientboundBundlePacket bundle)
 		//$$ {
-		//$$ 	List<Packet<ClientGamePacketListener>> rewritten = new ArrayList<>();
+		//$$ 	var rewritten = Lists.newArrayList(bundle.subPackets());
 		//$$ 	boolean changed = false;
-		//$$ 	for (Packet<ClientGamePacketListener> child : bundle.subPackets())
+		//$$ 	for (var iterator = rewritten.listIterator(); iterator.hasNext(); )
 		//$$ 	{
-		//$$ 		@SuppressWarnings("unchecked")
-		//$$ 		Packet<ClientGamePacketListener> mapped = (Packet<ClientGamePacketListener>)rewriteForClient(child, session);
-		//$$ 		rewritten.add(mapped);
-		//$$ 		changed |= mapped != child;
+		//$$ 		var child = iterator.next();
+		//$$ 		Packet<?> mapped = rewriteForClient(child, session);
+		//$$ 		if (mapped != child)
+		//$$ 		{
+		//$$ 			@SuppressWarnings("unchecked")
+		//$$ 			var replacement = (Packet<ClientGamePacketListener>)mapped;
+		//$$ 			iterator.set(replacement);
+		//$$ 			changed = true;
+		//$$ 		}
 		//$$ 	}
 		//$$ 	return changed ? new ClientboundBundlePacket(rewritten) : packet;
 		//$$ }

@@ -20,6 +20,7 @@
 
 package carpettisaddition.commands.playerattach;
 
+import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.Util;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
@@ -35,7 +36,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundTabListPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.jetbrains.annotations.Nullable;
@@ -46,6 +46,11 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+
+//#if MC >= 1.20.5
+//$$ import net.minecraft.network.RegistryFriendlyByteBuf;
+//$$ import net.minecraft.network.protocol.game.GameProtocols;
+//#endif
 
 //#if MC >= 1.20.3
 //$$ import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
@@ -71,7 +76,7 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 
 	public PlayerAttachmentReconfiguration(ServerPlayer account, ServerGamePacketListenerImpl game, Connection connection)
 	{
-		super(account.server, connection, new CommonListenerCookie(account.getGameProfile(), game.latency(), account.clientInformation()));
+		super(account.server, connection, ((ServerPlayNetworkHandlerAccessor)game).invokeCreateCookie$TISCM(account.clientInformation()));
 		this.account = account;
 		this.game = game;
 		this.initialPlayers = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(account.server.getPlayerList().getPlayers());
@@ -115,11 +120,17 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 	public void returnToControlledPlayer()
 	{
 		PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.game.player);
-		this.connection.setListener(this.game);
 		((PlayerAttachmentChat)this.game).resetChatForLogin$TISCM(this.account);
+		//#if MC >= 1.20.5
+		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())), this.game);
+		//#else
+		this.connection.setListener(this.game);
+		//#endif
 		((PlayerAttachmentConnection)this.game).finishReconfiguration$TISCM();
 		PlayerAttachmentClientInitializer.initializeClientForControlledPlayer(this.game.player, this);
+		//#if MC < 1.20.5
 		this.connection.resumeInboundAfterProtocolChange();
+		//#endif
 	}
 
 	public synchronized void deferAccountPacket(Packet<?> packet, @Nullable PacketSendListener listener, boolean flush)

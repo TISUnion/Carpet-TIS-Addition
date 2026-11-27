@@ -95,12 +95,21 @@ public final class PlayerAttachmentClientInitializer
 
 		player.connection.send(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), player.server.levelKeys(), playerList.getMaxPlayers(),
 				playerList.getViewDistance(), playerList.getSimulationDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN),
-				rules.getBoolean(GameRules.RULE_LIMITED_CRAFTING), player.createCommonSpawnInfo(level)));
+				rules.getBoolean(GameRules.RULE_LIMITED_CRAFTING), player.createCommonSpawnInfo(level)
+				//#if MC >= 1.20.5
+				//$$ , player.server.enforceSecureProfile()
+				//#endif
+		));
+		//#if MC >= 1.20.5
+		//$$ player.connection.send(new ClientboundUpdateRecipesPacket(player.server.getRecipeManager().getOrderedRecipes()));
+		//#else
 		player.connection.send(new ClientboundUpdateRecipesPacket(player.server.getRecipeManager().getRecipes()));
+		// Before 1.20.5 the secure-chat setting arrives in ServerData instead of Login.
 		if (player.server.getStatus() != null)
 		{
 			player.sendServerStatus(player.server.getStatus());
 		}
+		//#endif
 
 		player.connection.send(new ClientboundChangeDifficultyPacket(level.getLevelData().getDifficulty(), level.getLevelData().isDifficultyLocked()));
 		playerList.sendLevelInfo(player, level);
@@ -140,7 +149,11 @@ public final class PlayerAttachmentClientInitializer
 		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
 		for (MobEffectInstance effect : player.getActiveEffects())
 		{
-			player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect));
+			player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect
+					//#if MC >= 1.20.5
+					//$$ , false
+					//#endif
+			));
 		}
 	}
 

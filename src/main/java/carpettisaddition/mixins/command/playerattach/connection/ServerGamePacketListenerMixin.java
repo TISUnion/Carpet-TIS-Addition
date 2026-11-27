@@ -194,6 +194,10 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 			//#if MC >= 1.19.4
 			//$$ method = {
 			//$$ 		"handleCustomCommandSuggestions",
+			//$$ 		//#if MC >= 1.20.5
+			//$$ 		//$$ "handleDebugSampleSubscription",
+			//$$ 		//$$ "performUnsignedChatCommand",
+			//$$ 		//#endif
 			//$$ 		//#if MC >= 1.20.2
 			//$$ 		//$$ "playerProfile",
 			//$$ 		//#else

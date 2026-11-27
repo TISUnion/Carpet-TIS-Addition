@@ -26,7 +26,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 //#if MC >= 12002
+//$$ import net.minecraft.server.level.ClientInformation;
+//$$ import net.minecraft.server.network.CommonListenerCookie;
 //$$ import net.minecraft.server.network.ServerCommonPacketListenerImpl;
+//$$ import org.spongepowered.asm.mixin.gen.Invoker;
 //#else
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 //#endif
@@ -45,4 +48,9 @@ public interface ServerPlayNetworkHandlerAccessor
 
 	@Accessor
 	MinecraftServer getServer();
+
+	//#if MC >= 1.20.2
+	//$$ @Invoker("createCookie")
+	//$$ CommonListenerCookie invokeCreateCookie$TISCM(ClientInformation information);
+	//#endif
 }

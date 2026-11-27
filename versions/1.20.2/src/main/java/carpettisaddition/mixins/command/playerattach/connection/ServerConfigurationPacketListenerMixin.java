@@ -44,7 +44,7 @@ public abstract class ServerConfigurationPacketListenerMixin
 	)
 	private void playerAttach_returnToControlledPlayer(CallbackInfo ci)
 	{
-		// Vanilla has validated JoinWorldTask and suspended inbound traffic on the server thread.
+		// Vanilla has finished the join task and prepared the outbound play protocol.
 		if ((Object)this instanceof PlayerAttachmentReconfiguration configuration)
 		{
 			configuration.returnToControlledPlayer();

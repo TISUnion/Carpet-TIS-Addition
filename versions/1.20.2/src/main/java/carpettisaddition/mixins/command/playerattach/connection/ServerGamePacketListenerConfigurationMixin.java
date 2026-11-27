@@ -42,6 +42,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 1.20.5
+//$$ import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
+//#endif
+
 /**
  * mc >= 1.20.2: subproject 1.20.2                 <--------
  * mc <  1.20.2: subproject 1.15.2 (main project)
@@ -61,7 +65,12 @@ public abstract class ServerGamePacketListenerConfigurationMixin implements Play
 		{
 			Connection connection = ((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM();
 			this.reconfiguration$TISCM = new PlayerAttachmentReconfiguration(account, (ServerGamePacketListenerImpl)(Object)this, connection);
+			//#if MC >= 1.20.5
+			//$$ connection.send(ClientboundStartConfigurationPacket.INSTANCE);
+			//$$ connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
+			//#else
 			connection.send(new ClientboundStartConfigurationPacket());
+			//#endif
 		}
 	}
 
@@ -90,7 +99,11 @@ public abstract class ServerGamePacketListenerConfigurationMixin implements Play
 		if (configuration != null)
 		{
 			Connection connection = ((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM();
+			//#if MC >= 1.20.5
+			//$$ connection.setupInboundProtocol(ConfigurationProtocols.SERVERBOUND, configuration);
+			//#else
 			connection.setListener(configuration);
+			//#endif
 			((ServerPlayNetworkHandlerAccessor)this).getServer().execute(() -> {
 				if (connection.isConnected() && connection.getPacketListener() == configuration)
 				{
