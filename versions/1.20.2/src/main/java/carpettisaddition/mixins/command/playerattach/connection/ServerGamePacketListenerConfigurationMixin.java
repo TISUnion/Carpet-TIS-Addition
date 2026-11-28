@@ -55,12 +55,21 @@ public abstract class ServerGamePacketListenerConfigurationMixin implements Play
 {
 	@Shadow @Final @Mutable public PlayerChunkSender chunkSender;
 	@Shadow @Nullable private Vec3 awaitingPositionFromClient;
+	@Shadow private int awaitingTeleport;
 	@Unique private volatile PlayerAttachmentReconfiguration reconfiguration$TISCM;
 
 	@Override
 	public void startReconfiguration$TISCM(ServerPlayer account)
 	{
-		this.awaitingPositionFromClient = null;
+		if (this.awaitingPositionFromClient != null)
+		{
+			// Invalidate the previous player's teleport so vanilla ignores a late acknowledgement.
+			this.awaitingPositionFromClient = null;
+			if (++this.awaitingTeleport == Integer.MAX_VALUE)
+			{
+				this.awaitingTeleport = 0;
+			}
+		}
 		if (this.reconfiguration$TISCM == null)
 		{
 			Connection connection = ((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM();
