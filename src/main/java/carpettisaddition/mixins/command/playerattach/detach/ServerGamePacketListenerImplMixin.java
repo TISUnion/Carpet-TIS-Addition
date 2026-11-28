@@ -23,29 +23,18 @@ package carpettisaddition.mixins.command.playerattach.detach;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//#if MC >= 1.21
-//$$ import net.minecraft.network.DisconnectionDetails;
-//#endif
-
-@Mixin(ServerGamePacketListenerImpl.class)
+// smaller priority to make this execute before Carpet's logout callback
+@Mixin(value = ServerGamePacketListenerImpl.class, priority = 900)
 public abstract class ServerGamePacketListenerImplMixin
 {
-	// Wrap the method body, including Carpet's onPlayerLoggedOut and scarpet HEAD injections.
-	@WrapMethod(method = "onDisconnect")
-	private void playerAttach_restoreBeforeLogout(
-			//#if MC >= 1.21
-			//$$ DisconnectionDetails reason,
-			//#else
-			Component reason,
-			//#endif
-			Operation<Void> original
-	)
+	@Inject(method = "onDisconnect", at = @At("HEAD"))
+	private void playerAttach_restoreBeforeLogout(CallbackInfo ci)
 	{
 		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
 		PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection(listener);
@@ -53,7 +42,9 @@ public abstract class ServerGamePacketListenerImplMixin
 		{
 			session.detachWithoutClientSync();
 		}
-		((ServerGamePacketListenerImplWithPlayerAttach)listener).getPlayerAttachState$TISCM().finishClientSwitch(listener);
-		original.call(reason);
+		else
+		{
+			((ServerGamePacketListenerImplWithPlayerAttach)listener).getPlayerAttachState$TISCM().finishClientSwitch(listener);
+		}
 	}
 }
