@@ -21,15 +21,28 @@
 package carpettisaddition.mixins.command.playerattach.permissions;
 
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(PlayerList.class)
 public abstract class PlayerListMixin
 {
+	@ModifyVariable(
+			method = "sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V",
+			at = @At("HEAD"),
+			argsOnly = true
+	)
+	private ServerPlayer playerAttach_selectPermissionRecipient(ServerPlayer player)
+	{
+		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByPlayer(player);
+		return session == null ? player : session.getFakePlayer();
+	}
+
 	@ModifyReceiver(
 			method = "sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V",
 			at = @At(

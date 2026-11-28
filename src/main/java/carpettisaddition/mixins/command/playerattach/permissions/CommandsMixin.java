@@ -21,23 +21,36 @@
 package carpettisaddition.mixins.command.playerattach.permissions;
 
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
-import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC >= 26.4
+//$$ import org.spongepowered.asm.mixin.injection.ModifyArg;
+//#else
+import com.llamalad7.mixinextras.injector.ModifyReceiver;
+//#endif
+
 @Mixin(Commands.class)
 public abstract class CommandsMixin
 {
+	//#if MC >= 26.4
+	//$$ @ModifyArg(
+	//#else
 	@ModifyReceiver(
+	//#endif
 			method = "sendCommands",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 26.4
+					//$$ target = "Lnet/minecraft/commands/SuggestionBox;toPacket(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/network/protocol/game/ClientboundCommandsPacket;"
+					//#else
 					// In 1.21.2 the command source moved to ServerPlayer; Entity's mapped method only resolves names.
 					//#disable-remap
 					target = "Lnet/minecraft/server/level/ServerPlayer;createCommandSourceStack()Lnet/minecraft/commands/CommandSourceStack;"
 					//#enable-remap
+					//#endif
 			)
 	)
 	private ServerPlayer playerAttach_buildCommandTreeForOriginalPlayer(ServerPlayer player)
