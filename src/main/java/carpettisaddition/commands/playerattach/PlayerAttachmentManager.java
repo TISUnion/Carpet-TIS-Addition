@@ -241,6 +241,12 @@ public final class PlayerAttachmentManager
 		return session != null && session.getFakePlayer() == player;
 	}
 
+	public boolean usesFakePlayerMovement(ServerPlayer player, boolean carpetResult)
+	{
+		PlayerAttachmentSession session = this.findSessionByPlayer(player);
+		return session == null ? carpetResult : session.getOriginalPlayer() == player;
+	}
+
 	public ServerPlayer getAccountPlayer(ServerPlayer player)
 	{
 		PlayerAttachmentSession session = this.findSessionByPlayer(player);

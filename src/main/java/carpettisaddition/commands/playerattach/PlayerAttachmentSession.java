@@ -26,11 +26,11 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
 //#if MC >= 1.21.2
 //$$ import net.minecraft.world.entity.player.Input;
-//$$ import net.minecraft.world.phys.Vec3;
 //#endif
 
 //#if MC >= 1.21
 //$$ import net.minecraft.network.DisconnectionDetails;
+//$$ import net.minecraft.world.phys.Vec3;
 //#else
 import net.minecraft.network.chat.Component;
 //#endif
@@ -52,6 +52,9 @@ public final class PlayerAttachmentSession
 	private final PlayerAttachmentClientUuidMapping clientUuidMapping;
 	private boolean detachRequested;
 	private boolean fakePlayerRemovalScheduled;
+	//#if MC < 1.20.5
+	private boolean changedOriginalPlayerStepHeight;
+	//#endif
 
 	public PlayerAttachmentSession(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
 	{
@@ -105,6 +108,9 @@ public final class PlayerAttachmentSession
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
 		this.fakePlayer.connection = this.clientListener;
 		this.clientListener.player = this.fakePlayer;
+		//#if MC < 1.20.5
+		this.changedOriginalPlayerStepHeight = this.replaceOriginalPlayerStepHeight(1.0F, 0.6F);
+		//#endif
 
 		//#if MC >= 1.20.2
 		//$$ ((PlayerAttachmentConnection)this.clientListener).startReconfiguration$TISCM(this.originalPlayer);
@@ -154,8 +160,35 @@ public final class PlayerAttachmentSession
 		this.originalPlayer.connection = this.clientListener;
 		this.fakePlayer.connection = this.fakePlayerListener;
 		this.clientListener.player = this.originalPlayer;
+		//#if MC < 1.20.5
+		if (this.changedOriginalPlayerStepHeight)
+		{
+			this.replaceOriginalPlayerStepHeight(0.6F, 1.0F);
+		}
+		//#endif
 		PlayerAttachmentManager.getInstance().unregisterSession(this);
 	}
+
+	//#if MC < 1.20.5
+	// Match the step height set by EntityPlayerMPFake.createFake and createShadow.
+	private boolean replaceOriginalPlayerStepHeight(float expected, float replacement)
+	{
+		//#if MC >= 1.19.4
+		//$$ if (this.originalPlayer.maxUpStep() != expected)
+		//#else
+		if (this.originalPlayer.maxUpStep != expected)
+		//#endif
+		{
+			return false;
+		}
+		//#if MC >= 1.19.4
+		//$$ this.originalPlayer.setMaxUpStep(replacement);
+		//#else
+		this.originalPlayer.maxUpStep = replacement;
+		//#endif
+		return true;
+	}
+	//#endif
 
 	public void scheduleQueuedFakePlayerLogout(
 			//#if MC >= 1.21
@@ -170,7 +203,14 @@ public final class PlayerAttachmentSession
 
 	public void tickOriginalPlayer()
 	{
+		//#if MC >= 1.21.11
+		//$$ if (!this.originalPlayer.level().tickRateManager().isEntityFrozen(this.originalPlayer))
+		//$$ {
+		//$$ 	this.originalPlayer.doTick();
+		//$$ }
+		//#else
 		this.originalPlayer.doTick();
+		//#endif
 		//#if MC >= 1.17.1
 		//$$ if (!this.originalPlayer.isRemoved() && this.originalPlayer.connection instanceof DetachedPlayerNetworkHandler)
 		//#else
@@ -218,7 +258,9 @@ public final class PlayerAttachmentSession
 		//#if MC >= 1.21.2
 		//$$ // A fresh LocalPlayer only reports input when it changes from EMPTY.
 		//$$ player.setLastClientInput(Input.EMPTY);
-		//$$ // The old controller will no longer send tick-end packets to clear its last movement.
+		//#endif
+		//#if MC >= 1.21
+		//$$ // Movement packets for the previous controller no longer update this field.
 		//$$ player.setKnownMovement(Vec3.ZERO);
 		//#endif
 		player.xxa = 0;

@@ -244,6 +244,12 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
 		if (session != null)
 		{
+			//#if MC >= 1.21.9
+			//$$ if (session.getOriginalPlayer().level().getServer().isPaused())
+			//$$ {
+			//$$ 	return;
+			//$$ }
+			//#endif
 			session.tickOriginalPlayer();
 		}
 	}
