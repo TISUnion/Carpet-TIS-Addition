@@ -65,7 +65,7 @@ public abstract class TransferCommandMixin
 			{
 				reason = " must detach before transferring.";
 			}
-			else if (((ServerGamePacketListenerImplWithPlayerAttach)target.connection).getReconfiguration$TISCM() != null)
+			else if (((ServerGamePacketListenerImplWithPlayerAttach)target.connection).getPlayerAttachState$TISCM().getReconfiguration() != null)
 			{
 				reason = " is still detaching. Try again when the switch finishes.";
 			}

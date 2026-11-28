@@ -84,7 +84,7 @@ public abstract class ServerCommonPacketListenerImplMixin
 			return;
 		}
 
-		PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)game).getReconfiguration$TISCM();
+		PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)game).getPlayerAttachState$TISCM().getReconfiguration();
 		if (configuration != null && !(packet instanceof ClientboundKeepAlivePacket))
 		{
 			if (packet instanceof ClientboundPlayerInfoUpdatePacket || packet instanceof ClientboundPlayerInfoRemovePacket)
@@ -114,7 +114,7 @@ public abstract class ServerCommonPacketListenerImplMixin
 	)
 	private Packet<?> playerAttach_rewritePacketForClient(Packet<?> packet)
 	{
-		if ((Object)this instanceof ServerGamePacketListenerImpl game && ((ServerGamePacketListenerImplWithPlayerAttach)game).getReconfiguration$TISCM() == null)
+		if ((Object)this instanceof ServerGamePacketListenerImpl game && ((ServerGamePacketListenerImplWithPlayerAttach)game).getPlayerAttachState$TISCM().getReconfiguration() == null)
 		{
 			PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection(game);
 			return session == null ? packet : PlayerAttachPacketRewriter.rewriteForClient(packet, session);

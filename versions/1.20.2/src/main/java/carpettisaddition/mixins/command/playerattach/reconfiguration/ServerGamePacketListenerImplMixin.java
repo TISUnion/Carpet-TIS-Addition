@@ -35,7 +35,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -54,7 +53,6 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	@Shadow @Final @Mutable public PlayerChunkSender chunkSender;
 	@Shadow @Nullable private Vec3 awaitingPositionFromClient;
 	@Shadow private int awaitingTeleport;
-	@Unique private volatile PlayerAttachReconfiguration reconfiguration$TISCM;
 
 	@Override
 	public void startReconfiguration$TISCM(ServerPlayer account)
@@ -68,10 +66,10 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 				this.awaitingTeleport = 0;
 			}
 		}
-		if (this.reconfiguration$TISCM == null)
+		if (this.getPlayerAttachState$TISCM().getReconfiguration() == null)
 		{
 			Connection connection = ((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM();
-			this.reconfiguration$TISCM = new PlayerAttachReconfiguration(account, (ServerGamePacketListenerImpl)(Object)this, connection);
+			this.getPlayerAttachState$TISCM().setReconfiguration(new PlayerAttachReconfiguration(account, (ServerGamePacketListenerImpl)(Object)this, connection));
 			//#if MC >= 1.20.5
 			//$$ connection.send(ClientboundStartConfigurationPacket.INSTANCE);
 			//$$ connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
@@ -82,15 +80,9 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	}
 
 	@Override
-	public PlayerAttachReconfiguration getReconfiguration$TISCM()
-	{
-		return this.reconfiguration$TISCM;
-	}
-
-	@Override
 	public void finishReconfiguration$TISCM()
 	{
-		this.reconfiguration$TISCM = null;
+		this.getPlayerAttachState$TISCM().setReconfiguration(null);
 		// Outstanding batches and pending chunk positions belong to the previous world.
 		this.chunkSender = new PlayerChunkSender(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM().isMemoryConnection());
 	}
@@ -102,7 +94,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	)
 	private void playerAttach_enterConfiguration(ServerboundConfigurationAcknowledgedPacket packet, CallbackInfo ci)
 	{
-		PlayerAttachReconfiguration configuration = this.reconfiguration$TISCM;
+		PlayerAttachReconfiguration configuration = this.getPlayerAttachState$TISCM().getReconfiguration();
 		if (configuration != null)
 		{
 			Connection connection = ((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM();

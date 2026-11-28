@@ -161,11 +161,11 @@ public final class PlayerAttachManager
 			PlayerAttachSession session = this.findSessionByPlayer(fakePlayer);
 			if (session != null)
 			{
+				this.scheduleDetach(session);
 				if (!session.markFakePlayerRemovalScheduled())
 				{
 					return;
 				}
-				this.scheduleDetach(session);
 			}
 			this.enqueuePlayerAction(fakePlayer, removeFakePlayer);
 		});
@@ -228,7 +228,7 @@ public final class PlayerAttachManager
 
 	public boolean isClientSwitchPending(ServerGamePacketListenerImpl listener)
 	{
-		return ((ServerGamePacketListenerImplWithPlayerAttach)listener).isClientSwitchPending$TISCM();
+		return ((ServerGamePacketListenerImplWithPlayerAttach)listener).getPlayerAttachState$TISCM().isClientSwitchPending();
 	}
 
 	public boolean isOriginalPlayerOfAttachment(ServerPlayer player)
@@ -278,6 +278,7 @@ public final class PlayerAttachManager
 
 	public void registerSession(PlayerAttachSession session)
 	{
+		// Publish the session before the listener starts controlling the fake player.
 		this.sessionsByConnection.put(session.getClientListener(), session);
 		this.sessionsByPlayer.put(session.getOriginalPlayer(), session);
 		this.sessionsByPlayer.put(session.getFakePlayer(), session);
@@ -285,6 +286,7 @@ public final class PlayerAttachManager
 
 	public void unregisterSession(PlayerAttachSession session)
 	{
+		// The original player must already be back on the listener.
 		this.sessionsByConnection.remove(session.getClientListener());
 		this.sessionsByPlayer.remove(session.getOriginalPlayer());
 		this.sessionsByPlayer.remove(session.getFakePlayer());

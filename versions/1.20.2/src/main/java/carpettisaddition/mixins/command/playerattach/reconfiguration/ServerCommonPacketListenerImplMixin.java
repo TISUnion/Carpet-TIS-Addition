@@ -51,7 +51,7 @@ public abstract class ServerCommonPacketListenerImplMixin
 	//$$ {
 	//$$ 	if (listener instanceof ServerGamePacketListenerImpl game)
 	//$$ 	{
-	//$$ 		PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)game).getReconfiguration$TISCM();
+	//$$ 		PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)game).getPlayerAttachState$TISCM().getReconfiguration();
 	//$$ 		if (configuration != null)
 	//$$ 		{
 	//$$ 			return configuration;

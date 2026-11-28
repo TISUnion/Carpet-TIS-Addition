@@ -20,6 +20,8 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
+import carpettisaddition.commands.playerattach.connection.PlayerAttachConnectionState;
+
 import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
@@ -79,47 +81,12 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$ @Shadow private int clientLoadedTimeoutTimer;
 	//#endif
 
-	@Unique private volatile boolean clientSwitchPending$TISCM;
-	//#if MC >= 1.16.4
-	//$$ @Unique private volatile int clientSwitchSeq$TISCM;
-	//#endif
-	//#if MC >= 1.16.4 && MC < 1.19.1
-	//$$ @Unique private volatile ServerPlayer textFilterAccount$TISCM;
-	//#endif
+	@Unique private final PlayerAttachConnectionState playerAttachState$TISCM = new PlayerAttachConnectionState();
 
 	@Override
-	public void beginClientSwitch$TISCM(ServerPlayer account)
+	public PlayerAttachConnectionState getPlayerAttachState$TISCM()
 	{
-		this.clientSwitchPending$TISCM = true;
-		//#if MC >= 1.16.4
-		//$$ this.clientSwitchSeq$TISCM++;
-		//#endif
-		//#if MC >= 1.16.4 && MC < 1.19.1
-		//$$ this.textFilterAccount$TISCM = account;
-		//#endif
-	}
-
-	@Override
-	public void finishClientSwitch$TISCM()
-	{
-		if (!this.clientSwitchPending$TISCM)
-		{
-			return;
-		}
-		//#if MC >= 1.16.4 && MC < 1.19.1
-		//$$ // Keep using the login account's filter while its connection controls the fake player.
-		//$$ if (PlayerAttachManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this) == null)
-		//$$ {
-		//$$ 	this.textFilterAccount$TISCM = null;
-		//$$ }
-		//#endif
-		this.clientSwitchPending$TISCM = false;
-	}
-
-	@Override
-	public boolean isClientSwitchPending$TISCM()
-	{
-		return this.clientSwitchPending$TISCM;
+		return this.playerAttachState$TISCM;
 	}
 
 	//#if MC >= 1.21.11
@@ -149,8 +116,8 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$ @Inject(method = {"handleEditBook", "handleSignUpdate"}, at = @At("HEAD"), cancellable = true)
 	//$$ private void playerAttach_beginTextEdit(@Coerce Packet<ServerGamePacketListener> packet, CallbackInfo ci, @Share("switchSeq") LocalIntRef switchSeq)
 	//$$ {
-	//$$ 	switchSeq.set(this.clientSwitchSeq$TISCM);
-	//$$ 	if (this.clientSwitchPending$TISCM)
+	//$$ 	switchSeq.set(this.playerAttachState$TISCM.getClientSwitchSequence());
+	//$$ 	if (this.playerAttachState$TISCM.isClientSwitchPending())
 	//$$ 	{
 	//$$ 		// A teleport acknowledgement can already be queued ahead of this edit.
 	//$$ 		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
@@ -169,7 +136,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$ )
 	//$$ private ServerPlayer playerAttach_filterTextForAccount(ServerPlayer player)
 	//$$ {
-	//$$ 	ServerPlayer account = this.textFilterAccount$TISCM;
+	//$$ 	ServerPlayer account = this.playerAttachState$TISCM.getTextFilterAccount();
 	//$$ 	return account == null ? player : account;
 	//$$ }
 	//$$
@@ -195,7 +162,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$ 	// Copy the value before the packet handler returns; filtering may complete after a round trip.
 	//$$ 	int submittedSeq = switchSeq.get();
 	//$$ 	return lines -> {
-	//$$ 		if (submittedSeq == this.clientSwitchSeq$TISCM)
+	//$$ 		if (submittedSeq == this.playerAttachState$TISCM.getClientSwitchSequence())
 	//$$ 		{
 	//$$ 			apply.accept(lines);
 	//$$ 		}
@@ -279,11 +246,11 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	private void playerAttach_resumeInputAfterTeleportConfirmation(CallbackInfo ci)
 	{
 		//#if MC >= 1.20.2
-		//$$ if (this.getReconfiguration$TISCM() != null)
+		//$$ if (this.getPlayerAttachState$TISCM().getReconfiguration() != null)
 		//$$ {
 		//$$ 	return;
 		//$$ }
 		//#endif
-		this.finishClientSwitch$TISCM();
+		this.playerAttachState$TISCM.finishClientSwitch((ServerGamePacketListenerImpl)(Object)this);
 	}
 }

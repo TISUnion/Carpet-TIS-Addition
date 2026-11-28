@@ -58,8 +58,12 @@ public final class PlayerAttachSession
 	private final ServerGamePacketListenerImpl clientListener;
 	private final ServerGamePacketListenerImpl fakePlayerListener;
 	private final PlayerAttachClientUuidMapping clientUuidMapping;
-	private boolean detachRequested;
-	private boolean fakePlayerRemovalScheduled;
+	private Phase phase = Phase.ACTIVE;
+
+	private enum Phase
+	{
+		ACTIVE, DETACH_REQUESTED, FAKE_PLAYER_REMOVAL_SCHEDULED
+	}
 	//#if MC < 1.20.5
 	private boolean changedOriginalPlayerStepHeight;
 	//#endif
@@ -97,7 +101,7 @@ public final class PlayerAttachSession
 	{
 		PlayerAttachManager manager = PlayerAttachManager.getInstance();
 		SpeedTestCommand.getInstance().abortTestFor(this.originalPlayer);
-		((ServerGamePacketListenerImplWithPlayerAttach)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
+		((ServerGamePacketListenerImplWithPlayerAttach)this.clientListener).getPlayerAttachState$TISCM().beginClientSwitch(this.originalPlayer);
 
 		PlayerAttachSession.endPlayerActions(this.originalPlayer);
 		PlayerAttachSession.endPlayerActions(this.fakePlayer);
@@ -134,7 +138,7 @@ public final class PlayerAttachSession
 
 	public void detachAndResynchronizeOriginalPlayer()
 	{
-		((ServerGamePacketListenerImplWithPlayerAttach)this.clientListener).beginClientSwitch$TISCM(this.originalPlayer);
+		((ServerGamePacketListenerImplWithPlayerAttach)this.clientListener).getPlayerAttachState$TISCM().beginClientSwitch(this.originalPlayer);
 
 		PlayerAttachSession.endPlayerActions(this.fakePlayer);
 
@@ -158,10 +162,10 @@ public final class PlayerAttachSession
 	public void detachWithoutClientSync()
 	{
 		ServerGamePacketListenerImplWithPlayerAttach connection = (ServerGamePacketListenerImplWithPlayerAttach)this.clientListener;
-		connection.beginClientSwitch$TISCM(this.originalPlayer);
+		connection.getPlayerAttachState$TISCM().beginClientSwitch(this.originalPlayer);
 		this.restorePlayerConnections();
 		PlayerAttachSession.endPlayerActions(this.fakePlayer);
-		connection.finishClientSwitch$TISCM();
+		connection.getPlayerAttachState$TISCM().finishClientSwitch(this.clientListener);
 	}
 
 	private void restorePlayerConnections()
@@ -241,21 +245,21 @@ public final class PlayerAttachSession
 
 	public boolean markDetachRequested()
 	{
-		if (this.detachRequested)
+		if (this.phase != Phase.ACTIVE)
 		{
 			return false;
 		}
-		this.detachRequested = true;
+		this.phase = Phase.DETACH_REQUESTED;
 		return true;
 	}
 
 	public boolean markFakePlayerRemovalScheduled()
 	{
-		if (this.fakePlayerRemovalScheduled)
+		if (this.phase == Phase.FAKE_PLAYER_REMOVAL_SCHEDULED)
 		{
 			return false;
 		}
-		this.fakePlayerRemovalScheduled = true;
+		this.phase = Phase.FAKE_PLAYER_REMOVAL_SCHEDULED;
 		return true;
 	}
 

@@ -53,7 +53,7 @@ public abstract class ServerGamePacketListenerImplMixin
 		{
 			session.detachWithoutClientSync();
 		}
-		((ServerGamePacketListenerImplWithPlayerAttach)(Object)this).finishClientSwitch$TISCM();
+		((ServerGamePacketListenerImplWithPlayerAttach)listener).getPlayerAttachState$TISCM().finishClientSwitch(listener);
 		original.call(reason);
 	}
 }

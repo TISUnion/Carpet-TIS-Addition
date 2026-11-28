@@ -289,7 +289,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 			if (isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket)
 			{
 				//#if MC >= 1.20.2
-				//$$ PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)this.attachment.getClientListener()).getReconfiguration$TISCM();
+				//$$ PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)this.attachment.getClientListener()).getPlayerAttachState$TISCM().getReconfiguration();
 				//$$ if (configuration != null)
 				//$$ {
 				//$$ 	configuration.deferAccountPacket(packet, listener, flush);

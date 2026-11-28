@@ -52,7 +52,7 @@ public abstract class ServerPlayer_RotationMixin extends Entity
 	private void playerAttach_applyRotationWithoutClient(float yaw, float pitch, CallbackInfo ci)
 	{
 		// ServerPlayer normally waits for the play client to report its new rotation.
-		if (this.connection instanceof DetachedPlayerNetworkHandler || ((ServerGamePacketListenerImplWithPlayerAttach)this.connection).getReconfiguration$TISCM() != null)
+		if (this.connection instanceof DetachedPlayerNetworkHandler || ((ServerGamePacketListenerImplWithPlayerAttach)this.connection).getPlayerAttachState$TISCM().getReconfiguration() != null)
 		{
 			super.forceSetRotation(yaw, pitch);
 			ci.cancel();

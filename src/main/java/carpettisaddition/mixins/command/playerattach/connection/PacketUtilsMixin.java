@@ -144,7 +144,7 @@ public abstract class PacketUtilsMixin
 			//$$ if (packet instanceof ServerboundPlayerLoadedPacket)
 			//$$ {
 			//$$ 	// A load notification belongs to the new world only after configuration finishes.
-			//$$ 	return ((ServerGamePacketListenerImplWithPlayerAttach)listener).getReconfiguration$TISCM() == null;
+			//$$ 	return ((ServerGamePacketListenerImplWithPlayerAttach)listener).getPlayerAttachState$TISCM().getReconfiguration() == null;
 			//$$ }
 			//#endif
 			return !requiresCurrentPlayer$TISCM(packet);

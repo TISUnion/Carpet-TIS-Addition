@@ -44,7 +44,7 @@ public abstract class ServerGamePacketListenerImpl_ConfigurationChatMixin
 	)
 	private void playerAttach_deferPlayerChat(PlayerChatMessage message, ChatType.Bound type, CallbackInfo ci)
 	{
-		PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)(Object)this).getReconfiguration$TISCM();
+		PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)(Object)this).getPlayerAttachState$TISCM().getReconfiguration();
 		if (configuration != null)
 		{
 			configuration.deferPlayerChat(message, type);
