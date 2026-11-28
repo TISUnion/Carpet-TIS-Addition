@@ -20,6 +20,7 @@
 
 package carpettisaddition.mixins.command.raid;
 
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,6 +32,9 @@ import java.util.Set;
 @Mixin(Raid.class)
 public interface RaidAccessor
 {
+	@Accessor("raidEvent")
+	ServerBossEvent getRaidEvent$TISCM();
+
 	@Accessor("groupsSpawned")
 	int getWavesSpawned();
 

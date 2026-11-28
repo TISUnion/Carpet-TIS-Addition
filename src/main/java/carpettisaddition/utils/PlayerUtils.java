@@ -20,17 +20,30 @@
 
 package carpettisaddition.utils;
 
+import carpettisaddition.mixins.command.playerattach.initialization.EndDragonFightAccessor;
+import carpettisaddition.mixins.command.raid.RaidAccessor;
+import carpettisaddition.mixins.command.raid.RaidManagerAccessor;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
-import net.minecraft.server.bossevents.CustomBossEvent;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.raid.Raid;
+import net.minecraft.world.level.dimension.end.EndDragonFight;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 //#if MC < 1.21
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.world.effect.MobEffectInstance;
+//#endif
+
+//#if MC < 1.16
+import net.minecraft.world.level.dimension.end.TheEndDimension;
 //#endif
 
 public class PlayerUtils
@@ -68,14 +81,33 @@ public class PlayerUtils
 		//#endif
 	}
 
-	public static void sendCustomBossEvents(
+	public static void sendBossEvents(
 			ServerPlayer player
 			//#if MC < 1.20.2
 			, ServerPlayer previousPlayer
 			//#endif
 	)
 	{
-		for (CustomBossEvent event : PlayerUtils.getServerFromPlayer(player).getCustomBossEvents().getEvents())
+		MinecraftServer server = PlayerUtils.getServerFromPlayer(player);
+		List<ServerBossEvent> events = new ArrayList<>(server.getCustomBossEvents().getEvents());
+		// A player can remain on the previous level's recipient list until its next scan.
+		for (ServerLevel level : server.getAllLevels())
+		{
+			//#if MC >= 1.16
+			//$$ EndDragonFight fight = level.dragonFight();
+			//#else
+			EndDragonFight fight = level.dimension instanceof TheEndDimension ? ((TheEndDimension)level.dimension).getDragonFight() : null;
+			//#endif
+			if (fight != null)
+			{
+				events.add(((EndDragonFightAccessor)fight).getDragonEvent$TISCM());
+			}
+			for (Raid raid : ((RaidManagerAccessor)level.getRaids()).getRaids().values())
+			{
+				events.add(((RaidAccessor)raid).getRaidEvent$TISCM());
+			}
+		}
+		for (ServerBossEvent event : events)
 		{
 			if (!event.isVisible())
 			{

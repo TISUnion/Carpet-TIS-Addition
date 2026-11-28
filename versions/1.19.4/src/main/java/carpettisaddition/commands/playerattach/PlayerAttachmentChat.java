@@ -20,17 +20,14 @@
 
 package carpettisaddition.commands.playerattach;
 
-import net.minecraft.server.level.ServerPlayer;
-import org.jetbrains.annotations.Nullable;
-
-//#if MC < 1.20.2
+//#if MC >= 1.20.2
+//$$ import net.minecraft.server.level.ServerPlayer;
+//#else
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 //#endif
 
 public interface PlayerAttachmentChat
 {
-	void setChatAccount$TISCM(@Nullable ServerPlayer account);
-
 	//#if MC >= 1.20.2
 	//$$ void resetChatForLogin$TISCM(ServerPlayer account);
 	//#else

@@ -36,8 +36,8 @@ public interface ChunkMapAccessor
 	//#if MC >= 1.20.2
 	//$$ @Invoker("updateChunkTracking")
 	//$$ void invokeUpdateChunkTracking$TISCM(ServerPlayer player);
-	//#endif
-
+	//#else
 	@Invoker("updatePlayerStatus")
 	void invokeUpdatePlayerStatus$TISCM(ServerPlayer player, boolean added);
+	//#endif
 }

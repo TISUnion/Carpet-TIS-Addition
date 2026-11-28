@@ -123,7 +123,7 @@ public final class PlayerAttachmentClientInitializer
 		clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, controlledPlayer, previousPlayer));
 		//#endif
 		sendControlledPlayerState(controlledPlayer, previousPlayer);
-		PlayerUtils.sendCustomBossEvents(controlledPlayer, previousPlayer);
+		PlayerUtils.sendBossEvents(controlledPlayer, previousPlayer);
 		((PlayerAttachmentEntityTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
 

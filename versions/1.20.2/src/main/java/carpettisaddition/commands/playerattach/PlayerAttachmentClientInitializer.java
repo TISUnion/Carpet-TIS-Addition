@@ -76,7 +76,7 @@ public final class PlayerAttachmentClientInitializer
 		sendWorldInitialization(controlledPlayer);
 		configuration.sendPlayerListAndMessages();
 		sendControlledPlayerState(controlledPlayer);
-		PlayerUtils.sendCustomBossEvents(controlledPlayer);
+		PlayerUtils.sendBossEvents(controlledPlayer);
 		((PlayerAttachmentEntityTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
 
@@ -200,11 +200,6 @@ public final class PlayerAttachmentClientInitializer
 		{
 			((TrackedEntityAccessor)tracker).invokeRemovePlayer$TISCM(player);
 		}
-	}
-
-	public static void removePlayerFromChunkTracking(ServerPlayer player)
-	{
-		((ChunkMapAccessor)player.serverLevel().getChunkSource().chunkMap).invokeUpdatePlayerStatus$TISCM(player, false);
 	}
 
 	private static void addPlayerToChunkAndEntityTracking(ServerPlayer player)

@@ -229,6 +229,7 @@
     "command.playerattach.connection.ServerGamePacketListenerMixin",
     "command.playerattach.connection.ServerboundTeleportToEntityPacketAccessor",
     "command.playerattach.initialization.CooldownInstanceAccessor",
+    "command.playerattach.initialization.EndDragonFightAccessor",
     "command.playerattach.initialization.ItemCooldownsAccessor",
     "command.playerattach.initialization.PlayerAdvancementsMixin",
     "command.playerattach.initialization.PlayerListAccessor",

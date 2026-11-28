@@ -20,7 +20,9 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
+import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.commands.playerattach.PlayerAttachmentChat;
+import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import com.google.common.collect.EvictingQueue;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.datafixers.util.Pair;
@@ -70,18 +72,11 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	@Shadow @Nullable private RemoteChatSession chatSession;
 	@Shadow public abstract void send(Packet<?> packet);
 
-	@Unique private volatile ServerPlayer chatAccount$TISCM;
 	@Unique private LastSeenMessagesValidator outgoingChatAcks$TISCM;
 	@Unique private volatile Queue<Pair<Integer, LastSeenMessagesValidator>> pendingChatResets$TISCM;
 	@Unique private int nextChatPingId$TISCM;
 	@Unique private boolean expectingChatSession$TISCM;
 	@Unique private RemoteChatSession pendingAnnouncement$TISCM;
-
-	@Override
-	public void setChatAccount$TISCM(@Nullable ServerPlayer account)
-	{
-		this.chatAccount$TISCM = account;
-	}
 
 	@Override
 	public void sendPlayerLogin$TISCM(ClientboundLoginPacket packet)
@@ -154,8 +149,11 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	)
 	private ServerPlayer playerAttach_readChatAccount(ServerPlayer player)
 	{
-		ServerPlayer account = this.chatAccount$TISCM;
-		return account == null ? player : account;
+		if (player instanceof EntityPlayerMPFake)
+		{
+			return PlayerAttachmentManager.getInstance().getAccountPlayer((ServerGamePacketListenerImpl)(Object)this);
+		}
+		return player;
 	}
 
 	@ModifyExpressionValue(

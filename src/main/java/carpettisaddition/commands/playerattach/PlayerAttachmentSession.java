@@ -104,9 +104,6 @@ public final class PlayerAttachmentSession
 		manager.registerSession(this);
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
 		this.fakePlayer.connection = this.clientListener;
-		//#if MC >= 1.19.4
-		//$$ ((PlayerAttachmentChat)this.clientListener).setChatAccount$TISCM(this.originalPlayer);
-		//#endif
 		this.clientListener.player = this.fakePlayer;
 
 		//#if MC >= 1.20.2
@@ -158,9 +155,6 @@ public final class PlayerAttachmentSession
 		this.fakePlayer.connection = this.fakePlayerListener;
 		this.clientListener.player = this.originalPlayer;
 		PlayerAttachmentManager.getInstance().unregisterSession(this);
-		//#if MC >= 1.19.4
-		//$$ ((PlayerAttachmentChat)this.clientListener).setChatAccount$TISCM(null);
-		//#endif
 	}
 
 	public void scheduleQueuedFakePlayerLogout(
