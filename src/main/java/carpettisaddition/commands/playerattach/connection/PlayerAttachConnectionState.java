@@ -1,3 +1,23 @@
+/*
+ * This file is part of the Carpet TIS Addition project, licensed under the
+ * GNU Lesser General Public License v3.0
+ *
+ * Copyright (C) 2026  Fallen_Breath and contributors
+ *
+ * Carpet TIS Addition is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Carpet TIS Addition is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 package carpettisaddition.commands.playerattach.connection;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -7,7 +27,14 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 //$$ import carpettisaddition.commands.playerattach.PlayerAttachManager;
 //#endif
 
+//#if MC >= 1.20.5
+//$$ import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
+//#endif
+
 //#if MC >= 1.20.2
+//$$ import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+//$$ import net.minecraft.network.Connection;
+//$$ import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 //$$ import org.jetbrains.annotations.Nullable;
 //#endif
 
@@ -78,9 +105,24 @@ public final class PlayerAttachConnectionState
 	//$$ 	return this.reconfiguration;
 	//$$ }
 	//$$
-	//$$ public void setReconfiguration(@Nullable PlayerAttachReconfiguration reconfiguration)
+	//$$ public void startReconfiguration(ServerPlayer account, ServerGamePacketListenerImpl game)
 	//$$ {
-	//$$ 	this.reconfiguration = reconfiguration;
+	//$$ 	if (this.reconfiguration == null)
+	//$$ 	{
+	//$$ 		Connection connection = ((ServerPlayNetworkHandlerAccessor)game).getConnection$TISCM();
+	//$$ 		this.reconfiguration = new PlayerAttachReconfiguration(account, game, connection);
+	//$$ 		//#if MC >= 1.20.5
+	//$$ 		//$$ connection.send(ClientboundStartConfigurationPacket.INSTANCE);
+	//$$ 		//$$ connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
+	//$$ 		//#else
+	//$$ 		connection.send(new ClientboundStartConfigurationPacket());
+	//$$ 		//#endif
+	//$$ 	}
+	//$$ }
+	//$$
+	//$$ public void finishReconfiguration()
+	//$$ {
+	//$$ 	this.reconfiguration = null;
 	//$$ }
 	//#endif
 }

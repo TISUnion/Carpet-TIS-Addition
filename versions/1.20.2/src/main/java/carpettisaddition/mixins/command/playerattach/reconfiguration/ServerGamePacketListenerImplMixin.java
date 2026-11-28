@@ -24,7 +24,6 @@ import carpettisaddition.commands.playerattach.connection.PlayerAttachReconfigur
 import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.PlayerChunkSender;
@@ -66,23 +65,13 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 				this.awaitingTeleport = 0;
 			}
 		}
-		if (this.getPlayerAttachState$TISCM().getReconfiguration() == null)
-		{
-			Connection connection = ((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM();
-			this.getPlayerAttachState$TISCM().setReconfiguration(new PlayerAttachReconfiguration(account, (ServerGamePacketListenerImpl)(Object)this, connection));
-			//#if MC >= 1.20.5
-			//$$ connection.send(ClientboundStartConfigurationPacket.INSTANCE);
-			//$$ connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
-			//#else
-			connection.send(new ClientboundStartConfigurationPacket());
-			//#endif
-		}
+		this.getPlayerAttachState$TISCM().startReconfiguration(account, (ServerGamePacketListenerImpl)(Object)this);
 	}
 
 	@Override
 	public void finishReconfiguration$TISCM()
 	{
-		this.getPlayerAttachState$TISCM().setReconfiguration(null);
+		this.getPlayerAttachState$TISCM().finishReconfiguration();
 		// Outstanding batches and pending chunk positions belong to the previous world.
 		this.chunkSender = new PlayerChunkSender(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM().isMemoryConnection());
 	}
