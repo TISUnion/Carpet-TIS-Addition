@@ -20,17 +20,12 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
+import carpettisaddition.commands.playerattach.connection.PlayerAttachOutboundFilter;
 import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
-import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import carpettisaddition.commands.playerattach.connection.PlayerAttachReconfiguration;
-import carpettisaddition.commands.playerattach.PlayerAttachSession;
-import carpettisaddition.commands.playerattach.packet.PlayerAttachPacketRewriter;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.jetbrains.annotations.Nullable;
@@ -76,8 +71,7 @@ public abstract class ServerCommonPacketListenerImplMixin
 		{
 			return;
 		}
-		PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection(game);
-		if (session != null && DetachedPlayerNetworkHandler.isAccountMessage(packet))
+		if (PlayerAttachOutboundFilter.suppressFakeAccountMessage(game, packet))
 		{
 			DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)game).getConnection$TISCM(), callback);
 			ci.cancel();
@@ -85,13 +79,18 @@ public abstract class ServerCommonPacketListenerImplMixin
 		}
 
 		PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)game).getPlayerAttachState$TISCM().getReconfiguration();
-		if (configuration != null && !(packet instanceof ClientboundKeepAlivePacket))
+		if (configuration != null)
 		{
-			if (packet instanceof ClientboundPlayerInfoUpdatePacket || packet instanceof ClientboundPlayerInfoRemovePacket)
+			PlayerAttachOutboundFilter.ConfigurationDelivery delivery = PlayerAttachOutboundFilter.duringConfiguration(packet);
+			if (delivery == PlayerAttachOutboundFilter.ConfigurationDelivery.SEND)
+			{
+				return;
+			}
+			if (delivery == PlayerAttachOutboundFilter.ConfigurationDelivery.DEFER_PLAYER_LIST)
 			{
 				configuration.deferPlayerListPacket(packet, callback);
 			}
-			else if (DetachedPlayerNetworkHandler.isAccountMessage(packet))
+			else if (delivery == PlayerAttachOutboundFilter.ConfigurationDelivery.DEFER_ACCOUNT)
 			{
 				configuration.deferAccountPacket(packet, callback, true);
 			}
@@ -114,10 +113,9 @@ public abstract class ServerCommonPacketListenerImplMixin
 	)
 	private Packet<?> playerAttach_rewritePacketForClient(Packet<?> packet)
 	{
-		if ((Object)this instanceof ServerGamePacketListenerImpl game && ((ServerGamePacketListenerImplWithPlayerAttach)game).getPlayerAttachState$TISCM().getReconfiguration() == null)
+		if ((Object)this instanceof ServerGamePacketListenerImpl game)
 		{
-			PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection(game);
-			return session == null ? packet : PlayerAttachPacketRewriter.rewriteForClient(packet, session);
+			return PlayerAttachOutboundFilter.rewriteForClient(game, packet);
 		}
 		return packet;
 	}

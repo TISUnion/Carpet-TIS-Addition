@@ -21,26 +21,18 @@
 package carpettisaddition.commands.playerattach.connection;
 
 import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
-
 import carpettisaddition.commands.playerattach.PlayerAttachSession;
-
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
-import net.minecraft.network.protocol.game.ClientboundTabListPacket;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.SocketAddress;
 import java.util.Set;
-
-//#if MC >= 26.1
-//$$ import net.minecraft.network.protocol.game.ClientboundLowDiskSpaceWarningPacket;
-//#endif
 
 //#if MC >= 1.21.2
 //$$ import net.minecraft.world.entity.PositionMoveRotation;
@@ -52,10 +44,6 @@ import java.util.Set;
 import net.minecraft.network.chat.Component;
 //#endif
 
-//#if MC >= 1.20.5
-//$$ import net.minecraft.network.protocol.game.ClientboundDebugSamplePacket;
-//#endif
-
 //#if MC >= 1.19.4
 //$$ import net.minecraft.world.entity.RelativeMovement;
 //#else
@@ -64,10 +52,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 
 //#if MC >= 1.19.3
 //$$ import net.minecraft.network.chat.PlayerChatMessage;
-//$$ import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
-//$$ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
-//#else
-import net.minecraft.network.protocol.game.ClientboundChatPacket;
 //#endif
 
 //#if MC >= 1.21.6
@@ -197,19 +181,6 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		return this.attachment.getClientListener();
 	}
 
-	public static boolean isAccountMessage(Packet<?> packet)
-	{
-		return packet instanceof ClientboundTabListPacket
-				//#if MC >= 26.1
-				//$$ || packet instanceof ClientboundLowDiskSpaceWarningPacket
-				//#endif
-				//#if MC >= 1.19.3
-				//$$ || packet instanceof ClientboundDisguisedChatPacket || packet instanceof ClientboundSystemChatPacket && !((ClientboundSystemChatPacket)packet).overlay();
-				//#else
-				|| packet instanceof ClientboundChatPacket && ((ClientboundChatPacket)packet).getType() != ChatType.GAME_INFO;
-				//#endif
-	}
-
 	//#if MC >= 1.17.1
 	//$$ private static class DiscardingConnection extends FakeClientConnection
 	//#else
@@ -278,7 +249,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		)
 		{
 			//#if MC >= 1.20.5
-			//$$ if (packet instanceof ClientboundDebugSamplePacket)
+			//$$ if (PlayerAttachOutboundFilter.sendThroughGameListener(packet))
 			//$$ {
 			//$$ 	// The real play listener drops live samples while the client is in configuration.
 			//$$ 	this.attachment.getClientListener().send(packet, listener);
@@ -286,7 +257,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 			//$$ }
 			//#endif
 			// Forward the account's command tree. Client initialization also sends one through the controlled player.
-			if (isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket)
+			if (PlayerAttachOutboundFilter.forwardFromDetachedPlayer(packet))
 			{
 				//#if MC >= 1.20.2
 				//$$ PlayerAttachReconfiguration configuration = ((ServerGamePacketListenerImplWithPlayerAttach)this.attachment.getClientListener()).getPlayerAttachState$TISCM().getReconfiguration();

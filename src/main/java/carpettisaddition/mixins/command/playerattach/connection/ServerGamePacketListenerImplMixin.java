@@ -20,8 +20,8 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
+import carpettisaddition.commands.playerattach.connection.PlayerAttachOutboundFilter;
 import carpettisaddition.commands.playerattach.connection.PlayerAttachConnectionState;
-
 import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
@@ -46,7 +46,6 @@ import java.util.UUID;
 //#endif
 
 //#if MC < 1.20.2
-import carpettisaddition.commands.playerattach.packet.PlayerAttachPacketRewriter;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 //#endif
@@ -209,8 +208,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 			CallbackInfo ci
 	)
 	{
-		if (DetachedPlayerNetworkHandler.isAccountMessage(packet)
-				&& PlayerAttachManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this) != null)
+		if (PlayerAttachOutboundFilter.suppressFakeAccountMessage((ServerGamePacketListenerImpl)(Object)this, packet))
 		{
 			DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM(), listener);
 			ci.cancel();
@@ -228,8 +226,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	)
 	private Packet<?> playerAttach_rewritePacketForClient(Packet<?> packet)
 	{
-		PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
-		return session == null ? packet : PlayerAttachPacketRewriter.rewriteForClient(packet, session);
+		return PlayerAttachOutboundFilter.rewriteForClient((ServerGamePacketListenerImpl)(Object)this, packet);
 	}
 	//#endif
 
