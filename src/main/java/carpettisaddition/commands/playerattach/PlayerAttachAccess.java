@@ -21,7 +21,6 @@
 package carpettisaddition.commands.playerattach;
 
 import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 

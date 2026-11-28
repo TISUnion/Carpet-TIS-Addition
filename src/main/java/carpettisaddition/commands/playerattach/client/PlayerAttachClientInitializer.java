@@ -21,54 +21,27 @@
 package carpettisaddition.commands.playerattach.client;
 
 import carpettisaddition.commands.playerattach.interfaces.ServerPlayerWithPlayerAttachTracking;
+import carpettisaddition.mixins.command.playerattach.initialization.PlayerListAccessor;
+import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
+import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
 
 //#if MC >= 1.19.4
 //$$ import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttachChat;
 //#endif
 
-import carpettisaddition.commands.playerattach.interfaces.PlayerAdvancementsWithFullResync;
-
-import carpettisaddition.mixins.command.playerattach.connection.ServerGamePacketListenerImplAccessor;
-import carpettisaddition.mixins.command.playerattach.initialization.CooldownInstanceAccessor;
-import carpettisaddition.mixins.command.playerattach.initialization.ItemCooldownsAccessor;
-import carpettisaddition.mixins.command.playerattach.initialization.PlayerListAccessor;
-import carpettisaddition.mixins.command.playerattach.initialization.RecipeBookAccessor;
-import carpettisaddition.mixins.command.playerattach.tracking.ChunkMapAccessor;
-import carpettisaddition.mixins.command.playerattach.tracking.TrackedEntityAccessor;
-import carpettisaddition.utils.PlayerUtils;
-import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
-import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
-import net.minecraft.network.protocol.game.ClientboundLoginPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-import net.minecraft.network.protocol.game.ClientboundRecipePacket;
-import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
-import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ChunkMap;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.server.players.PlayerList;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameType;
-
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
 //#if MC >= 1.19.3
 //$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
-//$$ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-//$$ import net.minecraft.network.syncher.SynchedEntityData;
 
 //$$ import java.util.List;
 //#else
-import carpettisaddition.commands.playerattach.packet.SetEntityDataPacketRewriter;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 //#endif
 
@@ -96,10 +69,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
 //$$ import net.minecraft.world.level.biome.BiomeManager;
 //#endif
 
-//#if MC < 1.16.5
-import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
-//#endif
-
 //#if MC >= 1.15 && MC < 1.16.5
 import net.minecraft.world.level.storage.LevelData;
 //#endif
@@ -119,7 +88,7 @@ public final class PlayerAttachClientInitializer
 	public static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;
-		resetPlayerMovementAndContainerChecks(clientListener);
+		PlayerAttachSyncHelper.resetPlayerMovementAndContainerChecks(clientListener);
 		//#if MC < 1.17
 		((ServerPlayerAccessor)controlledPlayer).getEntitiesToRemove$TISCM().clear();
 		//#endif
@@ -130,10 +99,10 @@ public final class PlayerAttachClientInitializer
 		//#else
 		clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, controlledPlayer, previousPlayer));
 		//#endif
-		sendControlledPlayerState(controlledPlayer, previousPlayer);
-		PlayerUtils.sendBossEvents(controlledPlayer, previousPlayer);
+		PlayerAttachSyncHelper.sendControlledPlayerState(controlledPlayer, previousPlayer);
+		PlayerAttachSyncHelper.sendBossEvents(controlledPlayer, previousPlayer);
 		((ServerPlayerWithPlayerAttachTracking)controlledPlayer).prepareEntityTracking$TISCM();
-		addPlayerToChunkAndEntityTracking(controlledPlayer);
+		PlayerAttachTrackingHelper.addPlayerToChunkAndEntityTracking(controlledPlayer);
 
 		//#if MC >= 1.17.1
 		//$$ clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.getYRot(), controlledPlayer.getXRot());
@@ -232,123 +201,5 @@ public final class PlayerAttachClientInitializer
 		player.connection.send(new ClientboundChangeDifficultyPacket(level.getLevelData().getDifficulty(), level.getLevelData().isDifficultyLocked()));
 		playerList.sendLevelInfo(player, level);
 		((PlayerListAccessor)playerList).invokeUpdateEntireScoreboard$TISCM(level.getScoreboard(), player);
-	}
-
-	private static void sendControlledPlayerState(ServerPlayer player, ServerPlayer previousPlayer)
-	{
-		PlayerList playerList = player.server.getPlayerList();
-		//#if MC >= 1.17.1
-		//$$ player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
-		//#else
-		player.connection.send(new ClientboundPlayerAbilitiesPacket(player.abilities));
-		//#endif
-		playerList.sendPlayerPermissionLevel(player);
-
-		// Vanilla sends dirty statistics when the client next requests them.
-		player.getStats().markAllDirty();
-		replaceClientRecipeBook(player, previousPlayer);
-		((PlayerAdvancementsWithFullResync)player.getAdvancements()).syncVisibleAdvancements$TISCM(player);
-		playerList.sendAllPlayerInfo(player);
-
-		player.connection.send(new ClientboundSetHealthPacket(player.getHealth(), player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel()));
-		player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
-
-		sendEntityState(player);
-		sendRemainingItemCooldowns(player);
-	}
-
-	/**
-	 * Reference: {@link net.minecraft.server.level.ServerEntity#sendPairingData}
-	 */
-	private static void sendEntityState(ServerPlayer player)
-	{
-		//#if MC >= 1.19.3
-		//$$ List<SynchedEntityData.DataValue<?>> values = player.getEntityData().getNonDefaultValues();
-		//$$ if (values != null)
-		//$$ {
-		//$$ 	player.connection.send(new ClientboundSetEntityDataPacket(player.getId(), values));
-		//$$ }
-		//#else
-		player.connection.send(SetEntityDataPacketRewriter.createPacket(player.getId(), player.getEntityData().getAll()));
-		//#endif
-
-		//#if MC >= 1.16.5
-		//$$ player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
-		//#else
-		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), ((ModifiableAttributeMap)player.getAttributes()).getSyncableAttributes()));
-		//#endif
-		PlayerUtils.sendActiveEffects(player, player);
-	}
-
-	/**
-	 * Recipe book INIT adds recipes to the existing book in {@link net.minecraft.client.multiplayer.ClientPacketListener#handleAddOrRemoveRecipes}.
-	 */
-	private static void replaceClientRecipeBook(ServerPlayer player, ServerPlayer previousPlayer)
-	{
-		RecipeBookAccessor previousBook = (RecipeBookAccessor)previousPlayer.getRecipeBook();
-		Set<ResourceLocation> recipes = new HashSet<>(previousBook.getKnown$TISCM());
-		recipes.addAll(previousBook.getHighlight$TISCM());
-
-		//#if MC >= 1.16.5
-		//$$ player.connection.send(new ClientboundRecipePacket(ClientboundRecipePacket.State.REMOVE, recipes, Collections.emptySet(), player.getRecipeBook().getBookSettings()));
-		//#else
-		player.connection.send(new ClientboundRecipePacket(ClientboundRecipePacket.State.REMOVE, recipes, Collections.emptySet(), false, false, false, false));
-		//#endif
-		player.getRecipeBook().sendInitialRecipeBook(player);
-	}
-
-	/**
-	 * Reference: {@link net.minecraft.world.item.ItemCooldowns#getCooldownPercent}
-	 */
-	private static void sendRemainingItemCooldowns(ServerPlayer player)
-	{
-		ItemCooldownsAccessor cooldowns = (ItemCooldownsAccessor)player.getCooldowns();
-		for (Map.Entry<Item, ?> entry : cooldowns.getCooldowns$TISCM().entrySet())
-		{
-			int remaining = ((CooldownInstanceAccessor)entry.getValue()).getEndTime$TISCM() - cooldowns.getTickCount$TISCM();
-			if (remaining > 0)
-			{
-				player.connection.send(new ClientboundCooldownPacket(entry.getKey(), remaining));
-			}
-		}
-	}
-
-	private static void resetPlayerMovementAndContainerChecks(ServerGamePacketListenerImpl listener)
-	{
-		ServerGamePacketListenerImplAccessor accessor = (ServerGamePacketListenerImplAccessor)listener;
-		accessor.setAwaitingPositionFromClient$TISCM(null);
-		accessor.setClientIsFloating$TISCM(false);
-		accessor.setAboveGroundTickCount$TISCM(0);
-		accessor.setClientVehicleIsFloating$TISCM(false);
-		accessor.setAboveGroundVehicleTickCount$TISCM(0);
-		accessor.setLastVehicle$TISCM(null);
-		//#if MC < 1.17.1
-		accessor.getExpectedAcks$TISCM().clear();
-		//#endif
-		listener.resetPosition();
-	}
-
-	/**
-	 * Remove the player as an observer while keeping its entity visible to other players.
-	 */
-	public static void removePlayerFromEntityTracking(ServerPlayer player)
-	{
-		ChunkMapAccessor chunkMap = (ChunkMapAccessor)player.getLevel().getChunkSource().chunkMap;
-		for (Object tracker : chunkMap.getEntityTrackers$TISCM().values())
-		{
-			((TrackedEntityAccessor)tracker).invokeRemovePlayer$TISCM(player);
-		}
-	}
-
-	public static void removePlayerFromChunkTracking(ServerPlayer player)
-	{
-		((ChunkMapAccessor)player.getLevel().getChunkSource().chunkMap).invokeUpdatePlayerStatus$TISCM(player, false);
-	}
-
-	private static void addPlayerToChunkAndEntityTracking(ServerPlayer player)
-	{
-		ChunkMap chunkMap = player.getLevel().getChunkSource().chunkMap;
-		((ChunkMapAccessor)chunkMap).invokeUpdatePlayerStatus$TISCM(player, true);
-		chunkMap.move(player);
 	}
 }

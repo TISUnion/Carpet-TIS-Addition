@@ -20,9 +20,9 @@
 
 package carpettisaddition.mixins.command.playerattach.detach;
 
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import carpettisaddition.commands.playerattach.PlayerAttachSession;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.network.chat.Component;

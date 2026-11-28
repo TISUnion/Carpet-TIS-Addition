@@ -20,14 +20,11 @@
 
 package carpettisaddition.commands.playerattach.connection;
 
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttachChat;
-
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
-
+import carpettisaddition.commands.playerattach.PlayerAttachTexts;
 import carpettisaddition.commands.playerattach.client.PlayerAttachClientInitializer;
-
-import carpettisaddition.commands.playerattach.PlayerAttachCommand;
-
+import carpettisaddition.commands.playerattach.client.PlayerAttachTrackingHelper;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttachChat;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.Util;
@@ -157,7 +154,7 @@ public final class PlayerAttachReconfiguration extends ServerConfigurationPacket
 
 	public void returnToControlledPlayer()
 	{
-		PlayerAttachClientInitializer.removePlayerFromEntityTracking(this.game.player);
+		PlayerAttachTrackingHelper.removePlayerFromEntityTracking(this.game.player);
 		((ServerGamePacketListenerImplWithPlayerAttachChat)this.game).resetChatForLogin$TISCM(this.account);
 		//#if MC >= 1.21.5
 		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), this.game), this.game);
@@ -266,7 +263,7 @@ public final class PlayerAttachReconfiguration extends ServerConfigurationPacket
 		}
 		if (this.droppedMessages > 0)
 		{
-			PlayerAttachCommand.sendFeedback(this.account, "Player control switch took " + (Util.getMillis() - this.startedAt) + " ms. Undelivered chat messages and notifications: " + this.droppedMessages + ".");
+			PlayerAttachTexts.reportUndeliveredMessages(this.account, Util.getMillis() - this.startedAt, this.droppedMessages);
 		}
 	}
 }

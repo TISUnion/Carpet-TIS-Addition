@@ -20,8 +20,8 @@
 
 package carpettisaddition.mixins.command.playerattach.chat;
 
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.connection.PlayerAttachReconfiguration;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;

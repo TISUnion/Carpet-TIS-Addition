@@ -21,8 +21,9 @@
 package carpettisaddition.mixins.command.playerattach.command;
 
 import carpet.patches.EntityPlayerMPFake;
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
+import carpettisaddition.commands.playerattach.PlayerAttachTexts;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -59,15 +60,15 @@ public abstract class TransferCommandMixin
 			String reason;
 			if (manager.isPlayerReservedForAttachment(target))
 			{
-				reason = " has a pending attachment request.";
+				reason = PlayerAttachTexts.TRANSFER_PENDING;
 			}
 			else if (manager.isOriginalPlayerOfAttachment(target))
 			{
-				reason = " must detach before transferring.";
+				reason = PlayerAttachTexts.TRANSFER_ATTACHED;
 			}
 			else if (((ServerGamePacketListenerImplWithPlayerAttach)target.connection).getPlayerAttachState$TISCM().getReconfiguration() != null)
 			{
-				reason = " is still detaching. Try again when the switch finishes.";
+				reason = PlayerAttachTexts.TRANSFER_DETACHING;
 			}
 			else
 			{

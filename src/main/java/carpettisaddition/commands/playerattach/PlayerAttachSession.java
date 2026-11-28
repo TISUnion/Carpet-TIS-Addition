@@ -20,14 +20,11 @@
 
 package carpettisaddition.commands.playerattach;
 
-import carpettisaddition.commands.playerattach.packet.PlayerAttachClientUuidMapping;
-
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
-
-import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
-
 import carpettisaddition.commands.playerattach.client.PlayerAttachClientInitializer;
-
+import carpettisaddition.commands.playerattach.client.PlayerAttachTrackingHelper;
+import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
+import carpettisaddition.commands.playerattach.packet.PlayerAttachClientUuidMapping;
 import carpettisaddition.commands.speedtest.SpeedTestCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -106,13 +103,13 @@ public final class PlayerAttachSession
 		PlayerAttachSession.endPlayerActions(this.originalPlayer);
 		PlayerAttachSession.endPlayerActions(this.fakePlayer);
 
-		PlayerAttachClientInitializer.removePlayerFromEntityTracking(this.fakePlayer);
+		PlayerAttachTrackingHelper.removePlayerFromEntityTracking(this.fakePlayer);
 		//#if MC >= 1.17.1
 		//$$ // TrackedEntity.seenBy stores the connection being transferred, even across dimensions.
-		//$$ PlayerAttachClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
+		//$$ PlayerAttachTrackingHelper.removePlayerFromEntityTracking(this.originalPlayer);
 		//#endif
 		//#if MC < 1.20.2
-		PlayerAttachClientInitializer.removePlayerFromChunkTracking(this.fakePlayer);
+		PlayerAttachTrackingHelper.removePlayerFromChunkTracking(this.fakePlayer);
 		this.removeClientPlayerListEntries();
 		//#endif
 
@@ -143,10 +140,10 @@ public final class PlayerAttachSession
 		PlayerAttachSession.endPlayerActions(this.fakePlayer);
 
 		//#if MC < 1.17.1
-		PlayerAttachClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
+		PlayerAttachTrackingHelper.removePlayerFromEntityTracking(this.originalPlayer);
 		//#endif
 		//#if MC < 1.20.2
-		PlayerAttachClientInitializer.removePlayerFromChunkTracking(this.originalPlayer);
+		PlayerAttachTrackingHelper.removePlayerFromChunkTracking(this.originalPlayer);
 		this.removeClientPlayerListEntries();
 		//#endif
 
@@ -171,8 +168,8 @@ public final class PlayerAttachSession
 	private void restorePlayerConnections()
 	{
 		//#if MC >= 1.17.1
-		//$$ PlayerAttachClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
-		//$$ PlayerAttachClientInitializer.removePlayerFromEntityTracking(this.fakePlayer);
+		//$$ PlayerAttachTrackingHelper.removePlayerFromEntityTracking(this.originalPlayer);
+		//$$ PlayerAttachTrackingHelper.removePlayerFromEntityTracking(this.fakePlayer);
 		//#endif
 		//#if MC >= 1.21.11
 		//$$ ((ServerGamePacketListenerImplWithPlayerAttach)this.fakePlayerListener).copyClientLoadStateFrom$TISCM(this.clientListener);

@@ -20,12 +20,12 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import carpettisaddition.commands.playerattach.connection.PlayerAttachOutboundFilter;
-import carpettisaddition.commands.playerattach.connection.PlayerAttachConnectionState;
-import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import carpettisaddition.commands.playerattach.PlayerAttachSession;
+import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
+import carpettisaddition.commands.playerattach.connection.PlayerAttachConnectionState;
+import carpettisaddition.commands.playerattach.connection.PlayerAttachOutboundFilter;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;

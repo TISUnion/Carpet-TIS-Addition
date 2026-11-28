@@ -34,10 +34,6 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
-//#if MC >= 1.16.5 && MC < 1.19
-//$$ import net.minecraft.Util;
-//#endif
-
 public final class PlayerAttachCommand
 {
 	private PlayerAttachCommand()
@@ -94,38 +90,39 @@ public final class PlayerAttachCommand
 
 		if (originalPlayer instanceof EntityPlayerMPFake || manager.findSessionByPlayer(originalPlayer) != null)
 		{
-			throw commandError("Detach before attaching to another fake player.");
+			throw commandError(PlayerAttachTexts.DETACH_BEFORE_ATTACHING);
 		}
 		if (!(fakePlayer instanceof EntityPlayerMPFake))
 		{
-			throw commandError("The target must be an online Carpet fake player.");
+			throw commandError(PlayerAttachTexts.TARGET_MUST_BE_FAKE);
 		}
-		if (manager.findSessionByPlayer(fakePlayer) != null || manager.isPlayerReservedForAttachment(originalPlayer) || manager.isPlayerReservedForAttachment(fakePlayer))
+		if (manager.isPlayerReservedForAttachment(originalPlayer) || manager.isPlayerReservedForAttachment(fakePlayer))
 		{
-			throw commandError("One of these players already has an attachment operation in progress.");
+			throw commandError(PlayerAttachTexts.OPERATION_IN_PROGRESS);
 		}
 
-		if (!originalPlayer.isAlive() || !fakePlayer.isAlive())
+		switch (manager.checkAttachmentState(originalPlayer, fakePlayer))
 		{
-			throw commandError("Both players must be alive.");
-		}
-		if (manager.isDrivingVehicle(originalPlayer))
-		{
-			throw commandError("Dismount the vehicle you are driving before attaching.");
+			case FAKE_PLAYER_ATTACHED:
+				throw commandError(PlayerAttachTexts.OPERATION_IN_PROGRESS);
+			case PLAYER_NOT_ALIVE:
+				throw commandError(PlayerAttachTexts.PLAYERS_MUST_BE_ALIVE);
+			case DRIVING_VEHICLE:
+				throw commandError(PlayerAttachTexts.DISMOUNT_BEFORE_ATTACHING);
 		}
 		if (manager.isClientSwitchPending(originalPlayer.connection))
 		{
-			throw commandError("Wait for the previous player switch to finish.");
+			throw commandError(PlayerAttachTexts.WAIT_FOR_SWITCH);
 		}
 
 		manager.scheduleAttachment(originalPlayer, fakePlayer, result -> {
 			switch (result)
 			{
 				case ATTACHED:
-					sendFeedback(originalPlayer, "Attached to " + fakePlayer.getGameProfile().getName() + ". Use /player " + originalPlayer.getGameProfile().getName() + " detach to return.");
+					PlayerAttachTexts.attached(originalPlayer, fakePlayer);
 					break;
 				case CANCELLED:
-					sendFeedback(originalPlayer, "Attachment cancelled: a player is no longer available or you have started driving a vehicle.");
+					PlayerAttachTexts.sendFeedback(originalPlayer, PlayerAttachTexts.ATTACHMENT_CANCELLED);
 					break;
 			}
 		});
@@ -140,22 +137,11 @@ public final class PlayerAttachCommand
 		PlayerAttachSession session = manager.findSessionByPlayer(originalPlayer);
 		if (session == null || session.getOriginalPlayer() != originalPlayer || !originalPlayer.getGameProfile().getName().equalsIgnoreCase(originalPlayerName))
 		{
-			throw commandError("Use /player <your login name> detach while attached to a fake player.");
+			throw commandError(PlayerAttachTexts.DETACH_USAGE);
 		}
 
 		manager.scheduleDetachForPlayer(originalPlayer);
 		return 1;
-	}
-
-	public static void sendFeedback(ServerPlayer player, String message)
-	{
-		//#if MC >= 1.19
-		//$$ player.sendSystemMessage(Messenger.s(message));
-		//#elseif MC >= 1.16.5
-		//$$ player.sendMessage(Messenger.s(message), Util.NIL_UUID);
-		//#else
-		player.sendMessage(Messenger.s(message));
-		//#endif
 	}
 
 	private static CommandSyntaxException commandError(String message)

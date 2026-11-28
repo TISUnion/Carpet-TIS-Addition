@@ -25,6 +25,7 @@ import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.AbstractCommand;
 import carpettisaddition.commands.CommandTreeContext;
 import carpettisaddition.commands.playerattach.PlayerAttachAccess;
+import carpettisaddition.commands.playerattach.PlayerAttachTexts;
 import carpettisaddition.commands.speedtest.ping.PongReceiver;
 import carpettisaddition.commands.speedtest.session.SpeedTestClientSessionHolder;
 import carpettisaddition.commands.speedtest.session.SpeedTestServerSession;
@@ -45,13 +46,12 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.BaseComponent;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
-
 import static com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg;
 import static com.mojang.brigadier.arguments.DoubleArgumentType.getDouble;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
+
+import java.util.List;
 
 public class SpeedTestCommand extends AbstractCommand
 {
@@ -227,7 +227,7 @@ public class SpeedTestCommand extends AbstractCommand
 	{
 		if (PlayerAttachAccess.isAttachedOrSwitching(player))
 		{
-			Messenger.tell(player, Messenger.s("Run the speed test after returning to your own player."));
+			Messenger.tell(player, Messenger.s(PlayerAttachTexts.SPEED_TEST_UNAVAILABLE));
 			return true;
 		}
 		return false;

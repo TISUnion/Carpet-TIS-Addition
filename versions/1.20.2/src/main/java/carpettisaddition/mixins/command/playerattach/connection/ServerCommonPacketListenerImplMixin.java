@@ -20,10 +20,10 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import carpettisaddition.commands.playerattach.connection.PlayerAttachOutboundFilter;
 import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
+import carpettisaddition.commands.playerattach.connection.PlayerAttachOutboundFilter;
 import carpettisaddition.commands.playerattach.connection.PlayerAttachReconfiguration;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;

@@ -20,8 +20,8 @@
 
 package carpettisaddition.mixins.command.playerattach.reconfiguration;
 
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.connection.PlayerAttachReconfiguration;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;

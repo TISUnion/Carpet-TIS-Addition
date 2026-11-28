@@ -1,10 +1,9 @@
 package carpettisaddition.commands.playerattach.connection;
 
-import carpettisaddition.commands.playerattach.packet.PlayerAttachPacketRewriter;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.PlayerAttachSession;
-
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
+import carpettisaddition.commands.playerattach.packet.PlayerAttachPacketRewriter;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;

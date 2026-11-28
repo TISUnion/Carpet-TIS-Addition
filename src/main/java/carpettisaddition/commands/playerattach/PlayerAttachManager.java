@@ -20,9 +20,8 @@
 
 package carpettisaddition.commands.playerattach;
 
-import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
-
 import carpettisaddition.CarpetTISAdditionServer;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.server.MinecraftServer;
@@ -77,6 +76,23 @@ public final class PlayerAttachManager
 		//#endif
 	}
 
+	public PlayerAttachCheckResult checkAttachmentState(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
+	{
+		if (this.findSessionByPlayer(fakePlayer) != null)
+		{
+			return PlayerAttachCheckResult.FAKE_PLAYER_ATTACHED;
+		}
+		if (!originalPlayer.isAlive() || !fakePlayer.isAlive())
+		{
+			return PlayerAttachCheckResult.PLAYER_NOT_ALIVE;
+		}
+		if (this.isDrivingVehicle(originalPlayer))
+		{
+			return PlayerAttachCheckResult.DRIVING_VEHICLE;
+		}
+		return PlayerAttachCheckResult.OK;
+	}
+
 	public void scheduleAttachment(ServerPlayer originalPlayer, ServerPlayer fakePlayer, Consumer<AttachmentRequestResult> reportResult)
 	{
 		ServerGamePacketListenerImpl clientListener = originalPlayer.connection;
@@ -87,8 +103,7 @@ public final class PlayerAttachManager
 			try
 			{
 				if (!((ServerPlayNetworkHandlerAccessor)clientListener).getConnection$TISCM().isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
-						|| !originalPlayer.isAlive() || !fakePlayer.isAlive() || this.sessionsByPlayer.containsKey(fakePlayer)
-						|| this.isDrivingVehicle(originalPlayer))
+						|| this.checkAttachmentState(originalPlayer, fakePlayer) != PlayerAttachCheckResult.OK)
 				{
 					reportResult.accept(AttachmentRequestResult.CANCELLED);
 					return;
@@ -130,7 +145,7 @@ public final class PlayerAttachManager
 					if (((ServerPlayNetworkHandlerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
 					{
 						session.detachAndResynchronizeOriginalPlayer();
-						PlayerAttachCommand.sendFeedback(session.getOriginalPlayer(), "Detached from " + session.getFakePlayer().getGameProfile().getName() + ".");
+						PlayerAttachTexts.detached(session.getOriginalPlayer(), session.getFakePlayer());
 					}
 					else
 					{

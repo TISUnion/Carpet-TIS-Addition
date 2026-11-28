@@ -21,7 +21,6 @@
 package carpettisaddition.mixins.command.playerattach.connection;
 
 import carpettisaddition.commands.playerattach.connection.PlayerAttachInboundFilter;
-
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;

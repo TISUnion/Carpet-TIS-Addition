@@ -21,7 +21,6 @@
 package carpettisaddition.commands.playerattach.interfaces;
 
 import carpettisaddition.commands.playerattach.connection.PlayerAttachConnectionState;
-
 import net.minecraft.server.level.ServerPlayer;
 
 //#if MC >= 1.21.11
