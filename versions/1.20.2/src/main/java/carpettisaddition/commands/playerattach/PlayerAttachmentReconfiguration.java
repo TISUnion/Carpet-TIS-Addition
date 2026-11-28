@@ -21,9 +21,9 @@
 package carpettisaddition.commands.playerattach;
 
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.Util;
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
@@ -45,6 +45,12 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+
+//#if MC >= 1.21.6
+//$$ import io.netty.channel.ChannelFutureListener;
+//#else
+import net.minecraft.network.PacketSendListener;
+//#endif
 
 //#if MC >= 1.21
 //$$ import net.minecraft.network.DisconnectionDetails;
@@ -77,14 +83,18 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 	private boolean needsPlayerListSync;
 	private long droppedMessages;
 	@Nullable private Runnable lastTabListDelivery;
+	//#if MC >= 1.21.6
+	//$$ @Nullable private ChannelFutureListener lastTabListListener;
+	//#else
 	@Nullable private PacketSendListener lastTabListListener;
+	//#endif
 
 	public PlayerAttachmentReconfiguration(ServerPlayer account, ServerGamePacketListenerImpl game, Connection connection)
 	{
-		super(account.server, connection, ((ServerPlayNetworkHandlerAccessor)game).invokeCreateCookie$TISCM(account.clientInformation()));
+		super(PlayerUtils.getServerFromPlayer(account), connection, ((ServerPlayNetworkHandlerAccessor)game).invokeCreateCookie$TISCM(account.clientInformation()));
 		this.account = account;
 		this.game = game;
-		this.initialPlayers = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(account.server.getPlayerList().getPlayers());
+		this.initialPlayers = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.server.getPlayerList().getPlayers());
 	}
 
 	@Override
@@ -151,7 +161,15 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 		//#endif
 	}
 
-	public synchronized void deferAccountPacket(Packet<?> packet, @Nullable PacketSendListener listener, boolean flush)
+	public synchronized void deferAccountPacket(
+			Packet<?> packet,
+			//#if MC >= 1.21.6
+			//$$ @Nullable ChannelFutureListener listener,
+			//#else
+			@Nullable PacketSendListener listener,
+			//#endif
+			boolean flush
+	)
 	{
 		Runnable send = () -> this.connection.send(packet, listener, flush);
 		if (this.tryDefer(send))
@@ -160,17 +178,17 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 		}
 		if (packet instanceof ClientboundTabListPacket)
 		{
-			PacketSendListener previous = this.lastTabListListener;
+			var previous = this.lastTabListListener;
 			this.lastTabListDelivery = send;
 			this.lastTabListListener = listener;
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(previous);
+			DetachedPlayerNetworkHandler.completeDiscardedPacket(this.connection, previous);
 			return;
 		}
 		if (!(packet instanceof ClientboundCommandsPacket))
 		{
 			this.droppedMessages++;
 		}
-		DetachedPlayerNetworkHandler.completeDiscardedPacket(listener);
+		DetachedPlayerNetworkHandler.completeDiscardedPacket(this.connection, listener);
 	}
 
 	public synchronized void deferPlayerChat(PlayerChatMessage message, ChatType.Bound type)
@@ -182,12 +200,19 @@ public final class PlayerAttachmentReconfiguration extends ServerConfigurationPa
 		}
 	}
 
-	public synchronized void deferPlayerListPacket(Packet<?> packet, @Nullable PacketSendListener listener)
+	public synchronized void deferPlayerListPacket(
+			Packet<?> packet,
+			//#if MC >= 1.21.6
+			//$$ @Nullable ChannelFutureListener listener
+			//#else
+			@Nullable PacketSendListener listener
+			//#endif
+	)
 	{
 		if (!this.tryDefer(() -> this.game.send(packet, listener)))
 		{
 			this.needsPlayerListSync = true;
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(listener);
+			DetachedPlayerNetworkHandler.completeDiscardedPacket(this.connection, listener);
 		}
 		else if (this.pendingMessages != null && packet instanceof ClientboundPlayerInfoUpdatePacket update)
 		{

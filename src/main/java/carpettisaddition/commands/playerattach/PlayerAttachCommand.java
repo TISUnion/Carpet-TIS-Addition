@@ -90,7 +90,7 @@ public final class PlayerAttachCommand
 	{
 		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
 		ServerPlayer originalPlayer = context.getSource().getPlayerOrException();
-		ServerPlayer fakePlayer = originalPlayer.server.getPlayerList().getPlayerByName(StringArgumentType.getString(context, "player"));
+		ServerPlayer fakePlayer = context.getSource().getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(context, "player"));
 
 		if (originalPlayer instanceof EntityPlayerMPFake || manager.findSessionByPlayer(originalPlayer) != null)
 		{

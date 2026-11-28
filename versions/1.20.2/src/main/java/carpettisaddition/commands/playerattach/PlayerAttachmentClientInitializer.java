@@ -38,6 +38,7 @@ import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
@@ -47,6 +48,11 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.GameRules;
 
 import java.util.List;
+
+//#if MC >= 1.21.6
+//$$ import carpettisaddition.mixins.command.playerattach.tracking.ServerWaypointManagerAccessor;
+//$$ import net.minecraft.server.waypoints.ServerWaypointManager;
+//#endif
 
 //#if MC >= 1.21.2
 //$$ import net.minecraft.world.entity.PositionMoveRotation;
@@ -79,6 +85,14 @@ public final class PlayerAttachmentClientInitializer
 		PlayerUtils.sendBossEvents(controlledPlayer);
 		((PlayerAttachmentEntityTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		addPlayerToChunkAndEntityTracking(controlledPlayer);
+		//#if MC >= 1.21.6
+		//$$ if (controlledPlayer.isReceivingWaypoints())
+		//$$ {
+		//$$ 	// As in ServerWaypointManager.addPlayer, choose the waypoint type using the receiver's current chunk view.
+		//$$ 	ServerWaypointManager waypoints = controlledPlayer.level().getWaypointManager();
+		//$$ 	waypoints.transmitters().forEach(transmitter -> ((ServerWaypointManagerAccessor)waypoints).invokeCreateConnection$TISCM(controlledPlayer, transmitter));
+		//$$ }
+		//#endif
 
 		//#if MC >= 1.21.2
 		//$$ clientListener.teleport(new PositionMoveRotation(controlledPlayer.position(), controlledPlayer.getDeltaMovement(), controlledPlayer.getYRot(), controlledPlayer.getXRot()), Set.of());
@@ -98,28 +112,29 @@ public final class PlayerAttachmentClientInitializer
 	 */
 	private static void sendWorldInitialization(ServerPlayer player)
 	{
-		PlayerList playerList = player.server.getPlayerList();
 		ServerLevel level = player.serverLevel();
+		MinecraftServer server = level.getServer();
+		PlayerList playerList = server.getPlayerList();
 		GameRules rules = level.getGameRules();
 
-		player.connection.send(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), player.server.levelKeys(), playerList.getMaxPlayers(),
+		player.connection.send(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), server.levelKeys(), playerList.getMaxPlayers(),
 				playerList.getViewDistance(), playerList.getSimulationDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN),
 				rules.getBoolean(GameRules.RULE_LIMITED_CRAFTING), player.createCommonSpawnInfo(level)
 				//#if MC >= 1.20.5
-				//$$ , player.server.enforceSecureProfile()
+				//$$ , server.enforceSecureProfile()
 				//#endif
 		));
 		//#if MC >= 1.21.2
-		//$$ RecipeManager recipes = player.server.getRecipeManager();
+		//$$ RecipeManager recipes = server.getRecipeManager();
 		//$$ player.connection.send(new ClientboundUpdateRecipesPacket(recipes.getSynchronizedItemProperties(), recipes.getSynchronizedStonecutterRecipes()));
 		//#elseif MC >= 1.20.5
-		//$$ player.connection.send(new ClientboundUpdateRecipesPacket(player.server.getRecipeManager().getOrderedRecipes()));
+		//$$ player.connection.send(new ClientboundUpdateRecipesPacket(server.getRecipeManager().getOrderedRecipes()));
 		//#else
-		player.connection.send(new ClientboundUpdateRecipesPacket(player.server.getRecipeManager().getRecipes()));
+		player.connection.send(new ClientboundUpdateRecipesPacket(server.getRecipeManager().getRecipes()));
 		// Before 1.20.5 the secure-chat setting arrives in ServerData instead of Login.
-		if (player.server.getStatus() != null)
+		if (server.getStatus() != null)
 		{
-			player.sendServerStatus(player.server.getStatus());
+			player.sendServerStatus(server.getStatus());
 		}
 		//#endif
 
@@ -130,7 +145,7 @@ public final class PlayerAttachmentClientInitializer
 
 	private static void sendControlledPlayerState(ServerPlayer player)
 	{
-		PlayerList playerList = player.server.getPlayerList();
+		PlayerList playerList = PlayerUtils.getServerFromPlayer(player).getPlayerList();
 		player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
 		playerList.sendPlayerPermissionLevel(player);
 

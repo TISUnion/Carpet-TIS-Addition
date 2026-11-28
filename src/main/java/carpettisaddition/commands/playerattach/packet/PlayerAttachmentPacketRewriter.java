@@ -39,6 +39,9 @@ public abstract class PlayerAttachmentPacketRewriter<P extends Packet<?>>
 			new AddPlayerPacketRewriter(),
 			new PlayerInfoPacketRewriter(),
 			new SetEntityDataPacketRewriter()
+			//#if MC >= 1.21.6
+			//$$ , new TrackedWaypointPacketRewriter()
+			//#endif
 	);
 
 	private final Class<P> packetClass;

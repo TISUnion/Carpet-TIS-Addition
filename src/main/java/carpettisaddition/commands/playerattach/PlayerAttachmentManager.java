@@ -22,6 +22,7 @@ package carpettisaddition.commands.playerattach;
 
 import carpettisaddition.CarpetTISAdditionServer;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -80,7 +81,7 @@ public final class PlayerAttachmentManager
 
 		this.reservedPlayers.add(originalPlayer);
 		this.reservedPlayers.add(fakePlayer);
-		this.enqueueAttachmentRequest(originalPlayer.server, () -> {
+		this.enqueueAttachmentRequest(PlayerUtils.getServerFromPlayer(originalPlayer), () -> {
 			try
 			{
 				if (!((ServerPlayNetworkHandlerAccessor)clientListener).getConnection$TISCM().isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
@@ -121,7 +122,7 @@ public final class PlayerAttachmentManager
 	{
 		if (session.markDetachRequested())
 		{
-			this.enqueueAttachmentRequest(session.getOriginalPlayer().server, () -> {
+			this.enqueueAttachmentRequest(PlayerUtils.getServerFromPlayer(session.getOriginalPlayer()), () -> {
 				if (this.findSessionByConnection(session.getClientListener()) == session)
 				{
 					if (((ServerPlayNetworkHandlerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
@@ -170,8 +171,9 @@ public final class PlayerAttachmentManager
 
 	private void enqueuePlayerAction(ServerPlayer player, Runnable action)
 	{
-		this.enqueueAttachmentRequest(player.server, () -> {
-			if (player.server.getPlayerList().getPlayer(player.getUUID()) == player)
+		MinecraftServer server = PlayerUtils.getServerFromPlayer(player);
+		this.enqueueAttachmentRequest(server, () -> {
+			if (server.getPlayerList().getPlayer(player.getUUID()) == player)
 			{
 				action.run();
 			}
@@ -180,7 +182,7 @@ public final class PlayerAttachmentManager
 
 	private void runOnServerThread(ServerPlayer player, String operation, Runnable action)
 	{
-		MinecraftServer server = player.server;
+		MinecraftServer server = PlayerUtils.getServerFromPlayer(player);
 		if (server.isSameThread())
 		{
 			action.run();
@@ -308,14 +310,14 @@ public final class PlayerAttachmentManager
 	{
 		for (PlayerAttachmentSession session : new ArrayList<>(this.sessionsByConnection.values()))
 		{
-			if (session.getOriginalPlayer().server == server)
+			if (PlayerUtils.getServerFromPlayer(session.getOriginalPlayer()) == server)
 			{
 				session.detachWithoutClientSync();
 			}
 		}
 
 		this.pendingRequests.remove(server);
-		this.reservedPlayers.removeIf(player -> player.server == server);
+		this.reservedPlayers.removeIf(player -> PlayerUtils.getServerFromPlayer(player) == server);
 	}
 
 	private void enqueueAttachmentRequest(MinecraftServer server, Runnable request)

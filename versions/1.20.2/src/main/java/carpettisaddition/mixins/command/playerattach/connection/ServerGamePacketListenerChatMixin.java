@@ -23,12 +23,14 @@ package carpettisaddition.mixins.command.playerattach.connection;
 import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.commands.playerattach.PlayerAttachmentChat;
 import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.utils.PlayerUtils;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.network.chat.LastSeenMessagesValidator;
 import net.minecraft.network.chat.MessageSignatureCache;
 import net.minecraft.network.chat.RemoteChatSession;
 import net.minecraft.network.chat.SignedMessageChain;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.FutureChain;
@@ -68,6 +70,7 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 	@Override
 	public void resetChatForLogin$TISCM(ServerPlayer account)
 	{
+		MinecraftServer server = PlayerUtils.getServerFromPlayer(account);
 		this.lastSeenMessages = new LastSeenMessagesValidator(20);
 		this.messageSignatureCache = MessageSignatureCache.createDefault();
 		//#if MC >= 1.21.5
@@ -82,16 +85,16 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 			this.chatMessageChain.append(executor -> {
 			//#endif
 				account.setChatSession(null);
-				account.server.getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT), List.of(account)));
+				server.getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(EnumSet.of(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT), List.of(account)));
 				//#if MC < 1.20.3
 				return CompletableFuture.completedFuture(null);
 				//#endif
 			});
 		}
 		//#if MC >= 1.20.3
-		//$$ this.signedMessageDecoder = SignedMessageChain.Decoder.unsigned(account.getUUID(), account.server::enforceSecureProfile);
+		//$$ this.signedMessageDecoder = SignedMessageChain.Decoder.unsigned(account.getUUID(), server::enforceSecureProfile);
 		//#else
-		this.signedMessageDecoder = account.server.enforceSecureProfile() ? SignedMessageChain.Decoder.REJECT_ALL : SignedMessageChain.Decoder.unsigned(account.getUUID());
+		this.signedMessageDecoder = server.enforceSecureProfile() ? SignedMessageChain.Decoder.REJECT_ALL : SignedMessageChain.Decoder.unsigned(account.getUUID());
 		//#endif
 	}
 

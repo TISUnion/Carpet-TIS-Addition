@@ -26,7 +26,7 @@ import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import carpettisaddition.commands.playerattach.PlayerAttachmentReconfiguration;
 import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
 import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
-import net.minecraft.network.PacketSendListener;
+import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
@@ -39,6 +39,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+//#if MC >= 1.21.6
+//$$ import io.netty.channel.ChannelFutureListener;
+//#else
+import net.minecraft.network.PacketSendListener;
+//#endif
 
 //#if MC >= 1.20.5
 //$$ import com.llamalad7.mixinextras.injector.ModifyReceiver;
@@ -75,11 +81,23 @@ public abstract class ServerCommonPacketListenerMixin
 	//$$
 	//#endif
 	@Inject(
+			//#if MC >= 1.21.6
+			//$$ method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V",
+			//#else
 			method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			//#endif
 			at = @At("HEAD"),
 			cancellable = true
 	)
-	private void playerAttach_filterOutgoingPacket(Packet<?> packet, @Nullable PacketSendListener callback, CallbackInfo ci)
+	private void playerAttach_filterOutgoingPacket(
+			Packet<?> packet,
+			//#if MC >= 1.21.6
+			//$$ @Nullable ChannelFutureListener callback,
+			//#else
+			@Nullable PacketSendListener callback,
+			//#endif
+			CallbackInfo ci
+	)
 	{
 		if (!((Object)this instanceof ServerGamePacketListenerImpl game))
 		{
@@ -88,7 +106,7 @@ public abstract class ServerCommonPacketListenerMixin
 		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(game);
 		if (session != null && DetachedPlayerNetworkHandler.isAccountMessage(packet))
 		{
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(callback);
+			DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)game).getConnection$TISCM(), callback);
 			ci.cancel();
 			return;
 		}
@@ -106,14 +124,18 @@ public abstract class ServerCommonPacketListenerMixin
 			}
 			else
 			{
-				DetachedPlayerNetworkHandler.completeDiscardedPacket(callback);
+				DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)game).getConnection$TISCM(), callback);
 			}
 			ci.cancel();
 		}
 	}
 
 	@ModifyVariable(
+			//#if MC >= 1.21.6
+			//$$ method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V",
+			//#else
 			method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			//#endif
 			at = @At("HEAD"),
 			argsOnly = true
 	)

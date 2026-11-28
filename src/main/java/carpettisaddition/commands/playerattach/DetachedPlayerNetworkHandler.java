@@ -21,6 +21,7 @@
 package carpettisaddition.commands.playerattach;
 
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.protocol.Packet;
@@ -61,7 +62,10 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundChatPacket;
 //#endif
 
-//#if MC >= 1.19.1
+//#if MC >= 1.21.6
+//$$ import carpettisaddition.mixins.command.playerattach.connection.ConnectionAccessor;
+//$$ import io.netty.channel.ChannelFutureListener;
+//#elseif MC >= 1.19.1
 //$$ import net.minecraft.network.PacketSendListener;
 //#else
 import io.netty.util.concurrent.Future;
@@ -81,7 +85,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 
 	public DetachedPlayerNetworkHandler(PlayerAttachmentSession attachment)
 	{
-		super(attachment.getOriginalPlayer().server, new DiscardingConnection(attachment), attachment.getOriginalPlayer()
+		super(PlayerUtils.getServerFromPlayer(attachment.getOriginalPlayer()), new DiscardingConnection(attachment), attachment.getOriginalPlayer()
 				//#if MC >= 1.20.2
 				//$$ , ((ServerPlayNetworkHandlerAccessor)attachment.getClientListener()).invokeCreateCookie$TISCM(attachment.getOriginalPlayer().clientInformation())
 				//#endif
@@ -150,7 +154,10 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	}
 
 	public static void completeDiscardedPacket(
-			//#if MC >= 1.19.1
+			Connection connection,
+			//#if MC >= 1.21.6
+			//$$ @Nullable ChannelFutureListener listener
+			//#elseif MC >= 1.19.1
 			//$$ @Nullable PacketSendListener listener
 			//#else
 			@Nullable GenericFutureListener<? extends Future<? super Void>> listener
@@ -159,7 +166,9 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	{
 		if (listener != null)
 		{
-			//#if MC >= 1.19.1
+			//#if MC >= 1.21.6
+			//$$ ((ConnectionAccessor)connection).getChannel$TISCM().newSucceededFuture().addListener(listener);
+			//#elseif MC >= 1.19.1
 			//$$ listener.onSuccess();
 			//#else
 			ImmediateEventExecutor.INSTANCE.<Void>newSucceededFuture(null).addListener(listener);
@@ -244,7 +253,9 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		@Override
 		public void send(
 				Packet<?> packet,
-				//#if MC >= 1.19.1
+				//#if MC >= 1.21.6
+				//$$ @Nullable ChannelFutureListener listener
+				//#elseif MC >= 1.19.1
 				//$$ @Nullable PacketSendListener listener
 				//#else
 				@Nullable GenericFutureListener<? extends Future<? super Void>> listener
@@ -280,7 +291,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 			}
 			else
 			{
-				completeDiscardedPacket(listener);
+				completeDiscardedPacket(this.realConnection, listener);
 			}
 		}
 	}

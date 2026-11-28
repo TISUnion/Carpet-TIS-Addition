@@ -53,6 +53,7 @@ import java.util.UUID;
 
 //#if MC < 1.20.2
 import carpettisaddition.commands.playerattach.packet.PlayerAttachmentPacketRewriter;
+import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 //#endif
 
@@ -364,7 +365,7 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 		if (DetachedPlayerNetworkHandler.isAccountMessage(packet)
 				&& PlayerAttachmentManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this) != null)
 		{
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(listener);
+			DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM(), listener);
 			ci.cancel();
 		}
 	}
