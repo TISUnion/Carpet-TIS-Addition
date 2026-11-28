@@ -20,7 +20,7 @@
 
 package carpettisaddition.commands.playerattach.packet;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import carpettisaddition.mixins.command.playerattach.connection.ClientboundSetEntityDataPacketAccessor;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -40,7 +40,7 @@ import java.util.UUID;
  * mc <  1.19.4: subproject 1.15.2 (main project)  <--------
  * mc >= 1.19.4: subproject 1.19.4
  */
-public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundSetEntityDataPacket>
+public final class SetEntityDataPacketRewriter extends PlayerAttachPacketRewriter<ClientboundSetEntityDataPacket>
 {
 	public SetEntityDataPacketRewriter()
 	{
@@ -48,7 +48,7 @@ public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRew
 	}
 
 	@Override
-	protected ClientboundSetEntityDataPacket rewrite(ClientboundSetEntityDataPacket packet, PlayerAttachmentSession session)
+	protected ClientboundSetEntityDataPacket rewrite(ClientboundSetEntityDataPacket packet, PlayerAttachSession session)
 	{
 		ClientboundSetEntityDataPacketAccessor source = (ClientboundSetEntityDataPacketAccessor)packet;
 		List<SynchedEntityData.DataItem<?>> items = source.getPackedItems$TISCM();

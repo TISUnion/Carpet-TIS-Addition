@@ -21,7 +21,7 @@
 package carpettisaddition.mixins.command.playerattach.tracking;
 
 import carpet.patches.EntityPlayerMPFake;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +44,6 @@ public abstract class ChunkMapMixin
 	)
 	private ServerPlayer playerAttach_useAccountViewDistance(ServerPlayer player)
 	{
-		return player instanceof EntityPlayerMPFake ? PlayerAttachmentManager.getInstance().getAccountPlayer(player) : player;
+		return player instanceof EntityPlayerMPFake ? PlayerAttachManager.getInstance().getAccountPlayer(player) : player;
 	}
 }

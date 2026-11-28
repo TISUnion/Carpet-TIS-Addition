@@ -21,8 +21,8 @@
 package carpettisaddition.mixins.command.playerattach.movement;
 
 import carpet.patches.EntityPlayerMPFake;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -63,7 +63,7 @@ public abstract class EntityMixin
 	{
 		if (entity instanceof ServerPlayer)
 		{
-			PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByPlayer((ServerPlayer)entity);
+			PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByPlayer((ServerPlayer)entity);
 			if (session != null)
 			{
 				return session.getOriginalPlayer() == entity;
@@ -97,7 +97,7 @@ public abstract class EntityMixin
 	//$$ )
 	//$$ private boolean playerAttach_checkOriginalPlayerFallDamage(boolean original)
 	//$$ {
-	//$$ 	if ((Object)this instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isOriginalPlayerOfAttachment((ServerPlayer)(Object)this))
+	//$$ 	if ((Object)this instanceof ServerPlayer && PlayerAttachManager.getInstance().isOriginalPlayerOfAttachment((ServerPlayer)(Object)this))
 	//$$ 	{
 	//$$ 		//#if MC >= 1.21.5
 	//$$ 		//$$ return true;

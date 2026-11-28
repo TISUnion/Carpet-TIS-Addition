@@ -21,7 +21,7 @@
 package carpettisaddition.mixins.command.playerattach.logging;
 
 import carpet.logging.logHelpers.PathfindingVisualizer;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -53,7 +53,7 @@ public abstract class PathfindingVisualizerMixin
 	)
 	private static ServerPlayer playerAttach_routePathParticles(ServerPlayer subscriber)
 	{
-		return PlayerAttachmentManager.getInstance().getLoggerParticleRecipient(subscriber);
+		return PlayerAttachManager.getInstance().getLoggerParticleRecipient(subscriber);
 	}
 
 	@WrapWithCondition(

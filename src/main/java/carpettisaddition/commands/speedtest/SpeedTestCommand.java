@@ -24,7 +24,7 @@ import carpettisaddition.CarpetTISAdditionMod;
 import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.AbstractCommand;
 import carpettisaddition.commands.CommandTreeContext;
-import carpettisaddition.commands.playerattach.PlayerAttachmentAccess;
+import carpettisaddition.commands.playerattach.PlayerAttachAccess;
 import carpettisaddition.commands.speedtest.ping.PongReceiver;
 import carpettisaddition.commands.speedtest.session.SpeedTestClientSessionHolder;
 import carpettisaddition.commands.speedtest.session.SpeedTestServerSession;
@@ -225,7 +225,7 @@ public class SpeedTestCommand extends AbstractCommand
 
 	private boolean rejectIfAttachedOrSwitching(ServerPlayer player)
 	{
-		if (PlayerAttachmentAccess.isAttachedOrSwitching(player))
+		if (PlayerAttachAccess.isAttachedOrSwitching(player))
 		{
 			Messenger.tell(player, Messenger.s("Run the speed test after returning to your own player."));
 			return true;

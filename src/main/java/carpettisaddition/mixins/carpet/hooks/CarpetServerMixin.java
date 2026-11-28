@@ -29,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //#if MC < 1.15
-//$$ import carpettisaddition.commands.playerattach.DetachedPlayerNetworkHandler;
+//$$ import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkHandler;
 //$$ import net.minecraft.server.level.ServerPlayer;
 //#endif
 

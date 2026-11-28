@@ -62,7 +62,7 @@ public final class PlayerAttachCommand
 			return command.run(context);
 		}
 
-		PlayerAttachmentManager.warnOffThreadRequest(operation, StringArgumentType.getString(context, "player"));
+		PlayerAttachManager.warnOffThreadRequest(operation, StringArgumentType.getString(context, "player"));
 		try
 		{
 			return CompletableFuture.supplyAsync(() -> {
@@ -88,7 +88,7 @@ public final class PlayerAttachCommand
 
 	private static int requestAttachment(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
-		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
+		PlayerAttachManager manager = PlayerAttachManager.getInstance();
 		ServerPlayer originalPlayer = context.getSource().getPlayerOrException();
 		ServerPlayer fakePlayer = context.getSource().getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(context, "player"));
 
@@ -134,10 +134,10 @@ public final class PlayerAttachCommand
 
 	private static int requestDetach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
-		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
+		PlayerAttachManager manager = PlayerAttachManager.getInstance();
 		ServerPlayer originalPlayer = context.getSource().getPlayerOrException();
 		String originalPlayerName = StringArgumentType.getString(context, "player");
-		PlayerAttachmentSession session = manager.findSessionByPlayer(originalPlayer);
+		PlayerAttachSession session = manager.findSessionByPlayer(originalPlayer);
 		if (session == null || session.getOriginalPlayer() != originalPlayer || !originalPlayer.getGameProfile().getName().equalsIgnoreCase(originalPlayerName))
 		{
 			throw commandError("Use /player <your login name> detach while attached to a fake player.");

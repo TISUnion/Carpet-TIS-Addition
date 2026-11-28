@@ -21,7 +21,7 @@
 package carpettisaddition.mixins.command.playerattach.movement;
 
 import carpet.patches.EntityPlayerMPFake;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -78,7 +78,7 @@ public abstract class EntityPlayerMPFakeMixin extends ServerPlayer
 	@Inject(method = "checkFallDamage", at = @At("HEAD"), cancellable = true)
 	private void playerAttach_checkControlledPlayerFallDamage(double deltaY, boolean onGround, BlockState state, BlockPos pos, CallbackInfo ci)
 	{
-		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(this))
+		if (PlayerAttachManager.getInstance().isClientControlledFakePlayer(this))
 		{
 			// The real movement listener handles fall damage. Since 1.21.4 Carpet would recurse here.
 			super.checkFallDamage(deltaY, onGround, state, pos);
@@ -107,7 +107,7 @@ public abstract class EntityPlayerMPFakeMixin extends ServerPlayer
 	private void playerAttach_teleportControlledPlayer(ServerLevel destination, CallbackInfoReturnable<Entity> cir)
 	//#endif
 	{
-		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(this))
+		if (PlayerAttachManager.getInstance().isClientControlledFakePlayer(this))
 		{
 			//#if MC >= 1.21.2
 			//$$ cir.setReturnValue(super.teleport(destination));
@@ -121,7 +121,7 @@ public abstract class EntityPlayerMPFakeMixin extends ServerPlayer
 	//$$ @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At("HEAD"), cancellable = true)
 	//$$ private void playerAttach_mountControlledPlayer(Entity vehicle, boolean force, boolean sendEventAndTriggers, CallbackInfoReturnable<Boolean> cir)
 	//$$ {
-	//$$ 	if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(this))
+	//$$ 	if (PlayerAttachManager.getInstance().isClientControlledFakePlayer(this))
 	//$$ 	{
 	//$$ 		cir.setReturnValue(super.startRiding(vehicle, force, sendEventAndTriggers));
 	//$$ 	}

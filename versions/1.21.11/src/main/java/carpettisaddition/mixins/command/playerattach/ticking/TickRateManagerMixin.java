@@ -20,8 +20,8 @@
 
 package carpettisaddition.mixins.command.playerattach.ticking;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,7 +47,7 @@ public abstract class TickRateManagerMixin
 	{
 		if (entity instanceof ServerPlayer)
 		{
-			PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByPlayer((ServerPlayer)entity);
+			PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByPlayer((ServerPlayer)entity);
 			if (session != null)
 			{
 				return session.getFakePlayer() == entity;

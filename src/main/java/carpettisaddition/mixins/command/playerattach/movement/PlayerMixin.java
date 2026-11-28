@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.movement;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,16 +54,16 @@ public abstract class PlayerMixin
 	{
 		//#if MC >= 26.4
 		//$$ // Vanilla also sends vehicle knockback to the controlling passenger.
-		//$$ if (PlayerAttachmentManager.getInstance().isOriginalPlayerOfAttachment(controller))
+		//$$ if (PlayerAttachManager.getInstance().isOriginalPlayerOfAttachment(controller))
 		//#else
-		if (target instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isOriginalPlayerOfAttachment((ServerPlayer)target))
+		if (target instanceof ServerPlayer && PlayerAttachManager.getInstance().isOriginalPlayerOfAttachment((ServerPlayer)target))
 		//#endif
 		{
 			return false;
 		}
 		//#if MC >= 1.16.5
 		//$$ // Carpet makes this field read return false for fake players even when their velocity needs syncing.
-		//$$ if (target instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)target))
+		//$$ if (target instanceof ServerPlayer && PlayerAttachManager.getInstance().isClientControlledFakePlayer((ServerPlayer)target))
 		//$$ {
 		//$$ 	return target.hurtMarked;
 		//$$ }

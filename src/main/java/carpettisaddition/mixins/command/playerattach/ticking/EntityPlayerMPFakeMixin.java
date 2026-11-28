@@ -21,8 +21,8 @@
 package carpettisaddition.mixins.command.playerattach.ticking;
 
 import carpet.patches.EntityPlayerMPFake;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerChunkCache;
@@ -54,7 +54,7 @@ public abstract class EntityPlayerMPFakeMixin
 	)
 	private boolean playerAttach_allowFakePositionReset(ServerGamePacketListenerImpl listener)
 	{
-		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this);
+		return !PlayerAttachManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this);
 	}
 
 	@WrapWithCondition(
@@ -66,7 +66,7 @@ public abstract class EntityPlayerMPFakeMixin
 	)
 	private boolean playerAttach_allowFakeTrackingUpdate(ServerChunkCache chunks, ServerPlayer player)
 	{
-		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
+		return !PlayerAttachManager.getInstance().isClientControlledFakePlayer(player);
 	}
 
 	//#if MC >= 1.17.1 && MC < 1.19.4
@@ -80,7 +80,7 @@ public abstract class EntityPlayerMPFakeMixin
 	//$$ )
 	//$$ private boolean playerAttach_allowFakeDimensionChangeCompletion(EntityPlayerMPFake player)
 	//$$ {
-	//$$ 	return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(player);
+	//$$ 	return !PlayerAttachManager.getInstance().isClientControlledFakePlayer(player);
 	//$$ }
 	//$$
 	//#endif
@@ -106,7 +106,7 @@ public abstract class EntityPlayerMPFakeMixin
 			//#endif
 	)
 	{
-		PlayerAttachmentSession session = PlayerAttachmentManager.getInstance().findSessionByConnection(listener);
+		PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection(listener);
 		if (session != null && session.getFakePlayer() == (Object)this)
 		{
 			session.scheduleQueuedFakePlayerLogout(reason);
@@ -118,10 +118,10 @@ public abstract class EntityPlayerMPFakeMixin
 	@Inject(method = "die", at = @At("HEAD"), cancellable = true)
 	private void playerAttach_scheduleDetachBeforeFakePlayerDeath(DamageSource source, CallbackInfo ci)
 	{
-		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
+		if (PlayerAttachManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
 		{
 			EntityPlayerMPFake player = (EntityPlayerMPFake)(Object)this;
-			PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.die(source));
+			PlayerAttachManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.die(source));
 			ci.cancel();
 		}
 	}
@@ -139,13 +139,13 @@ public abstract class EntityPlayerMPFakeMixin
 			CallbackInfo ci
 	)
 	{
-		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
+		if (PlayerAttachManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
 		{
 			EntityPlayerMPFake player = (EntityPlayerMPFake)(Object)this;
 			//#if MC >= 1.16.5
-			//$$ PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.kill(reason));
+			//$$ PlayerAttachManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.kill(reason));
 			//#else
-			PlayerAttachmentManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, player::kill);
+			PlayerAttachManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, player::kill);
 			//#endif
 			ci.cancel();
 		}

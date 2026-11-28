@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.movement;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.bawnorton.mixinsquared.TargetHandler;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,9 +57,9 @@ public abstract class PistonMovingBlockEntityMixin
 	{
 		//#if MC >= 26.3
 		//$$ // Vanilla now applies the impulse to the original player on the server.
-		//$$ return original && !(entity instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)entity));
+		//$$ return original && !(entity instanceof ServerPlayer && PlayerAttachManager.getInstance().isClientControlledFakePlayer((ServerPlayer)entity));
 		//#else
-		return entity instanceof ServerPlayer ? PlayerAttachmentManager.getInstance().usesFakePlayerMovement((ServerPlayer)entity, original) : original;
+		return entity instanceof ServerPlayer ? PlayerAttachManager.getInstance().usesFakePlayerMovement((ServerPlayer)entity, original) : original;
 		//#endif
 	}
 }

@@ -26,7 +26,7 @@ import carpettisaddition.commands.CommandTreeContext;
 import carpettisaddition.commands.lifetime.LifeTimeCommand;
 import carpettisaddition.commands.lifetime.LifeTimeTracker;
 import carpettisaddition.commands.manipulate.ManipulateCommand;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import carpettisaddition.commands.raid.RaidCommand;
 import carpettisaddition.commands.raid.RaidTracker;
 import carpettisaddition.commands.raycast.RaycastCommand;
@@ -161,7 +161,7 @@ public class CarpetTISAdditionServer implements CarpetExtension
 		LifeTimeTracker.detachServer();
 		MicroTimingLoggerManager.detachServer();
 		MobcapsLocalLogger.getInstance().onServerClosed();
-		PlayerAttachmentManager.getInstance().onServerClosed(server);
+		PlayerAttachManager.getInstance().onServerClosed(server);
 		RaidTracker.getInstance().stop();
 		SpeedTestCommand.getInstance().onServerClosed();
 		TISCMServerPacketHandler.getInstance().onServerClosed();
@@ -174,7 +174,7 @@ public class CarpetTISAdditionServer implements CarpetExtension
 		LightQueueHUDLogger.getInstance().tick();
 		MicroTimingMarkerManager.getInstance().tick();
 		PhantomLogger.getInstance().tick();
-		PlayerAttachmentManager.getInstance().tick(server);
+		PlayerAttachManager.getInstance().tick(server);
 	}
 
 	public void onCarpetClientHello(ServerPlayer player)

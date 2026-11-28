@@ -21,8 +21,8 @@
 package carpettisaddition.mixins.command.playerattach.command;
 
 import carpet.patches.EntityPlayerMPFake;
-import carpettisaddition.commands.playerattach.PlayerAttachmentConnection;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -49,7 +49,7 @@ public abstract class TransferCommandMixin
 	@Inject(method = "transfer", at = @At("HEAD"))
 	private static void playerAttach_checkTransferTargets(CallbackInfoReturnable<Integer> cir, @Local(argsOnly = true) Collection<ServerPlayer> targets) throws CommandSyntaxException
 	{
-		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
+		PlayerAttachManager manager = PlayerAttachManager.getInstance();
 		for (ServerPlayer target : targets)
 		{
 			if (target instanceof EntityPlayerMPFake)
@@ -65,7 +65,7 @@ public abstract class TransferCommandMixin
 			{
 				reason = " must detach before transferring.";
 			}
-			else if (((PlayerAttachmentConnection)target.connection).getReconfiguration$TISCM() != null)
+			else if (((ServerGamePacketListenerImplWithPlayerAttach)target.connection).getReconfiguration$TISCM() != null)
 			{
 				reason = " is still detaching. Try again when the switch finishes.";
 			}
@@ -87,6 +87,6 @@ public abstract class TransferCommandMixin
 	private static boolean playerAttach_allowTransferPacket(ServerGamePacketListenerImpl listener, Packet<?> packet, @Local ServerPlayer target)
 	{
 		// Carpet's own fake listener discards this packet. Keep vanilla's target count and feedback.
-		return !PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(target);
+		return !PlayerAttachManager.getInstance().isClientControlledFakePlayer(target);
 	}
 }

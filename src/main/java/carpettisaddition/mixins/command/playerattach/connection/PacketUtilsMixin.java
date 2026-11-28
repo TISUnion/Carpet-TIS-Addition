@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
@@ -89,7 +89,7 @@ import net.minecraft.network.protocol.PacketUtils;
 //#endif
 
 //#if MC >= 1.21.4
-//$$ import carpettisaddition.commands.playerattach.PlayerAttachmentConnection;
+//$$ import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 //$$ import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
 //$$ import net.minecraft.network.protocol.game.ServerboundPickItemFromEntityPacket;
 //$$ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -138,13 +138,13 @@ public abstract class PacketUtilsMixin
 	)
 	private static boolean playerAttach_allowPacketHandlingDuringSwitch(Packet<?> packet, PacketListener listener)
 	{
-		if (listener instanceof ServerGamePacketListenerImpl && PlayerAttachmentManager.getInstance().isClientSwitchPending((ServerGamePacketListenerImpl)listener))
+		if (listener instanceof ServerGamePacketListenerImpl && PlayerAttachManager.getInstance().isClientSwitchPending((ServerGamePacketListenerImpl)listener))
 		{
 			//#if MC >= 1.21.4
 			//$$ if (packet instanceof ServerboundPlayerLoadedPacket)
 			//$$ {
 			//$$ 	// A load notification belongs to the new world only after configuration finishes.
-			//$$ 	return ((PlayerAttachmentConnection)listener).getReconfiguration$TISCM() == null;
+			//$$ 	return ((ServerGamePacketListenerImplWithPlayerAttach)listener).getReconfiguration$TISCM() == null;
 			//$$ }
 			//#endif
 			return !requiresCurrentPlayer$TISCM(packet);

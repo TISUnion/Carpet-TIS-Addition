@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.command;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import carpettisaddition.utils.PlayerUtils;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -44,7 +44,7 @@ public abstract class KickCommandMixin
 	)
 	private static void playerAttach_kickAfterDetach(ServerGamePacketListenerImpl listener, Component reason, Operation<Void> original, @Local ServerPlayer target)
 	{
-		PlayerAttachmentManager manager = PlayerAttachmentManager.getInstance();
+		PlayerAttachManager manager = PlayerAttachManager.getInstance();
 		if (PlayerUtils.getServerFromPlayer(target).isSameThread() && manager.findSessionByPlayer(target) == null)
 		{
 			original.call(listener, reason);

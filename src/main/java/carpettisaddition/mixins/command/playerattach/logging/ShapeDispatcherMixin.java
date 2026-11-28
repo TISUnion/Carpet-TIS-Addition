@@ -21,7 +21,7 @@
 package carpettisaddition.mixins.command.playerattach.logging;
 
 import carpet.script.utils.ShapeDispatcher;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -62,7 +62,7 @@ public abstract class ShapeDispatcherMixin
 	)
 	private static Object playerAttach_routeVanillaParticles(Object subscriber)
 	{
-		return PlayerAttachmentManager.getInstance().getLoggerParticleRecipient((ServerPlayer)subscriber);
+		return PlayerAttachManager.getInstance().getLoggerParticleRecipient((ServerPlayer)subscriber);
 	}
 
 	@WrapWithCondition(

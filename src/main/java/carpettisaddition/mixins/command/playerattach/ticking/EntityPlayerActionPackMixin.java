@@ -21,7 +21,7 @@
 package carpettisaddition.mixins.command.playerattach.ticking;
 
 import carpet.helpers.EntityPlayerActionPack;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
+import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -38,7 +38,7 @@ public abstract class EntityPlayerActionPackMixin
 	@Inject(method = "onUpdate", at = @At("HEAD"), cancellable = true, remap = false)
 	private void playerAttach_pauseAutomaticActions(CallbackInfo ci)
 	{
-		if (PlayerAttachmentManager.getInstance().isClientControlledFakePlayer(this.player))
+		if (PlayerAttachManager.getInstance().isClientControlledFakePlayer(this.player))
 		{
 			ci.cancel();
 		}

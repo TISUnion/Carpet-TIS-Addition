@@ -20,7 +20,7 @@
 
 package carpettisaddition.commands.playerattach.packet;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import carpettisaddition.mixins.command.playerattach.connection.ClientboundAddPlayerPacketAccessor;
 
 import java.util.UUID;
@@ -37,9 +37,9 @@ import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 //#endif
 
 //#if MC >= 1.20.2
-//$$ public final class AddPlayerPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundAddEntityPacket>
+//$$ public final class AddPlayerPacketRewriter extends PlayerAttachPacketRewriter<ClientboundAddEntityPacket>
 //#else
-public final class AddPlayerPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundAddPlayerPacket>
+public final class AddPlayerPacketRewriter extends PlayerAttachPacketRewriter<ClientboundAddPlayerPacket>
 //#endif
 {
 	public AddPlayerPacketRewriter()
@@ -53,9 +53,9 @@ public final class AddPlayerPacketRewriter extends PlayerAttachmentPacketRewrite
 
 	@Override
 	//#if MC >= 1.20.2
-	//$$ protected ClientboundAddEntityPacket rewrite(ClientboundAddEntityPacket packet, PlayerAttachmentSession session)
+	//$$ protected ClientboundAddEntityPacket rewrite(ClientboundAddEntityPacket packet, PlayerAttachSession session)
 	//#else
-	protected ClientboundAddPlayerPacket rewrite(ClientboundAddPlayerPacket packet, PlayerAttachmentSession session)
+	protected ClientboundAddPlayerPacket rewrite(ClientboundAddPlayerPacket packet, PlayerAttachSession session)
 	//#endif
 	{
 		UUID uuid = ((ClientboundAddPlayerPacketAccessor)packet).getPlayerId$TISCM();

@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.initialization;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentAdvancements;
+import carpettisaddition.commands.playerattach.interfaces.PlayerAdvancementsWithFullResync;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Final;
@@ -42,7 +42,7 @@ import net.minecraft.advancements.Advancement;
 //#endif
 
 @Mixin(PlayerAdvancements.class)
-public abstract class PlayerAdvancementsMixin implements PlayerAttachmentAdvancements
+public abstract class PlayerAdvancementsMixin implements PlayerAdvancementsWithFullResync
 {
 	//#if MC >= 1.20.2
 	//$$ @Shadow @Final private Set<AdvancementHolder> visible;

@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.tracking;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentEntityTracking;
+import carpettisaddition.commands.playerattach.interfaces.ServerPlayerWithPlayerAttachTracking;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //#endif
 
 @Mixin(ServerPlayer.class)
-public abstract class ServerPlayerMixin implements PlayerAttachmentEntityTracking
+public abstract class ServerPlayerMixin implements ServerPlayerWithPlayerAttachTracking
 {
 	@Unique
 	private boolean waitingForCamera$TISCM;

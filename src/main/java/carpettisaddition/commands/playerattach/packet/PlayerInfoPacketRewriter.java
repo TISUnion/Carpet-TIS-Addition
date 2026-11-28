@@ -20,7 +20,7 @@
 
 package carpettisaddition.commands.playerattach.packet;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import carpettisaddition.mixins.command.playerattach.connection.ClientboundPlayerInfoPacketAccessor;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
@@ -31,7 +31,7 @@ import java.util.UUID;
  * mc <  1.19.4: subproject 1.15.2 (main project)  <--------
  * mc >= 1.19.4: subproject 1.19.4
  */
-public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundPlayerInfoPacket>
+public final class PlayerInfoPacketRewriter extends PlayerAttachPacketRewriter<ClientboundPlayerInfoPacket>
 {
 	public PlayerInfoPacketRewriter()
 	{
@@ -39,7 +39,7 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 	}
 
 	@Override
-	protected ClientboundPlayerInfoPacket rewrite(ClientboundPlayerInfoPacket packet, PlayerAttachmentSession session)
+	protected ClientboundPlayerInfoPacket rewrite(ClientboundPlayerInfoPacket packet, PlayerAttachSession session)
 	{
 		ClientboundPlayerInfoPacketAccessor source = (ClientboundPlayerInfoPacketAccessor)packet;
 		//#if MC >= 1.17.1

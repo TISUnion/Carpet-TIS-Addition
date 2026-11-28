@@ -20,7 +20,7 @@
 
 package carpettisaddition.commands.playerattach.packet;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import carpettisaddition.mixins.command.playerattach.connection.TrackedWaypointAccessor;
 import com.mojang.datafixers.util.Either;
 import io.netty.buffer.ByteBuf;
@@ -30,7 +30,7 @@ import net.minecraft.world.waypoints.TrackedWaypoint;
 
 import java.util.UUID;
 
-public final class TrackedWaypointPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundTrackedWaypointPacket>
+public final class TrackedWaypointPacketRewriter extends PlayerAttachPacketRewriter<ClientboundTrackedWaypointPacket>
 {
 	public TrackedWaypointPacketRewriter()
 	{
@@ -38,7 +38,7 @@ public final class TrackedWaypointPacketRewriter extends PlayerAttachmentPacketR
 	}
 
 	@Override
-	protected ClientboundTrackedWaypointPacket rewrite(ClientboundTrackedWaypointPacket packet, PlayerAttachmentSession session)
+	protected ClientboundTrackedWaypointPacket rewrite(ClientboundTrackedWaypointPacket packet, PlayerAttachSession session)
 	{
 		TrackedWaypoint waypoint = packet.waypoint();
 		UUID id = waypoint.id().left().orElse(null);

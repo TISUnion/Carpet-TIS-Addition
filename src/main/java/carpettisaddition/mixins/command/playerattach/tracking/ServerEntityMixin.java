@@ -20,7 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.tracking;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentEntityTracking;
+import carpettisaddition.commands.playerattach.interfaces.ServerPlayerWithPlayerAttachTracking;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -39,6 +39,6 @@ public abstract class ServerEntityMixin
 	@Inject(method = "addPairing", at = @At("RETURN"))
 	private void playerAttach_syncAfterEntitySpawn(ServerPlayer player, CallbackInfo ci)
 	{
-		((PlayerAttachmentEntityTracking)player).onEntityPaired$TISCM(this.entity);
+		((ServerPlayerWithPlayerAttachTracking)player).onEntityPaired$TISCM(this.entity);
 	}
 }

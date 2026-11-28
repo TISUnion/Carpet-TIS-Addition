@@ -20,7 +20,7 @@
 
 package carpettisaddition.commands.playerattach.packet;
 
-import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
+import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import carpettisaddition.mixins.command.playerattach.connection.ClientboundPlayerInfoPacketAccessor;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.network.chat.RemoteChatSession;
@@ -40,7 +40,7 @@ import java.util.UUID;
  * mc <  1.19.4: subproject 1.15.2 (main project)
  * mc >= 1.19.4: subproject 1.19.4                 <--------
  */
-public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewriter<ClientboundPlayerInfoUpdatePacket>
+public final class PlayerInfoPacketRewriter extends PlayerAttachPacketRewriter<ClientboundPlayerInfoUpdatePacket>
 {
 	public PlayerInfoPacketRewriter()
 	{
@@ -48,7 +48,7 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 	}
 
 	@Override
-	protected ClientboundPlayerInfoUpdatePacket rewrite(ClientboundPlayerInfoUpdatePacket packet, PlayerAttachmentSession session)
+	protected ClientboundPlayerInfoUpdatePacket rewrite(ClientboundPlayerInfoUpdatePacket packet, PlayerAttachSession session)
 	{
 		ServerPlayer account = session.getOriginalPlayer();
 		ServerPlayer controlled = session.getFakePlayer();
