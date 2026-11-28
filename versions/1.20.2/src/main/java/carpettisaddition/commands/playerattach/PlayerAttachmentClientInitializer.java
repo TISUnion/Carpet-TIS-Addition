@@ -125,6 +125,9 @@ public final class PlayerAttachmentClientInitializer
 				rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), rules.getBoolean(GameRules.RULE_LIMITED_CRAFTING),
 				//#endif
 				player.createCommonSpawnInfo(level)
+				//#if MC >= 26.2
+				//$$ , server.usesAuthentication()
+				//#endif
 				//#if MC >= 1.20.5
 				//$$ , server.enforceSecureProfile()
 				//#endif

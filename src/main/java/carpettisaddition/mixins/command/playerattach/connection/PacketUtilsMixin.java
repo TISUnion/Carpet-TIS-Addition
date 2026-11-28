@@ -62,6 +62,11 @@ import org.spongepowered.asm.mixin.injection.At;
 
 //#if MC >= 26.1
 //$$ import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
+
+//#if MC >= 26.2
+//$$ import net.minecraft.network.protocol.game.ServerboundSpectatorActionPacket;
+//#elseif MC >= 26.1
 //$$ import net.minecraft.network.protocol.game.ServerboundSpectateEntityPacket;
 //#endif
 
@@ -150,7 +155,12 @@ public abstract class PacketUtilsMixin
 				|| packet instanceof ServerboundPaddleBoatPacket || packet instanceof ServerboundPlayerAbilitiesPacket
 				|| packet instanceof ServerboundPlayerActionPacket || packet instanceof ServerboundInteractPacket
 				//#if MC >= 26.1
-				//$$ || packet instanceof ServerboundAttackPacket || packet instanceof ServerboundSpectateEntityPacket
+				//$$ || packet instanceof ServerboundAttackPacket
+				//#endif
+				//#if MC >= 26.2
+				//$$ || packet instanceof ServerboundSpectatorActionPacket
+				//#elseif MC >= 26.1
+				//$$ || packet instanceof ServerboundSpectateEntityPacket
 				//#endif
 				|| packet instanceof ServerboundUseItemOnPacket || packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundSwingPacket
 				|| packet instanceof ServerboundSetCarriedItemPacket
