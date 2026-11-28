@@ -23,7 +23,6 @@ package carpettisaddition.commands.playerattach.packet;
 import carpettisaddition.commands.playerattach.PlayerAttachmentSession;
 import carpettisaddition.mixins.command.playerattach.connection.ClientboundPlayerInfoPacketAccessor;
 import com.mojang.authlib.GameProfile;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.RemoteChatSession;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Entry;
@@ -68,8 +67,12 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 			GameProfile profile = null;
 			if (entry.profile() != null)
 			{
-				profile = new GameProfile(id, account.getGameProfile().getName());
+				//#if MC >= 1.21.9
+				//$$ profile = new GameProfile(id, entry.profile().name(), entry.profile().properties());
+				//#else
+				profile = new GameProfile(id, entry.profile().getName());
 				profile.getProperties().putAll(entry.profile().getProperties());
+				//#endif
 			}
 			//#if MC >= 1.20.2
 			//$$ RemoteChatSession.Data chat = local ? PlayerInfoPacketRewriter.getAccountChatSession(packet, account) : null;
@@ -77,8 +80,7 @@ public final class PlayerInfoPacketRewriter extends PlayerAttachmentPacketRewrit
 			RemoteChatSession sessionForAccount = account.getChatSession();
 			RemoteChatSession.Data chat = local && sessionForAccount != null ? sessionForAccount.asData() : null;
 			//#endif
-			Component displayName = local && entry.displayName() == null ? controlled.getName() : entry.displayName();
-			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), displayName,
+			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), entry.displayName(),
 					//#if MC >= 1.21.4
 					//$$ entry.showHat(),
 					//#endif
