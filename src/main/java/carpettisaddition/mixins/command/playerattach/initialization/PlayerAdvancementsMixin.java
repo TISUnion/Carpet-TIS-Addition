@@ -49,6 +49,7 @@ public abstract class PlayerAdvancementsMixin implements PlayerAdvancementsWithF
 	//#else
 	@Shadow @Final private Set<Advancement> visible;
 	//#endif
+
 	//#if MC >= 1.19.4 && MC < 1.20.2
 	//$$ @Shadow @Final private Set<Advancement> rootsToUpdate;
 	//#endif
@@ -58,6 +59,7 @@ public abstract class PlayerAdvancementsMixin implements PlayerAdvancementsWithF
 	//#if MC < 1.20.2
 	@Shadow @Final private Set<Advancement> progressChanged;
 	//#endif
+
 	@Shadow private boolean isFirstPacket;
 
 	//#if MC >= 1.20.2
@@ -89,6 +91,7 @@ public abstract class PlayerAdvancementsMixin implements PlayerAdvancementsWithF
 		//#if MC >= 1.19.4
 		//$$ this.visible.clear();
 		//#endif
+
 		this.isFirstPacket = true;
 		//#if MC >= 1.19.4 && MC < 1.20.2
 		//$$ // flushDirty omits empty updates. The old client's advancement list must still be cleared.

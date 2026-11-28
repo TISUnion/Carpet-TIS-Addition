@@ -48,8 +48,9 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 //#endif
 
 /**
- * mc >= 1.20.2: subproject 1.20.2                 <--------
- * mc <  1.20.2: subproject 1.15.2 (main project)
+ *           mc >= 1.20.2: subproject 1.20.2                 <--------
+ * 1.16.5 <= mc <  1.20.2: subproject 1.16.5
+ *           mc <  1.16.5: subproject 1.15.2 (main project)
  *
  * The configuration handshake creates a fresh client play listener before Login.
  */
