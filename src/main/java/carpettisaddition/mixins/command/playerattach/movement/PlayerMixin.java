@@ -33,7 +33,11 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class PlayerMixin
 {
 	@ModifyExpressionValue(
+			//#if MC >= 1.21.11
+			//$$ method = "causeExtraKnockback",
+			//#else
 			method = "attack",
+			//#endif
 			at = @At(
 					value = "FIELD",
 					target = "Lnet/minecraft/world/entity/Entity;hurtMarked:Z",
@@ -47,7 +51,7 @@ public abstract class PlayerMixin
 			return false;
 		}
 		//#if MC >= 1.16.5
-		//$$ // Carpet excludes fake players from the client knockback path in Player.attack.
+		//$$ // Carpet makes this field read return false for fake players even when hurtMarked is set.
 		//$$ if (target instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)target))
 		//$$ {
 		//$$ 	return target.hurtMarked;

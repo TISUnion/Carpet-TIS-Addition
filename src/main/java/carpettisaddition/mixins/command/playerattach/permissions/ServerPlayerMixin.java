@@ -73,7 +73,11 @@ public abstract class ServerPlayerMixin
 	}
 
 	@ModifyReceiver(
+			//#if MC >= 1.21.11
+			//$$ method = "permissions",
+			//#else
 			method = "getPermissionLevel",
+			//#endif
 			at = @At(
 					value = "INVOKE",
 					//#if MC >= 1.21.9

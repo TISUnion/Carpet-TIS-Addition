@@ -43,6 +43,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
+//#if MC >= 1.21.11
+//$$ import org.spongepowered.asm.mixin.Shadow;
+//#endif
+
 //#if MC >= 1.21.5
 //$$ import org.spongepowered.asm.mixin.injection.Slice;
 //#endif
@@ -82,6 +86,11 @@ import io.netty.util.concurrent.GenericFutureListener;
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentConnection
 {
+	//#if MC >= 1.21.11
+	//$$ @Shadow private boolean waitingForRespawn;
+	//$$ @Shadow private int clientLoadedTimeoutTimer;
+	//#endif
+
 	@Unique private volatile boolean clientSwitchPending$TISCM;
 	//#if MC >= 1.16.4
 	//$$ @Unique private volatile int clientSwitchSeq$TISCM;
@@ -125,6 +134,16 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 		return this.clientSwitchPending$TISCM;
 	}
 
+	//#if MC >= 1.21.11
+	//$$ @Override
+	//$$ public void copyClientLoadStateFrom$TISCM(ServerGamePacketListenerImpl previous)
+	//$$ {
+	//$$ 	ServerGamePacketListenerMixin source = (ServerGamePacketListenerMixin)(Object)previous;
+	//$$ 	this.waitingForRespawn = source.waitingForRespawn;
+	//$$ 	this.clientLoadedTimeoutTimer = source.clientLoadedTimeoutTimer;
+	//$$ }
+	//$$
+	//#endif
 	//#if MC >= 1.16.4
 	//$$ // The account already joined its filter on the real connection.
 	//$$ @WrapWithCondition(

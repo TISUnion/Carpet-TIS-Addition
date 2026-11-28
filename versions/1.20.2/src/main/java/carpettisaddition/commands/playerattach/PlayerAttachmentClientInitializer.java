@@ -118,8 +118,13 @@ public final class PlayerAttachmentClientInitializer
 		GameRules rules = level.getGameRules();
 
 		player.connection.send(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), server.levelKeys(), playerList.getMaxPlayers(),
-				playerList.getViewDistance(), playerList.getSimulationDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN),
-				rules.getBoolean(GameRules.RULE_LIMITED_CRAFTING), player.createCommonSpawnInfo(level)
+				playerList.getViewDistance(), playerList.getSimulationDistance(),
+				//#if MC >= 1.21.11
+				//$$ rules.get(GameRules.REDUCED_DEBUG_INFO), !rules.get(GameRules.IMMEDIATE_RESPAWN), rules.get(GameRules.LIMITED_CRAFTING),
+				//#else
+				rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), rules.getBoolean(GameRules.RULE_LIMITED_CRAFTING),
+				//#endif
+				player.createCommonSpawnInfo(level)
 				//#if MC >= 1.20.5
 				//$$ , server.enforceSecureProfile()
 				//#endif

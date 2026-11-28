@@ -106,6 +106,11 @@ public final class PlayerAttachmentSession
 
 		manager.registerSession(this);
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
+		//#if MC >= 1.21.11
+		//$$ // A fresh listener starts with 60 ticks of damage protection even if the player has already loaded.
+		//$$ ((PlayerAttachmentConnection)this.originalPlayer.connection).copyClientLoadStateFrom$TISCM(this.clientListener);
+		//$$ ((PlayerAttachmentConnection)this.clientListener).copyClientLoadStateFrom$TISCM(this.fakePlayerListener);
+		//#endif
 		this.fakePlayer.connection = this.clientListener;
 		this.clientListener.player = this.fakePlayer;
 		//#if MC < 1.20.5
@@ -156,6 +161,10 @@ public final class PlayerAttachmentSession
 		//#if MC >= 1.17.1
 		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.originalPlayer);
 		//$$ PlayerAttachmentClientInitializer.removePlayerFromEntityTracking(this.fakePlayer);
+		//#endif
+		//#if MC >= 1.21.11
+		//$$ ((PlayerAttachmentConnection)this.fakePlayerListener).copyClientLoadStateFrom$TISCM(this.clientListener);
+		//$$ ((PlayerAttachmentConnection)this.clientListener).copyClientLoadStateFrom$TISCM(this.originalPlayer.connection);
 		//#endif
 		this.originalPlayer.connection = this.clientListener;
 		this.fakePlayer.connection = this.fakePlayerListener;

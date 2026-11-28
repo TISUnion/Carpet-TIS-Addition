@@ -22,6 +22,10 @@ package carpettisaddition.commands.playerattach;
 
 import net.minecraft.server.level.ServerPlayer;
 
+//#if MC >= 1.21.11
+//$$ import net.minecraft.server.network.ServerGamePacketListenerImpl;
+//#endif
+
 //#if MC >= 1.20.2
 //$$ import org.jetbrains.annotations.Nullable;
 //#endif
@@ -33,6 +37,10 @@ public interface PlayerAttachmentConnection
 	void finishClientSwitch$TISCM();
 
 	boolean isClientSwitchPending$TISCM();
+
+	//#if MC >= 1.21.11
+	//$$ void copyClientLoadStateFrom$TISCM(ServerGamePacketListenerImpl previous);
+	//#endif
 
 	//#if MC >= 1.20.2
 	//$$ void startReconfiguration$TISCM(ServerPlayer account);
