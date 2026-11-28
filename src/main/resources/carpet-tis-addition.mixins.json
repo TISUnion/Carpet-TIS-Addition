@@ -225,6 +225,7 @@
     "command.playerattach.connection.ServerCommonPacketListenerMixin",
     "command.playerattach.connection.ServerConfigurationPacketListenerMixin",
     "command.playerattach.connection.ServerGamePacketListenerAccessor",
+    "command.playerattach.connection.ServerGamePacketListenerChatAccountMixin",
     "command.playerattach.connection.ServerGamePacketListenerChatMixin",
     "command.playerattach.connection.ServerGamePacketListenerConfigurationMixin",
     "command.playerattach.connection.ServerGamePacketListenerMixin",

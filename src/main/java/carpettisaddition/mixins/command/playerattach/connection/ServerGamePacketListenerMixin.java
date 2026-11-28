@@ -331,14 +331,33 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 
 	@ModifyReceiver(
 			method = "handleSetStructureBlock",
+			//#if MC >= 26.1
+			//$$ require = 8,
+			//#endif
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 26.1
+					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;sendSystemMessage(Lnet/minecraft/network/chat/Component;)V"
+					//#else
 					target = "Lnet/minecraft/server/level/ServerPlayer;displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V"
+					//#endif
 			)
 	)
-	private ServerPlayer playerAttach_sendStructureBlockFeedbackToAccount(ServerPlayer player, Component message, boolean overlay)
+	private ServerPlayer playerAttach_sendStructureBlockFeedbackToAccount(
+			ServerPlayer player,
+			Component message
+			//#if MC < 26.1
+			, boolean overlay
+			//#endif
+	)
 	{
-		return overlay ? player : PlayerAttachmentManager.getInstance().getAccountPlayer(player);
+		//#if MC < 26.1
+		if (overlay)
+		{
+			return player;
+		}
+		//#endif
+		return PlayerAttachmentManager.getInstance().getAccountPlayer(player);
 	}
 
 	//#if MC >= 1.21.5

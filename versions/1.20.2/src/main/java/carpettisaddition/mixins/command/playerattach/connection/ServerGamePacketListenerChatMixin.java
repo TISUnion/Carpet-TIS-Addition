@@ -20,11 +20,8 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.commands.playerattach.PlayerAttachmentChat;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import carpettisaddition.utils.PlayerUtils;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.network.chat.LastSeenMessagesValidator;
 import net.minecraft.network.chat.MessageSignatureCache;
 import net.minecraft.network.chat.RemoteChatSession;
@@ -39,7 +36,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -96,33 +92,5 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 		//#else
 		this.signedMessageDecoder = server.enforceSecureProfile() ? SignedMessageChain.Decoder.REJECT_ALL : SignedMessageChain.Decoder.unsigned(account.getUUID());
 		//#endif
-	}
-
-	// Include the callbacks that decorate public messages and publish the validated session.
-	@ModifyExpressionValue(
-			method = {
-					"tryHandleChat",
-					"filterTextPacket(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;",
-					"method_44900",
-					"handleChatSessionUpdate",
-					"resetPlayerChatState",
-					//#if MC >= 1.20.3
-					//$$ "method_54439"
-					//#else
-					"method_46366"
-					//#endif
-			},
-			at = @At(
-					value = "FIELD",
-					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
-			)
-	)
-	private ServerPlayer playerAttach_readChatAccount(ServerPlayer player)
-	{
-		if (player instanceof EntityPlayerMPFake)
-		{
-			return PlayerAttachmentManager.getInstance().getAccountPlayer((ServerGamePacketListenerImpl)(Object)this);
-		}
-		return player;
 	}
 }

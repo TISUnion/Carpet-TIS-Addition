@@ -60,6 +60,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC >= 26.1
+//$$ import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//$$ import net.minecraft.network.protocol.game.ServerboundSpectateEntityPacket;
+//#endif
+
 //#if MC < 1.21.9
 import net.minecraft.network.protocol.PacketUtils;
 //#endif
@@ -144,6 +149,9 @@ public abstract class PacketUtilsMixin
 				|| packet instanceof ServerboundPlayerInputPacket || packet instanceof ServerboundPlayerCommandPacket
 				|| packet instanceof ServerboundPaddleBoatPacket || packet instanceof ServerboundPlayerAbilitiesPacket
 				|| packet instanceof ServerboundPlayerActionPacket || packet instanceof ServerboundInteractPacket
+				//#if MC >= 26.1
+				//$$ || packet instanceof ServerboundAttackPacket || packet instanceof ServerboundSpectateEntityPacket
+				//#endif
 				|| packet instanceof ServerboundUseItemOnPacket || packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundSwingPacket
 				|| packet instanceof ServerboundSetCarriedItemPacket
 				//#if MC >= 1.21.4

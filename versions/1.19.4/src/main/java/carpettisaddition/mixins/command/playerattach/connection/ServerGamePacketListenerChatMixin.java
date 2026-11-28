@@ -20,9 +20,7 @@
 
 package carpettisaddition.mixins.command.playerattach.connection;
 
-import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.commands.playerattach.PlayerAttachmentChat;
-import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import com.google.common.collect.EvictingQueue;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.datafixers.util.Pair;
@@ -37,7 +35,6 @@ import net.minecraft.network.protocol.game.ClientboundPingPacket;
 import net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPongPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.FutureChain;
 import org.jetbrains.annotations.Nullable;
@@ -130,30 +127,6 @@ public abstract class ServerGamePacketListenerChatMixin implements PlayerAttachm
 		}
 		// Queue this change in wire order with handleChatSessionUpdate.
 		this.server.executeIfPossible(() -> this.expectingChatSession$TISCM = true);
-	}
-
-	// method_44900 decorates a public message; method_46366 publishes the validated session.
-	@ModifyExpressionValue(
-			method = {
-					"tryHandleChat",
-					"filterTextPacket(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;",
-					"method_44900",
-					"handleChatSessionUpdate",
-					"resetPlayerChatState",
-					"method_46366"
-			},
-			at = @At(
-					value = "FIELD",
-					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
-			)
-	)
-	private ServerPlayer playerAttach_readChatAccount(ServerPlayer player)
-	{
-		if (player instanceof EntityPlayerMPFake)
-		{
-			return PlayerAttachmentManager.getInstance().getAccountPlayer((ServerGamePacketListenerImpl)(Object)this);
-		}
-		return player;
 	}
 
 	@ModifyExpressionValue(

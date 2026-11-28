@@ -34,6 +34,10 @@ import org.jetbrains.annotations.Nullable;
 import java.net.SocketAddress;
 import java.util.Set;
 
+//#if MC >= 26.1
+//$$ import net.minecraft.network.protocol.game.ClientboundLowDiskSpaceWarningPacket;
+//#endif
+
 //#if MC >= 1.21.2
 //$$ import net.minecraft.world.entity.PositionMoveRotation;
 //#endif
@@ -191,11 +195,15 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 
 	public static boolean isAccountMessage(Packet<?> packet)
 	{
-		//#if MC >= 1.19.3
-		//$$ return packet instanceof ClientboundTabListPacket || packet instanceof ClientboundDisguisedChatPacket || packet instanceof ClientboundSystemChatPacket && !((ClientboundSystemChatPacket)packet).overlay();
-		//#else
-		return packet instanceof ClientboundTabListPacket || packet instanceof ClientboundChatPacket && ((ClientboundChatPacket)packet).getType() != ChatType.GAME_INFO;
-		//#endif
+		return packet instanceof ClientboundTabListPacket
+				//#if MC >= 26.1
+				//$$ || packet instanceof ClientboundLowDiskSpaceWarningPacket
+				//#endif
+				//#if MC >= 1.19.3
+				//$$ || packet instanceof ClientboundDisguisedChatPacket || packet instanceof ClientboundSystemChatPacket && !((ClientboundSystemChatPacket)packet).overlay();
+				//#else
+				|| packet instanceof ClientboundChatPacket && ((ClientboundChatPacket)packet).getType() != ChatType.GAME_INFO;
+				//#endif
 	}
 
 	//#if MC >= 1.17.1
@@ -273,6 +281,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 			//$$ 	return;
 			//$$ }
 			//#endif
+			// Forward the account's command tree. Client initialization also sends one through the controlled player.
 			if (isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket)
 			{
 				//#if MC >= 1.20.2
