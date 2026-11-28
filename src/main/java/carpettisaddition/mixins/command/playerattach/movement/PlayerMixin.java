@@ -44,14 +44,25 @@ public abstract class PlayerMixin
 					ordinal = 0
 			)
 	)
-	private boolean playerAttach_preserveOriginalPlayerKnockback(boolean original, @Local(argsOnly = true) Entity target)
+	private boolean playerAttach_preserveOriginalPlayerKnockback(
+			boolean original,
+			@Local(argsOnly = true) Entity target
+			//#if MC >= 26.4
+			//$$ , @Local ServerPlayer controller
+			//#endif
+	)
 	{
+		//#if MC >= 26.4
+		//$$ // Vanilla also sends vehicle knockback to the controlling passenger.
+		//$$ if (PlayerAttachmentManager.getInstance().isOriginalPlayerOfAttachment(controller))
+		//#else
 		if (target instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isOriginalPlayerOfAttachment((ServerPlayer)target))
+		//#endif
 		{
 			return false;
 		}
 		//#if MC >= 1.16.5
-		//$$ // Carpet makes this field read return false for fake players even when hurtMarked is set.
+		//$$ // Carpet makes this field read return false for fake players even when their velocity needs syncing.
 		//$$ if (target instanceof ServerPlayer && PlayerAttachmentManager.getInstance().isClientControlledFakePlayer((ServerPlayer)target))
 		//$$ {
 		//$$ 	return target.hurtMarked;

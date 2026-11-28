@@ -218,7 +218,12 @@ public abstract class ServerGamePacketListenerMixin implements PlayerAttachmentC
 	@ModifyExpressionValue(
 			method = {
 					"handleClientInformation",
+					//#if MC >= 26.4
+					//$$ "performSignedChatCommand",
+					//#endif
+					//#if MC < 26.3
 					"handleCustomCommandSuggestions",
+					//#endif
 					//#if MC >= 1.20.5
 					//$$ "handleDebugSampleSubscription",
 					//$$ "performUnsignedChatCommand",

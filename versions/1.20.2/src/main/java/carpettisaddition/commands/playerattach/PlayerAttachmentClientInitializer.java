@@ -183,6 +183,9 @@ public final class PlayerAttachmentClientInitializer
 
 		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), player.getAttributes().getSyncableAttributes()));
 		PlayerUtils.sendActiveEffects(player, player);
+		//#if MC >= 26.3
+		//$$ player.sendPostEffects();
+		//#endif
 	}
 
 	/**

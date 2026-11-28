@@ -51,7 +51,6 @@ import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
@@ -59,6 +58,12 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+
+//#if MC >= 26.3
+//$$ import net.minecraft.network.protocol.game.ServerboundPunchPacket;
+//#else
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+//#endif
 
 //#if MC >= 26.1
 //$$ import net.minecraft.network.protocol.game.ServerboundAttackPacket;
@@ -162,7 +167,12 @@ public abstract class PacketUtilsMixin
 				//#elseif MC >= 26.1
 				//$$ || packet instanceof ServerboundSpectateEntityPacket
 				//#endif
-				|| packet instanceof ServerboundUseItemOnPacket || packet instanceof ServerboundUseItemPacket || packet instanceof ServerboundSwingPacket
+				|| packet instanceof ServerboundUseItemOnPacket || packet instanceof ServerboundUseItemPacket
+				//#if MC >= 26.3
+				//$$ || packet instanceof ServerboundPunchPacket
+				//#else
+				|| packet instanceof ServerboundSwingPacket
+				//#endif
 				|| packet instanceof ServerboundSetCarriedItemPacket
 				//#if MC >= 1.21.4
 				//$$ || packet instanceof ServerboundPickItemFromBlockPacket || packet instanceof ServerboundPickItemFromEntityPacket
