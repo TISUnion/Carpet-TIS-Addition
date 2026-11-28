@@ -24,8 +24,6 @@ import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListen
 import carpettisaddition.commands.playerattach.connection.PlayerAttachReconfiguration;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import net.minecraft.network.Connection;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.game.ClientboundStartConfigurationPacket;
 import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -124,21 +122,6 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 					//#endif
 				}
 			});
-			ci.cancel();
-		}
-	}
-
-	@Inject(
-			method = "sendPlayerChatMessage",
-			at = @At("HEAD"),
-			cancellable = true
-	)
-	private void playerAttach_deferPlayerChat(PlayerChatMessage message, ChatType.Bound type, CallbackInfo ci)
-	{
-		PlayerAttachReconfiguration configuration = this.reconfiguration$TISCM;
-		if (configuration != null)
-		{
-			configuration.deferPlayerChat(message, type);
 			ci.cancel();
 		}
 	}

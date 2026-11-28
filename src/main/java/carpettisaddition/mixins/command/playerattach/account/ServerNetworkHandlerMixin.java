@@ -23,9 +23,6 @@ package carpettisaddition.mixins.command.playerattach.account;
 import carpet.network.ServerNetworkHandler;
 import carpettisaddition.commands.playerattach.PlayerAttachAccess;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -72,34 +69,5 @@ public abstract class ServerNetworkHandlerMixin
 	private static ServerGamePacketListenerImpl playerAttach_deliverCarpetProtocolUpdate(ServerGamePacketListenerImpl listener)
 	{
 		return PlayerAttachAccess.getClientListener(listener);
-	}
-
-	@ModifyExpressionValue(
-			method = "sendCustomCommand",
-			at = @At(
-					value = "FIELD",
-					target = "Lnet/minecraft/server/level/ServerPlayer;connection:Lnet/minecraft/server/network/ServerGamePacketListenerImpl;"
-			)
-	)
-	private static ServerGamePacketListenerImpl playerAttach_deliverAccountShapes(ServerGamePacketListenerImpl listener, @Local(argsOnly = true) String command)
-	{
-		return "scShapes".equals(command) ? PlayerAttachAccess.getClientListener(listener) : listener;
-	}
-
-	@WrapWithCondition(
-			method = "sendCustomCommand",
-			at = @At(
-					value = "INVOKE",
-					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"
-			)
-	)
-	private static boolean playerAttach_allowShapeDelivery(
-			ServerGamePacketListenerImpl listener,
-			Packet<?> packet,
-			@Local(argsOnly = true) ServerPlayer player,
-			@Local(argsOnly = true) String command
-	)
-	{
-		return !"scShapes".equals(command) || !PlayerAttachAccess.isClientControlledFakePlayer(player);
 	}
 }

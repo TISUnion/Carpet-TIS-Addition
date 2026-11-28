@@ -24,11 +24,7 @@ import carpettisaddition.commands.playerattach.connection.DetachedPlayerNetworkH
 import carpettisaddition.commands.playerattach.interfaces.ServerGamePacketListenerImplWithPlayerAttach;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
 import carpettisaddition.commands.playerattach.PlayerAttachSession;
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -45,14 +41,6 @@ import java.util.UUID;
 
 //#if MC >= 1.21.11
 //$$ import org.spongepowered.asm.mixin.Shadow;
-//#endif
-
-//#if MC >= 1.21.5
-//$$ import org.spongepowered.asm.mixin.injection.Slice;
-//#endif
-
-//#if MC >= 1.21
-//$$ import net.minecraft.network.DisconnectionDetails;
 //#endif
 
 //#if MC < 1.20.2
@@ -214,82 +202,6 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$ 	};
 	//$$ }
 	//#endif
-
-	@ModifyExpressionValue(
-			method = {
-					"handleClientInformation",
-					//#if MC >= 26.4
-					//$$ "performSignedChatCommand",
-					//#endif
-					//#if MC < 26.3
-					"handleCustomCommandSuggestions",
-					//#endif
-					//#if MC >= 1.20.5
-					//$$ "handleDebugSampleSubscription",
-					//$$ "performUnsignedChatCommand",
-					//#endif
-					//#if MC >= 1.20.2
-					//$$ "playerProfile",
-					//#else
-					"isSingleplayerOwner",
-					//#endif
-					//#if MC >= 1.19.4
-					//$$ "parseCommand",
-					//$$ "broadcastChatMessage",
-					//$$ "detectRateSpam",
-					//$$ "handleMessageDecodeFailure"
-					//#else
-					"handleCommand",
-					//#if MC >= 1.17.1
-					//$$ // method_33798 selects the filtered chat message for each recipient.
-					//$$ "method_33798",
-					//$$ "handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V"
-					//#elseif MC >= 1.16.5
-					//$$ "handleChat(Ljava/lang/String;)V"
-					//#else
-					"handleChat"
-					//#endif
-					//#endif
-			},
-			at = @At(
-					value = "FIELD",
-					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
-			)
-	)
-	private ServerPlayer playerAttach_useAccountIdentity(ServerPlayer player)
-	{
-		return PlayerAttachManager.getInstance().getAccountPlayer(player);
-	}
-
-	// Finish the controlled player's movement checks before ticking the original player.
-	@Inject(method = "tick", at = @At("RETURN"))
-	private void playerAttach_tickOriginalPlayer(CallbackInfo ci)
-	{
-		PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
-		if (session != null)
-		{
-			//#if MC >= 1.21.9
-			//$$ if (session.getOriginalPlayer().level().getServer().isPaused())
-			//$$ {
-			//$$ 	return;
-			//$$ }
-			//#endif
-			session.tickOriginalPlayer();
-		}
-	}
-
-	@ModifyReceiver(
-			method = "tick",
-			at = @At(
-					value = "INVOKE",
-					target = "Lnet/minecraft/server/level/ServerPlayer;getLastActionTime()J"
-			)
-	)
-	private ServerPlayer playerAttach_checkAccountIdleTime(ServerPlayer player)
-	{
-		return PlayerAttachManager.getInstance().getAccountPlayer(player);
-	}
-
 	@ModifyReceiver(
 			method = "handleTeleportToEntityPacket",
 			at = @At(
@@ -310,87 +222,6 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 		return serverUuid.equals(clientUuid) ? packet : new ServerboundTeleportToEntityPacket(serverUuid);
 	}
 
-	@ModifyReceiver(
-			method = {"handleSetCommandBlock", "handleSetCommandMinecart"},
-			at = @At(
-					value = "INVOKE",
-					//#if MC >= 1.19
-					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;sendSystemMessage(Lnet/minecraft/network/chat/Component;)V"
-					//#elseif MC >= 1.16.5
-					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;Ljava/util/UUID;)V"
-					//#else
-					target = "Lnet/minecraft/server/level/ServerPlayer;sendMessage(Lnet/minecraft/network/chat/Component;)V"
-					//#endif
-			)
-	)
-	private ServerPlayer playerAttach_sendOperationFeedbackToOriginalPlayer(
-			ServerPlayer player,
-			Component message
-			//#if MC >= 1.16.5 && MC < 1.19
-			//$$ , UUID sender
-			//#endif
-	)
-	{
-		return PlayerAttachManager.getInstance().getAccountPlayer(player);
-	}
-
-	@ModifyReceiver(
-			method = "handleSetStructureBlock",
-			//#if MC >= 26.1
-			//$$ require = 8,
-			//#endif
-			at = @At(
-					value = "INVOKE",
-					//#if MC >= 26.1
-					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;sendSystemMessage(Lnet/minecraft/network/chat/Component;)V"
-					//#else
-					target = "Lnet/minecraft/server/level/ServerPlayer;displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V"
-					//#endif
-			)
-	)
-	private ServerPlayer playerAttach_sendStructureBlockFeedbackToAccount(
-			ServerPlayer player,
-			Component message
-			//#if MC < 26.1
-			, boolean overlay
-			//#endif
-	)
-	{
-		//#if MC < 26.1
-		if (overlay)
-		{
-			return player;
-		}
-		//#endif
-		return PlayerAttachManager.getInstance().getAccountPlayer(player);
-	}
-
-	//#if MC >= 1.21.5
-	//$$ // These four actions capture player::sendSystemMessage for their result.
-	//$$ @ModifyExpressionValue(
-	//$$ 		method = "handleTestInstanceBlockAction",
-	//$$ 		at = @At(
-	//$$ 				value = "FIELD",
-	//$$ 				target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;player:Lnet/minecraft/server/level/ServerPlayer;"
-	//$$ 		),
-	//$$ 		slice = @Slice(
-	//$$ 				from = @At(
-	//$$ 						value = "INVOKE",
-	//$$ 						target = "Lnet/minecraft/world/level/block/entity/TestInstanceBlockEntity;set(Lnet/minecraft/world/level/block/entity/TestInstanceBlockEntity$Data;)V"
-	//$$ 				),
-	//$$ 				to = @At(
-	//$$ 						value = "INVOKE",
-	//$$ 						target = "Lnet/minecraft/world/level/block/entity/TestInstanceBlockEntity;runTest(Ljava/util/function/Consumer;)V"
-	//$$ 				)
-	//$$ 		),
-	//$$ 		require = 4
-	//$$ )
-	//$$ private ServerPlayer playerAttach_sendTestFeedbackToAccount(ServerPlayer player)
-	//$$ {
-	//$$ 	return PlayerAttachManager.getInstance().getAccountPlayer(player);
-	//$$ }
-	//$$
-	//#endif
 	//#if MC < 1.20.2
 	@Inject(
 			//#if MC >= 1.19.1
@@ -454,26 +285,5 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 		//$$ }
 		//#endif
 		this.finishClientSwitch$TISCM();
-	}
-
-	// Wrap the method body, including Carpet's onPlayerLoggedOut and scarpet HEAD injections.
-	@WrapMethod(method = "onDisconnect")
-	private void playerAttach_restoreBeforeLogout(
-			//#if MC >= 1.21
-			//$$ DisconnectionDetails reason,
-			//#else
-			Component reason,
-			//#endif
-			Operation<Void> original
-	)
-	{
-		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
-		PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection(listener);
-		if (session != null)
-		{
-			session.detachWithoutClientSync();
-		}
-		this.finishClientSwitch$TISCM();
-		original.call(reason);
 	}
 }

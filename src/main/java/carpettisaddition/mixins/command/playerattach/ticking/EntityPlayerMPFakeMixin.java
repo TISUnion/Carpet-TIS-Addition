@@ -22,25 +22,12 @@ package carpettisaddition.mixins.command.playerattach.ticking;
 
 import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.commands.playerattach.PlayerAttachManager;
-import carpettisaddition.commands.playerattach.PlayerAttachSession;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.world.damagesource.DamageSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-//#if MC >= 1.21
-//$$ import net.minecraft.network.DisconnectionDetails;
-//#endif
-
-//#if MC >= 1.16.5
-//$$ import org.spongepowered.asm.mixin.injection.Desc;
-//#endif
 
 @Mixin(EntityPlayerMPFake.class)
 public abstract class EntityPlayerMPFakeMixin
@@ -84,70 +71,4 @@ public abstract class EntityPlayerMPFakeMixin
 	//$$ }
 	//$$
 	//#endif
-	// Carpet's kill task reads this.connection when it runs, possibly after an attachment.
-	// The lambda suffix varies between Carpet builds, and some versions also disconnect directly in kill.
-	@WrapWithCondition(
-			method = "/^(kill|lambda\\$kill\\$[0-9]+)$/",
-			at = @At(
-					value = "INVOKE",
-					//#if MC >= 1.21
-					//$$ target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/DisconnectionDetails;)V"
-					//#else
-					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;onDisconnect(Lnet/minecraft/network/chat/Component;)V"
-					//#endif
-			)
-	)
-	private boolean playerAttach_deferQueuedLogout(
-			ServerGamePacketListenerImpl listener,
-			//#if MC >= 1.21
-			//$$ DisconnectionDetails reason
-			//#else
-			Component reason
-			//#endif
-	)
-	{
-		PlayerAttachSession session = PlayerAttachManager.getInstance().findSessionByConnection(listener);
-		if (session != null && session.getFakePlayer() == (Object)this)
-		{
-			session.scheduleQueuedFakePlayerLogout(reason);
-			return false;
-		}
-		return true;
-	}
-
-	@Inject(method = "die", at = @At("HEAD"), cancellable = true)
-	private void playerAttach_scheduleDetachBeforeFakePlayerDeath(DamageSource source, CallbackInfo ci)
-	{
-		if (PlayerAttachManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
-		{
-			EntityPlayerMPFake player = (EntityPlayerMPFake)(Object)this;
-			PlayerAttachManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.die(source));
-			ci.cancel();
-		}
-	}
-
-	//#if MC >= 1.16.5
-	//$$ // Both Carpet kill overloads reach kill(Component) before scheduling logout.
-	//$$ @Inject(target = @Desc(value = "kill", args = Component.class), at = @At("HEAD"), cancellable = true, remap = false)
-	//#else
-	@Inject(method = "kill", at = @At("HEAD"), cancellable = true)
-	//#endif
-	private void playerAttach_scheduleDetachBeforeFakePlayerRemoval(
-			//#if MC >= 1.16.5
-			//$$ Component reason,
-			//#endif
-			CallbackInfo ci
-	)
-	{
-		if (PlayerAttachManager.getInstance().isClientControlledFakePlayer((ServerPlayer)(Object)this))
-		{
-			EntityPlayerMPFake player = (EntityPlayerMPFake)(Object)this;
-			//#if MC >= 1.16.5
-			//$$ PlayerAttachManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, () -> player.kill(reason));
-			//#else
-			PlayerAttachManager.getInstance().scheduleFakePlayerRemovalAfterDetach(player, player::kill);
-			//#endif
-			ci.cancel();
-		}
-	}
 }
