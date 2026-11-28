@@ -27,6 +27,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 1.21.9
+//$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+//$$ import net.minecraft.server.network.config.PrepareSpawnTask;
+//$$ import java.util.Queue;
+//#endif
+
 /**
  * mc >= 1.20.2: subproject 1.20.2                 <--------
  * mc <  1.20.2: subproject 1.15.2 (main project)
@@ -34,6 +40,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerConfigurationPacketListenerImpl.class)
 public abstract class ServerConfigurationPacketListenerMixin
 {
+	//#if MC >= 1.21.9
+	//$$ @WrapWithCondition(
+	//$$ 		method = "returnToWorld",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Ljava/util/Queue;add(Ljava/lang/Object;)Z"
+	//$$ 		)
+	//$$ )
+	//$$ private boolean playerAttach_allowConfigurationTask(Queue<?> tasks, Object task)
+	//$$ {
+	//$$ 	// Both players are already in the world. Only the join task is needed to finish configuration.
+	//$$ 	return !((Object)this instanceof PlayerAttachmentReconfiguration && task instanceof PrepareSpawnTask);
+	//$$ }
+	//$$
+	//#endif
 	@Inject(
 			method = "handleConfigurationFinished",
 			at = @At(

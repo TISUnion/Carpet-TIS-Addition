@@ -74,7 +74,9 @@ public final class SetEntityDataPacketRewriter extends PlayerAttachmentPacketRew
 					{
 						copy = new ArrayList<>(items);
 					}
-					//#if MC >= 1.21.5
+					//#if MC >= 1.21.9
+					//$$ copy.set(i, new SynchedEntityData.DataValue<>(item.id(), serializer, mapped.map(EntityReference::of)));
+					//#elseif MC >= 1.21.5
 					//$$ copy.set(i, new SynchedEntityData.DataValue<>(item.id(), serializer, mapped.map(EntityReference::new)));
 					//#else
 					copy.set(i, new SynchedEntityData.DataValue<>(item.id(), serializer, mapped));

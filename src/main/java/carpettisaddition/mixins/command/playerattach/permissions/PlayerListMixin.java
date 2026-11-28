@@ -34,7 +34,11 @@ public abstract class PlayerListMixin
 			method = "sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V",
 			at = @At(
 					value = "INVOKE",
+					//#if MC >= 1.21.9
+					//$$ target = "Lnet/minecraft/server/level/ServerPlayer;nameAndId()Lnet/minecraft/server/players/NameAndId;"
+					//#else
 					target = "Lnet/minecraft/server/level/ServerPlayer;getGameProfile()Lcom/mojang/authlib/GameProfile;"
+					//#endif
 			)
 	)
 	private ServerPlayer playerAttach_useControllingAccountPermissions(ServerPlayer player)

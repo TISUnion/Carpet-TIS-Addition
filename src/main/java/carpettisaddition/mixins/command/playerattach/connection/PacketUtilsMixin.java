@@ -24,7 +24,6 @@ import carpettisaddition.commands.playerattach.PlayerAttachmentManager;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQuery;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
@@ -60,6 +59,10 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+
+//#if MC < 1.21.9
+import net.minecraft.network.protocol.PacketUtils;
+//#endif
 
 //#if MC >= 1.21.6
 //$$ import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
@@ -100,11 +103,19 @@ import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookUpdatePacket;
 //#endif
 
+//#if MC >= 1.21.9
+//$$ @Mixin(targets = "net.minecraft.network.PacketProcessor$ListenerAndPacket")
+//#else
 @Mixin(PacketUtils.class)
+//#endif
 public abstract class PacketUtilsMixin
 {
 	@WrapWithCondition(
+			//#if MC >= 1.21.9
+			//$$ method = "handle",
+			//#else
 			method = "method_11072",
+			//#endif
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V"

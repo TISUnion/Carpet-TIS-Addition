@@ -34,8 +34,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * mc >= 1.21.2: subproject 1.21.3                 <--------
- * mc <  1.21.2: subproject 1.15.2 (main project)
+ *           mc >= 1.21.9: subproject 1.21.10
+ * 1.21.2 <= mc <  1.21.9: subproject 1.21.3                 <--------
+ *           mc <  1.21.2: subproject 1.15.2 (main project)
  */
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerRotationMixin extends Entity
