@@ -175,6 +175,18 @@ However, you can still enable the "perTick" action mode or restrict it to operat
 - Categories: `TIS`, `COMMAND`, `CREATIVE`
 
 
+## commandPossession
+
+Controls access to `/possession` and `/player <name> attach`
+
+The `/player <name> attach` command also requires permission to use Carpet's `/player` command
+
+- Type: `String`
+- Default value: `ops`
+- Suggested options: `true`, `false`, `ops`, `0`, `1`, `2`, `3`, `4`
+- Categories: `TIS`, `COMMAND`
+
+
 ## commandRaid
 
 Enables `/raid` command for raid listing and tracking

@@ -78,6 +78,7 @@ Rule [microTiming](rules.md#microtiming) is required to be true for dispatching 
 - Add `rejoin` argument for `/player` command to spawn fake player. Like `/player spawn`, but it preserves the fake player's last-login position and rotation
 - Add `after` argument for `/player` action pack commands. e.g. `/player Steve use after 10` will make Steve right-click after a 10gt delay
 - Add `perTick` argument for `/player` action pack commands. e.g. `/player Steve use perTick 4` will make Steve right-click 4 times per gametick. See also: rule [commandPlayerActionPerTick](rules.md#commandPlayerActionPerTick)
+- Use `/player <name> attach` to control an online Carpet fake player. See [possession](commands.md#possession).
 - Add OP permission check to cheaty command `/player <someone> mount anything`
 - Set the maximum length of fake player's markerName to 16 to prevent kicking out other players (Works before fabric-carpet v1.4.38, fabric-carpet v1.4.38 implemented the same check)
 

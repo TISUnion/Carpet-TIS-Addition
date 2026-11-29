@@ -21,7 +21,7 @@
 package carpettisaddition.network;
 
 import carpettisaddition.CarpetTISAdditionSettings;
-import carpettisaddition.commands.playerattach.PlayerAttachAccess;
+import carpettisaddition.commands.possession.PossessionAccess;
 import carpettisaddition.commands.speedtest.SpeedTestCommand;
 import carpettisaddition.utils.NbtUtils;
 import com.google.common.collect.Lists;
@@ -218,6 +218,6 @@ public class TISCMServerPacketHandler
 
 	private static String getHandshakePlayerName(HandlerContext.C2S ctx)
 	{
-		return PlayerAttachAccess.getAccountPlayer(ctx.networkHandler.player).getName().getString();
+		return PossessionAccess.getAccountPlayer(ctx.networkHandler.player).getName().getString();
 	}
 }

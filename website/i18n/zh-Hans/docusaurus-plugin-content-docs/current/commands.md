@@ -398,6 +398,17 @@ json 字段说明如下：
 | `/manipulate server entity_id_counter add <delta>`    | 将实体 ID 计数器的值增加 `<delta>`                         |
 
 
+## 假人附身 (possession)
+
+使用客户端临时操控一个在线的 Carpet 假人。附身期间，移动和交互由假人执行，聊天、命令和权限仍归登录账号。
+
+- `/possession attach <name>` 开始操控指定的假人。命令补全会列出在线的 Carpet 假人。
+- `/player <name> attach` 执行同一操作，同时要求具备 Carpet 的 `/player` 命令权限。
+- `/possession detach` 恢复操控自己的角色。
+
+这三个命令的使用权限由 [commandPossession](rules.md#假人附身命令开关-commandpossession) 控制。该规则默认为 `ops`。
+
+
 ## 网络测速
 
 测试客户端和服务器之间的网络连接，包括下载/上传速度和平均ping值

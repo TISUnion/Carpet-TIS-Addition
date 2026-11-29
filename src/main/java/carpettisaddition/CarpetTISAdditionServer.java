@@ -26,7 +26,8 @@ import carpettisaddition.commands.CommandTreeContext;
 import carpettisaddition.commands.lifetime.LifeTimeCommand;
 import carpettisaddition.commands.lifetime.LifeTimeTracker;
 import carpettisaddition.commands.manipulate.ManipulateCommand;
-import carpettisaddition.commands.playerattach.PlayerAttachManager;
+import carpettisaddition.commands.possession.PossessionCommand;
+import carpettisaddition.commands.possession.PossessionManager;
 import carpettisaddition.commands.raid.RaidCommand;
 import carpettisaddition.commands.raid.RaidTracker;
 import carpettisaddition.commands.raycast.RaycastCommand;
@@ -161,7 +162,7 @@ public class CarpetTISAdditionServer implements CarpetExtension
 		LifeTimeTracker.detachServer();
 		MicroTimingLoggerManager.detachServer();
 		MobcapsLocalLogger.getInstance().onServerClosed();
-		PlayerAttachManager.getInstance().onServerClosed(server);
+		PossessionManager.getInstance().onServerClosed(server);
 		RaidTracker.getInstance().stop();
 		SpeedTestCommand.getInstance().onServerClosed();
 		TISCMServerPacketHandler.getInstance().onServerClosed();
@@ -174,7 +175,7 @@ public class CarpetTISAdditionServer implements CarpetExtension
 		LightQueueHUDLogger.getInstance().tick();
 		MicroTimingMarkerManager.getInstance().tick();
 		PhantomLogger.getInstance().tick();
-		PlayerAttachManager.getInstance().tick(server);
+		PossessionManager.getInstance().tick(server);
 	}
 
 	public void onCarpetClientHello(ServerPlayer player)
@@ -199,6 +200,7 @@ public class CarpetTISAdditionServer implements CarpetExtension
 		Lists.newArrayList(
 				LifeTimeCommand.getInstance(),
 				ManipulateCommand.getInstance(),
+				PossessionCommand.getInstance(),
 				RefreshCommand.getInstance(),
 				RaidCommand.getInstance(),
 				RaycastCommand.getInstance(),

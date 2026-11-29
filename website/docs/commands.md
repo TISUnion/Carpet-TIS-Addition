@@ -398,6 +398,17 @@ Manipulate the entity ID counter
 | `/manipulate server entity_id_counter add <delta>`    | Add given delta to the entity ID counter                |
 
 
+## possession
+
+Temporarily control an online Carpet fake player from your client. During possession, movement and interactions use the fake player, and chat, commands, and permissions use your login account.
+
+- `/possession attach <name>` starts controlling the named fake player. Tab completion suggests online Carpet fake players.
+- `/player <name> attach` starts the same operation and also requires access to Carpet's `/player` command.
+- `/possession detach` returns control to your own player.
+
+The [commandPossession](rules.md#commandpossession) rule controls access to these commands and defaults to `ops`.
+
+
 ## speedtest
 
 Test the network connection between the client and the server, including download / upload speed, and average ping

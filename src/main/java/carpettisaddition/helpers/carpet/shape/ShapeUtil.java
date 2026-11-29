@@ -22,7 +22,7 @@ package carpettisaddition.helpers.carpet.shape;
 
 import carpet.script.utils.ShapeDispatcher;
 import carpet.script.value.*;
-import carpettisaddition.commands.playerattach.PlayerAttachAccess;
+import carpettisaddition.commands.possession.PossessionAccess;
 import carpettisaddition.mixins.carpet.shape.ShapeDispatcherLineAccessor;
 import carpettisaddition.mixins.carpet.shape.ShapeDispatcherSphereAccessor;
 import carpettisaddition.network.TISCMFeature;
@@ -100,7 +100,7 @@ public class ShapeUtil
 
 	public static boolean supportsPreciseShapes(ServerPlayer player)
 	{
-		return TISCMServerPacketHandler.getInstance().getClientFeatureOrDefault(PlayerAttachAccess.getClientListener(player.connection), TISCMFeature.PRECISE_SCARPET_SHAPES, 0) >= 1;
+		return TISCMServerPacketHandler.getInstance().getClientFeatureOrDefault(PossessionAccess.getClientListener(player.connection), TISCMFeature.PRECISE_SCARPET_SHAPES, 0) >= 1;
 	}
 
 	public static ListTag prepareShapesForPlayer(ServerPlayer player, ListTag shapes)

@@ -21,7 +21,7 @@
 package carpettisaddition.mixins.carpet.tweaks.bugfixes.fakePlayerNoKnockBack;
 
 import carpet.patches.EntityPlayerMPFake;
-import carpettisaddition.commands.playerattach.PlayerAttachAccess;
+import carpettisaddition.commands.possession.PossessionAccess;
 import carpettisaddition.utils.ModIds;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -51,6 +51,6 @@ public abstract class PlayerEntityMixin
 	)
 	private boolean fakePlayerNoKnockBack_allowClientKnockbackHandling(boolean velocityModified, @Local(argsOnly = true) Entity target)
 	{
-		return velocityModified && (!(target instanceof EntityPlayerMPFake) || PlayerAttachAccess.isClientControlledFakePlayer((ServerPlayer)target));
+		return velocityModified && (!(target instanceof EntityPlayerMPFake) || PossessionAccess.isClientControlledFakePlayer((ServerPlayer)target));
 	}
 }

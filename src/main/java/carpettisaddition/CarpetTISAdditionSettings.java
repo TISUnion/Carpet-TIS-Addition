@@ -136,6 +136,9 @@ public class CarpetTISAdditionSettings
 	public static String commandPlayerActionPerTick = "false";
 
 	@Rule(categories = {TIS, COMMAND})
+	public static String commandPossession = "ops";
+
+	@Rule(categories = {TIS, COMMAND})
 	public static String commandRaid = "true";
 
 	@Rule(categories = {TIS, COMMAND})

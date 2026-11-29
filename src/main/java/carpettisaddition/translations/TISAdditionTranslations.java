@@ -28,7 +28,7 @@ import carpet.CarpetSettings;
 
 import carpettisaddition.CarpetTISAdditionServer;
 import carpettisaddition.CarpetTISAdditionSettings;
-import carpettisaddition.commands.playerattach.PlayerAttachAccess;
+import carpettisaddition.commands.possession.PossessionAccess;
 import carpettisaddition.mixins.translations.StyleAccessor;
 import carpettisaddition.utils.Messenger;
 import com.google.common.collect.Maps;
@@ -121,7 +121,7 @@ public class TISAdditionTranslations
 		{
 			return translate(text);
 		}
-		ServerPlayer account = PlayerAttachAccess.getAccountPlayer(player);
+		ServerPlayer account = PossessionAccess.getAccountPlayer(player);
 		return translate(text, ((ServerPlayerEntityWithClientLanguage)account).getClientLanguage$TISCM());
 	}
 

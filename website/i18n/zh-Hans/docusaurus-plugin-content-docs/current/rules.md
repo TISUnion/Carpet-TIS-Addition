@@ -175,6 +175,18 @@ Minecraft 1.21.2 及以上版本需要客户端也安装本模组，才能取消
 - 分类: `TIS`, `COMMAND`, `CREATIVE`
 
 
+## 假人附身命令开关 (commandPossession)
+
+控制 `/possession` 和 `/player <name> attach` 的使用权限
+
+使用 `/player <name> attach` 还需要 Carpet 的 `/player` 命令权限
+
+- 类型: `String`
+- 默认值: `ops`
+- 参考选项: `true`, `false`, `ops`, `0`, `1`, `2`, `3`, `4`
+- 分类: `TIS`, `COMMAND`
+
+
 ## 袭击追踪器 (commandRaid)
 
 启用 `/raid` 命令用于列出或追踪袭击信息

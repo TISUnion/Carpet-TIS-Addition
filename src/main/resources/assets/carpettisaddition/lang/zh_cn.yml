@@ -524,6 +524,17 @@ carpettisaddition:
               §l三角分布§r，由峰值x坐标 (§7<mode>§r) 和半宽度 (§7<deviation>§r) 确定
               值域范围为 [§7<mode>§r - §7<deviation>§r, §7<mode>§r + §7<deviation>§r]
               可选的，你可以使用 §7<lower_bound>§r 或 §7<upper_bound>§r 参数指定随机值的上下界。所有超出界限的值将被替换成上界 / 下界值
+    possession:
+      attached: 已附身到 %s。使用 /possession detach 恢复操控自己的角色。
+      detached: 已解除对 %s 的附身。
+      detach_before_attaching: 请先使用 /possession detach 解除附身，再附身到另一个假人。
+      target_must_be_fake: 目标必须是在线的 Carpet 假人。
+      operation_in_progress: 你或目标假人已有正在进行的附身操作。
+      players_must_be_alive: 你和目标假人都必须存活。
+      dismount_before_attaching: 请先离开你正在驾驶的载具，再执行附身。
+      wait_for_switch: 请等待上一次玩家切换完成。
+      attachment_cancelled: 附身已取消，因为你或目标假人已无法参与附身，或你已开始驾驶载具。
+      not_attached: 你当前没有附身到假人。
     sleep:
       help: 即时阻塞当前线程给定持续时间，可用于制造卡顿
       usage: '使用方法: %1$s'
@@ -914,6 +925,11 @@ carpettisaddition:
         extra:
           '0': 该规则默认关闭，因为“perTick”的表现已经超出了原版可能的范畴：原版客户端无法在单游戏刻内执行多个动作输入
           '1': 不过你仍可以通过该选项启用“perTick”动作模式，或限制其仅允许管理员玩家使用
+      commandPossession:
+        name: 假人附身命令开关
+        desc: 控制 /possession 和 /player <name> attach 的使用权限
+        extra:
+          '0': 使用 /player <name> attach 还需要 Carpet 的 /player 命令权限
       commandRaid:
         name: 袭击追踪器
         desc: 启用/raid命令用于列出或追踪袭击信息

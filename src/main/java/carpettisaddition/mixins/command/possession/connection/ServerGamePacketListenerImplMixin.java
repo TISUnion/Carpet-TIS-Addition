@@ -1,0 +1,253 @@
+/*
+ * This file is part of the Carpet TIS Addition project, licensed under the
+ * GNU Lesser General Public License v3.0
+ *
+ * Copyright (C) 2026  Fallen_Breath and contributors
+ *
+ * Carpet TIS Addition is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Carpet TIS Addition is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package carpettisaddition.mixins.command.possession.connection;
+
+import carpettisaddition.commands.possession.PossessionManager;
+import carpettisaddition.commands.possession.PossessionSession;
+import carpettisaddition.commands.possession.connection.DetachedPlayerNetworkHandler;
+import carpettisaddition.commands.possession.connection.PossessionConnectionState;
+import carpettisaddition.commands.possession.connection.PossessionOutboundFilter;
+import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
+import com.llamalad7.mixinextras.injector.ModifyReceiver;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.UUID;
+
+//#if MC >= 1.21.11
+//$$ import org.spongepowered.asm.mixin.Shadow;
+//#endif
+
+//#if MC < 1.20.2
+import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+//#endif
+
+//#if MC >= 1.19.1 && MC < 1.20.2
+//$$ import net.minecraft.network.PacketSendListener;
+//#endif
+
+//#if MC < 1.19.1
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
+//#endif
+
+//#if MC >= 1.16.4
+//$$ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+//$$ import com.llamalad7.mixinextras.sugar.Share;
+//$$ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+//$$ import net.minecraft.network.protocol.PacketUtils;
+//$$ import net.minecraft.network.protocol.game.ServerGamePacketListener;
+//$$ import net.minecraft.server.network.TextFilter;
+//$$ import org.spongepowered.asm.mixin.injection.Coerce;
+//$$ import org.spongepowered.asm.mixin.injection.ModifyArg;
+
+//$$ import java.util.function.Consumer;
+//#endif
+
+@Mixin(ServerGamePacketListenerImpl.class)
+public abstract class ServerGamePacketListenerImplMixin implements ServerGamePacketListenerImplWithPossession
+{
+	//#if MC >= 1.21.11
+	//$$ @Shadow private boolean waitingForRespawn;
+	//$$ @Shadow private int clientLoadedTimeoutTimer;
+	//#endif
+
+	@Unique private final PossessionConnectionState possessionState$TISCM = new PossessionConnectionState();
+
+	@Override
+	public PossessionConnectionState getPossessionState$TISCM()
+	{
+		return this.possessionState$TISCM;
+	}
+
+	//#if MC >= 1.21.11
+	//$$ @Override
+	//$$ public void copyClientLoadStateFrom$TISCM(ServerGamePacketListenerImpl previous)
+	//$$ {
+	//$$ 	ServerGamePacketListenerImplMixin source = (ServerGamePacketListenerImplMixin)(Object)previous;
+	//$$ 	this.waitingForRespawn = source.waitingForRespawn;
+	//$$ 	this.clientLoadedTimeoutTimer = source.clientLoadedTimeoutTimer;
+	//$$ }
+	//$$
+	//#endif
+	//#if MC >= 1.16.4
+	//$$ // The account already joined its filter on the real connection.
+	//$$ @WrapWithCondition(
+	//$$ 		method = "<init>",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/server/network/TextFilter;join()V"
+	//$$ 		)
+	//$$ )
+	//$$ private boolean possession_joinFilterOnLogin(TextFilter filter)
+	//$$ {
+	//$$ 	return !((Object)this instanceof DetachedPlayerNetworkHandler);
+	//$$ }
+	//$$
+	//$$ @Inject(method = {"handleEditBook", "handleSignUpdate"}, at = @At("HEAD"), cancellable = true)
+	//$$ private void possession_beginTextEdit(@Coerce Packet<ServerGamePacketListener> packet, CallbackInfo ci, @Share("switchSeq") LocalIntRef switchSeq)
+	//$$ {
+	//$$ 	switchSeq.set(this.possessionState$TISCM.getClientSwitchSequence());
+	//$$ 	if (this.possessionState$TISCM.isClientSwitchPending())
+	//$$ 	{
+	//$$ 		// A teleport acknowledgement can already be queued ahead of this edit.
+	//$$ 		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
+	//$$ 		PacketUtils.ensureRunningOnSameThread(packet, listener, listener.player.getLevel());
+	//$$ 		ci.cancel();
+	//$$ 	}
+	//$$ }
+	//$$
+	//$$ //#if MC < 1.19.1
+	//$$ @ModifyReceiver(
+	//$$ 		method = "filterTextPacket(Ljava/lang/Object;Ljava/util/function/Consumer;Ljava/util/function/BiFunction;)V",
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/server/level/ServerPlayer;getTextFilter()Lnet/minecraft/server/network/TextFilter;"
+	//$$ 		)
+	//$$ )
+	//$$ private ServerPlayer possession_filterTextForAccount(ServerPlayer player)
+	//$$ {
+	//$$ 	ServerPlayer account = this.possessionState$TISCM.getTextFilterAccount();
+	//$$ 	return account == null ? player : account;
+	//$$ }
+	//$$
+	//$$ //#endif
+	//$$ @ModifyArg(
+	//$$ 		method = {"handleEditBook", "handleSignUpdate"},
+	//$$ 		//#if MC >= 1.19.1
+	//$$ 		//$$ at = @At(
+	//$$ 		//$$ 		value = "INVOKE",
+	//$$ 		//$$ 		target = "Ljava/util/concurrent/CompletableFuture;thenAcceptAsync(Ljava/util/function/Consumer;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"
+	//$$ 		//$$ ),
+	//$$ 		//$$ index = 0
+	//$$ 		//#else
+	//$$ 		at = @At(
+	//$$ 				value = "INVOKE",
+	//$$ 				target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;filterTextPacket(Ljava/util/List;Ljava/util/function/Consumer;)V"
+	//$$ 		),
+	//$$ 		index = 1
+	//$$ 		//#endif
+	//$$ )
+	//$$ private <T> Consumer<T> possession_checkFilteredGameInput(Consumer<T> apply, @Share("switchSeq") LocalIntRef switchSeq)
+	//$$ {
+	//$$ 	// Copy the value before the packet handler returns; filtering may complete after a round trip.
+	//$$ 	int submittedSeq = switchSeq.get();
+	//$$ 	return lines -> {
+	//$$ 		if (submittedSeq == this.possessionState$TISCM.getClientSwitchSequence())
+	//$$ 		{
+	//$$ 			apply.accept(lines);
+	//$$ 		}
+	//$$ 	};
+	//$$ }
+	//#endif
+	@ModifyReceiver(
+			method = "handleTeleportToEntityPacket",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/network/protocol/game/ServerboundTeleportToEntityPacket;getEntity(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;"
+			)
+	)
+	private ServerboundTeleportToEntityPacket possession_resolveSpectatorTarget(ServerboundTeleportToEntityPacket packet, ServerLevel level)
+	{
+		PossessionSession session = PossessionManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
+		if (session == null)
+		{
+			return packet;
+		}
+
+		UUID clientUuid = ((ServerboundTeleportToEntityPacketAccessor)packet).getUuid$TISCM();
+		UUID serverUuid = session.getClientUuidMapping().toServerUuid(clientUuid);
+		return serverUuid.equals(clientUuid) ? packet : new ServerboundTeleportToEntityPacket(serverUuid);
+	}
+
+	//#if MC < 1.20.2
+	@Inject(
+			//#if MC >= 1.19.1
+			//$$ method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			//#else
+			method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V",
+			//#endif
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private void possession_suppressFakePlayerAccountMessages(
+			Packet<?> packet,
+			//#if MC >= 1.19.1
+			//$$ PacketSendListener listener,
+			//#else
+			GenericFutureListener<? extends Future<? super Void>> listener,
+			//#endif
+			CallbackInfo ci
+	)
+	{
+		if (PossessionOutboundFilter.suppressFakeAccountMessage((ServerGamePacketListenerImpl)(Object)this, packet))
+		{
+			DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM(), listener);
+			ci.cancel();
+		}
+	}
+
+	@ModifyVariable(
+			//#if MC >= 1.19.1
+			//$$ method = "send(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V",
+			//#else
+			method = "send(Lnet/minecraft/network/protocol/Packet;Lio/netty/util/concurrent/GenericFutureListener;)V",
+			//#endif
+			at = @At("HEAD"),
+			argsOnly = true
+	)
+	private Packet<?> possession_rewritePacketForClient(Packet<?> packet)
+	{
+		return PossessionOutboundFilter.rewriteForClient((ServerGamePacketListenerImpl)(Object)this, packet);
+	}
+	//#endif
+
+	// Vanilla clears the pending position only after accepting the current teleport ID.
+	@Inject(
+			method = "handleAcceptTeleportPacket",
+			at = @At(
+					value = "FIELD",
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;awaitingPositionFromClient:Lnet/minecraft/world/phys/Vec3;",
+					opcode = Opcodes.PUTFIELD,
+					shift = At.Shift.AFTER
+			)
+	)
+	private void possession_resumeInputAfterTeleportConfirmation(CallbackInfo ci)
+	{
+		//#if MC >= 1.20.2
+		//$$ if (this.getPossessionState$TISCM().getReconfiguration() != null)
+		//$$ {
+		//$$ 	return;
+		//$$ }
+		//#endif
+		this.possessionState$TISCM.finishClientSwitch((ServerGamePacketListenerImpl)(Object)this);
+	}
+}

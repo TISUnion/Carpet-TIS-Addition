@@ -22,7 +22,7 @@ package carpettisaddition.mixins.rule.fakePlayerTicksLikeRealPlayer;
 
 import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.CarpetTISAdditionSettings;
-import carpettisaddition.commands.playerattach.PlayerAttachAccess;
+import carpettisaddition.commands.possession.PossessionAccess;
 import carpettisaddition.helpers.rule.fakePlayerTicksLikeRealPlayer.FakePlayerTicker;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,7 +41,7 @@ public abstract class EntityPlayerMPFakeMixin
 	private boolean fakePlayerTicksLikeRealPlayer_allowImmediatePlayerEntityTick(EntityPlayerMPFake player)
 	{
 		// The real listener already drives this player in the network phase.
-		if (PlayerAttachAccess.isClientControlledFakePlayer(player))
+		if (PossessionAccess.isClientControlledFakePlayer(player))
 		{
 			return false;
 		}

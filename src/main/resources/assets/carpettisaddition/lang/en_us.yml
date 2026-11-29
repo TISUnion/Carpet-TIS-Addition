@@ -524,6 +524,17 @@ carpettisaddition:
               §lTriangular Distribution§r, determined by §7<mode>§r and §7<deviation>§r
               Value range: [§7<mode>§r - §7<deviation>§r, §7<mode>§r + §7<deviation>§r]
               Optionally, you can specified §7<lower_bound>§r or §7<upper_bound>§r for the random value. All out-of-bound value will be clamped into the bound
+    possession:
+      attached: 'Attached to %s. Use /possession detach to return.'
+      detached: 'Detached from %s.'
+      detach_before_attaching: Use /possession detach before attaching to another fake player.
+      target_must_be_fake: The target must be an online Carpet fake player.
+      operation_in_progress: One of these players already has an attachment operation in progress.
+      players_must_be_alive: Both players must be alive.
+      dismount_before_attaching: Dismount the vehicle you are driving before attaching.
+      wait_for_switch: Wait for the previous player switch to finish.
+      attachment_cancelled: 'Attachment cancelled: a player is no longer available or you have started driving a vehicle.'
+      not_attached: You are not attached to a fake player.
     sleep:
       help: Immediately Block the current thread for given duration, can be used to create lag
       usage: 'Usage: %1$s'
@@ -914,6 +925,11 @@ carpettisaddition:
         extra:
           '0': 'This rule is disabled by default since the "perTick" action mode exceeds the capabilities of vanilla behavior: vanilla clients can only perform one action input per tick'
           '1': However, you can still enable the "perTick" action mode or restrict it to operator players only with this rule
+      commandPossession:
+        name: commandPossession
+        desc: Controls access to /possession and /player <name> attach
+        extra:
+          '0': The /player <name> attach command also requires permission to use Carpet's /player command
       commandRaid:
         name: commandRaid
         desc: Enables /raid command for raid listing and tracking
