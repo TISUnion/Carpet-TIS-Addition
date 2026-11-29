@@ -47,11 +47,11 @@ public abstract class ServerCommonPacketListenerImplMixin
 	//$$ 				target = "Lnet/minecraft/server/network/ServerCommonPacketListenerImpl;checkIfClosed(J)Z"
 	//$$ 		)
 	//$$ )
-	//$$ private ServerCommonPacketListenerImpl possession_checkConfigurationBeforeKeepAlive(ServerCommonPacketListenerImpl listener, long now)
+	//$$ private ServerCommonPacketListenerImpl possession_useConfigurationListenerForClosedCheck(ServerCommonPacketListenerImpl listener, long now)
 	//$$ {
-	//$$ 	if (listener instanceof ServerGamePacketListenerImpl game)
+	//$$ 	if (listener instanceof ServerGamePacketListenerImpl gameListener)
 	//$$ 	{
-	//$$ 		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)game).getPossessionState$TISCM().getReconfiguration();
+	//$$ 		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
 	//$$ 		if (configuration != null)
 	//$$ 		{
 	//$$ 			return configuration;

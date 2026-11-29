@@ -57,7 +57,8 @@ public class PlayerUtils
 		//#else
 		for (MobEffectInstance effect : entity.getActiveEffects())
 		{
-			recipient.connection.send(new ClientboundUpdateMobEffectPacket(entity.getId(), effect
+			recipient.connection.send(new ClientboundUpdateMobEffectPacket(
+					entity.getId(), effect
 					//#if MC >= 1.20.5
 					//$$ , false
 					//#endif

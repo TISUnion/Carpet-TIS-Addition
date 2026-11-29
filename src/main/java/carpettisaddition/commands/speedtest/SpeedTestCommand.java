@@ -225,7 +225,7 @@ public class SpeedTestCommand extends AbstractCommand
 
 	private boolean rejectIfAttachedOrSwitching(ServerPlayer player)
 	{
-		if (PossessionAccess.isAttachedOrSwitching(player))
+		if (PossessionAccess.isInPossessionSessionOrSwitching(player))
 		{
 			Messenger.tell(player, Messenger.s(PossessionTexts.SPEED_TEST_UNAVAILABLE));
 			return true;

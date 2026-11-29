@@ -37,7 +37,7 @@ public abstract class ServerGamePacketListenerImplMixin
 	private void possession_restoreBeforeLogout(CallbackInfo ci)
 	{
 		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
-		PossessionSession session = PossessionManager.getInstance().findSessionByConnection(listener);
+		PossessionSession session = PossessionManager.getInstance().findSessionByGameListener(listener);
 		if (session != null)
 		{
 			session.detachWithoutClientSync();

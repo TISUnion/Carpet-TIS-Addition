@@ -128,15 +128,19 @@ public final class PossessionClientInitializer
 		GameType previousMode = player.gameMode.getPreviousGameModeForPlayer();
 
 		//#if MC >= 1.19.4
-		//$$ ((ServerGamePacketListenerImplWithPossessionChat)player.connection).sendPlayerLogin$TISCM(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(),
-		//$$ 		((PlayerListAccessor)playerList).getSynchronizedRegistries$TISCM(), level.dimensionTypeId(), level.dimension(), seed, playerList.getMaxPlayers(),
-		//$$ 		playerList.getViewDistance(), playerList.getSimulationDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO),
-		//$$ 		!rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat(), player.getLastDeathLocation()
+		//$$ ((ServerGamePacketListenerImplWithPossessionChat)player.connection).sendPlayerLogin$TISCM(new ClientboundLoginPacket(
+		//$$ 		player.getId(), level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(),
+		//$$ 		((PlayerListAccessor)playerList).getSynchronizedRegistries$TISCM(), level.dimensionTypeId(), level.dimension(), seed,
+		//$$ 		playerList.getMaxPlayers(), playerList.getViewDistance(), playerList.getSimulationDistance(),
+		//$$ 		rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN),
+		//$$ 		level.isDebug(), level.isFlat(), player.getLastDeathLocation()
 		//$$ 		//#if MC >= 1.20
 		//$$ 		//$$ , player.getPortalCooldown()
 		//$$ 		//#endif
 		//$$ ));
-		//$$ player.connection.send(new ClientboundRespawnPacket(level.dimensionTypeId(), level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), (byte)0, player.getLastDeathLocation()
+		//$$ player.connection.send(new ClientboundRespawnPacket(
+		//$$ 		level.dimensionTypeId(), level.dimension(), seed, gameType, previousMode,
+		//$$ 		level.isDebug(), level.isFlat(), (byte)0, player.getLastDeathLocation()
 		//$$ 		//#if MC >= 1.20
 		//$$ 		//$$ , player.getPortalCooldown()
 		//$$ 		//#endif
@@ -147,15 +151,17 @@ public final class PossessionClientInitializer
 		//#else
 		DimensionType dimensionType = level.dimensionType();
 		//#endif
-		player.connection.send(new ClientboundLoginPacket(player.getId(),
+		player.connection.send(new ClientboundLoginPacket(
+				player.getId(),
 				//#if MC >= 1.18.2
-				//$$ level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(), player.server.registryAccess(), dimensionType, level.dimension(), seed,
-				//$$ playerList.getMaxPlayers(), playerList.getViewDistance(), playerList.getSimulationDistance(),
+				//$$ level.getLevelData().isHardcore(), gameType, previousMode, player.server.levelKeys(), player.server.registryAccess(),
+				//$$ dimensionType, level.dimension(), seed, playerList.getMaxPlayers(), playerList.getViewDistance(), playerList.getSimulationDistance(),
 				//#else
 				gameType, previousMode, seed, level.getLevelData().isHardcore(), player.server.levelKeys(),
 				((PlayerListAccessor)playerList).getRegistryHolder$TISCM(), dimensionType, level.dimension(), playerList.getMaxPlayers(), playerList.getViewDistance(),
 				//#endif
-				rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat()));
+				rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN), level.isDebug(), level.isFlat()
+		));
 		player.connection.send(new ClientboundRespawnPacket(dimensionType, level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
 		//#endif
 

@@ -71,7 +71,7 @@ public final class PossessionConnectionState
 		}
 		//#if MC >= 1.16.4 && MC < 1.19.1
 		//$$ // Keep using the login account's filter while its connection controls the fake player.
-		//$$ if (PossessionManager.getInstance().findSessionByConnection(listener) == null)
+		//$$ if (PossessionManager.getInstance().findSessionByGameListener(listener) == null)
 		//$$ {
 		//$$ 	this.textFilterAccount = null;
 		//$$ }
@@ -105,12 +105,12 @@ public final class PossessionConnectionState
 	//$$ 	return this.reconfiguration;
 	//$$ }
 	//$$
-	//$$ public void startReconfiguration(ServerPlayer account, ServerGamePacketListenerImpl game)
+	//$$ public void startReconfiguration(ServerPlayer account, ServerGamePacketListenerImpl gameListener)
 	//$$ {
 	//$$ 	if (this.reconfiguration == null)
 	//$$ 	{
-	//$$ 		Connection connection = ((ServerPlayNetworkHandlerAccessor)game).getConnection$TISCM();
-	//$$ 		this.reconfiguration = new PossessionReconfiguration(account, game, connection);
+	//$$ 		Connection connection = ((ServerPlayNetworkHandlerAccessor)gameListener).getConnection$TISCM();
+	//$$ 		this.reconfiguration = new PossessionReconfiguration(account, gameListener, connection);
 	//$$ 		//#if MC >= 1.20.5
 	//$$ 		//$$ connection.send(ClientboundStartConfigurationPacket.INSTANCE);
 	//$$ 		//$$ connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);

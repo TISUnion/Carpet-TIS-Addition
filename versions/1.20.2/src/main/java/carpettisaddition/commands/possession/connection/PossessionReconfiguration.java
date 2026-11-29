@@ -80,7 +80,7 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 	private static final int MAX_PENDING_DELIVERIES = 256;
 
 	private final ServerPlayer account;
-	private final ServerGamePacketListenerImpl game;
+	private final ServerGamePacketListenerImpl gameListener;
 	private final ClientboundPlayerInfoUpdatePacket initialPlayers;
 	private final long startedAt = Util.getMillis();
 	private final Set<UUID> addedPlayerIds = new HashSet<>();
@@ -94,11 +94,11 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 	@Nullable private PacketSendListener lastTabListListener;
 	//#endif
 
-	public PossessionReconfiguration(ServerPlayer account, ServerGamePacketListenerImpl game, Connection connection)
+	public PossessionReconfiguration(ServerPlayer account, ServerGamePacketListenerImpl gameListener, Connection connection)
 	{
-		super(PlayerUtils.getServerFromPlayer(account), connection, ((ServerPlayNetworkHandlerAccessor)game).invokeCreateCookie$TISCM(account.clientInformation()));
+		super(PlayerUtils.getServerFromPlayer(account), connection, ((ServerPlayNetworkHandlerAccessor)gameListener).invokeCreateCookie$TISCM(account.clientInformation()));
 		this.account = account;
-		this.game = game;
+		this.gameListener = gameListener;
 		this.initialPlayers = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.server.getPlayerList().getPlayers());
 	}
 
@@ -106,13 +106,13 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 	public void tick()
 	{
 		// The retained play listener owns player ticks, idle time and the outstanding keep-alive challenge.
-		this.game.tick();
+		this.gameListener.tick();
 	}
 
 	@Override
 	public void handleKeepAlive(ServerboundKeepAlivePacket packet)
 	{
-		this.game.handleKeepAlive(packet);
+		this.gameListener.handleKeepAlive(packet);
 	}
 
 	//#if MC >= 1.20.3
@@ -120,7 +120,7 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 	//$$ public void handleResourcePackResponse(ServerboundResourcePackPacket packet)
 	//$$ {
 	//$$ 	// No pack task was started. Handle replies for the existing stack as in play.
-	//$$ 	this.game.handleResourcePackResponse(packet);
+	//$$ 	this.gameListener.handleResourcePackResponse(packet);
 	//$$ }
 	//$$
 	//#endif
@@ -134,7 +134,7 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 		//#endif
 		//#if MC >= 1.21.4
 		//$$ // The play handler also broadcasts changes to the account's player-list hat.
-		//$$ this.game.handleClientInformation(packet);
+		//$$ this.gameListener.handleClientInformation(packet);
 		//#else
 		this.account.updateOptions(packet.information());
 		//#endif
@@ -149,22 +149,22 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 			//#endif
 	)
 	{
-		this.game.onDisconnect(reason);
+		this.gameListener.onDisconnect(reason);
 	}
 
 	public void returnToControlledPlayer()
 	{
-		PossessionTrackingHelper.removePlayerFromEntityTracking(this.game.player);
-		((ServerGamePacketListenerImplWithPossessionChat)this.game).resetChatForLogin$TISCM(this.account);
+		PossessionTrackingHelper.removePlayerFromEntityTracking(this.gameListener.player);
+		((ServerGamePacketListenerImplWithPossessionChat)this.gameListener).resetChatForLogin$TISCM(this.account);
 		//#if MC >= 1.21.5
-		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), this.game), this.game);
+		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), this.gameListener), this.gameListener);
 		//#elseif MC >= 1.20.5
-		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())), this.game);
+		//$$ this.connection.setupInboundProtocol(GameProtocols.SERVERBOUND.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())), this.gameListener);
 		//#else
-		this.connection.setListener(this.game);
+		this.connection.setListener(this.gameListener);
 		//#endif
-		((ServerGamePacketListenerImplWithPossession)this.game).finishReconfiguration$TISCM();
-		PossessionClientInitializer.initializeClientForControlledPlayer(this.game.player, this);
+		((ServerGamePacketListenerImplWithPossession)this.gameListener).finishReconfiguration$TISCM();
+		PossessionClientInitializer.initializeClientForControlledPlayer(this.gameListener.player, this);
 		//#if MC < 1.20.5
 		this.connection.resumeInboundAfterProtocolChange();
 		//#endif
@@ -181,7 +181,7 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 	)
 	{
 		Runnable send = () -> this.connection.send(packet, listener, flush);
-		if (this.tryDefer(send))
+		if (this.tryQueueOrSend(send))
 		{
 			return;
 		}
@@ -190,20 +190,20 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 			var previous = this.lastTabListListener;
 			this.lastTabListDelivery = send;
 			this.lastTabListListener = listener;
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(this.connection, previous);
+			DetachedPlayerNetworkHandler.completeDiscardedPacketSend(this.connection, previous);
 			return;
 		}
 		if (!(packet instanceof ClientboundCommandsPacket))
 		{
 			this.droppedMessages++;
 		}
-		DetachedPlayerNetworkHandler.completeDiscardedPacket(this.connection, listener);
+		DetachedPlayerNetworkHandler.completeDiscardedPacketSend(this.connection, listener);
 	}
 
 	public synchronized void deferPlayerChat(PlayerChatMessage message, ChatType.Bound type)
 	{
 		// Pack signatures against the new client's cache when delivering the message.
-		if (!this.tryDefer(() -> this.game.sendPlayerChatMessage(message, type)))
+		if (!this.tryQueueOrSend(() -> this.gameListener.sendPlayerChatMessage(message, type)))
 		{
 			this.droppedMessages++;
 		}
@@ -218,10 +218,10 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 			//#endif
 	)
 	{
-		if (!this.tryDefer(() -> this.game.send(packet, listener)))
+		if (!this.tryQueueOrSend(() -> this.gameListener.send(packet, listener)))
 		{
 			this.needsPlayerListSync = true;
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(this.connection, listener);
+			DetachedPlayerNetworkHandler.completeDiscardedPacketSend(this.connection, listener);
 		}
 		else if (this.pendingMessages != null && packet instanceof ClientboundPlayerInfoUpdatePacket update)
 		{
@@ -229,7 +229,7 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 		}
 	}
 
-	private boolean tryDefer(Runnable send)
+	private boolean tryQueueOrSend(Runnable send)
 	{
 		if (this.pendingMessages == null)
 		{
@@ -248,14 +248,14 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 	{
 		Queue<Runnable> deliveries = this.pendingMessages;
 		this.pendingMessages = null;
-		this.game.send(this.initialPlayers);
+		this.gameListener.send(this.initialPlayers);
 		deliveries.forEach(Runnable::run);
 		if (this.needsPlayerListSync)
 		{
 			// ADD_PLAYER does not replace an existing profile. Remove every ID the replay could have added.
 			this.initialPlayers.entries().forEach(entry -> this.addedPlayerIds.add(entry.profileId()));
-			this.game.send(new ClientboundPlayerInfoRemovePacket(List.copyOf(this.addedPlayerIds)));
-			this.game.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.server.getPlayerList().getPlayers()));
+			this.gameListener.send(new ClientboundPlayerInfoRemovePacket(List.copyOf(this.addedPlayerIds)));
+			this.gameListener.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.server.getPlayerList().getPlayers()));
 		}
 		if (this.lastTabListDelivery != null)
 		{

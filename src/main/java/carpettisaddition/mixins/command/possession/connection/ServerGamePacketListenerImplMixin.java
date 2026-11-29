@@ -175,9 +175,9 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 					target = "Lnet/minecraft/network/protocol/game/ServerboundTeleportToEntityPacket;getEntity(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;"
 			)
 	)
-	private ServerboundTeleportToEntityPacket possession_resolveSpectatorTarget(ServerboundTeleportToEntityPacket packet, ServerLevel level)
+	private ServerboundTeleportToEntityPacket possession_rewriteSpectatorTargetUuid(ServerboundTeleportToEntityPacket packet, ServerLevel level)
 	{
-		PossessionSession session = PossessionManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
+		PossessionSession session = PossessionManager.getInstance().findSessionByGameListener((ServerGamePacketListenerImpl)(Object)this);
 		if (session == null)
 		{
 			return packet;
@@ -208,9 +208,9 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 			CallbackInfo ci
 	)
 	{
-		if (PossessionOutboundFilter.suppressFakeAccountMessage((ServerGamePacketListenerImpl)(Object)this, packet))
+		if (PossessionOutboundFilter.shouldSuppressFakeAccountMessage((ServerGamePacketListenerImpl)(Object)this, packet))
 		{
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM(), listener);
+			DetachedPlayerNetworkHandler.completeDiscardedPacketSend(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM(), listener);
 			ci.cancel();
 		}
 	}

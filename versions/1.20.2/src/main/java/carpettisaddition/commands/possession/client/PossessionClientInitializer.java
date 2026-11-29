@@ -103,8 +103,9 @@ public final class PossessionClientInitializer
 		PlayerList playerList = server.getPlayerList();
 		GameRules rules = level.getGameRules();
 
-		player.connection.send(new ClientboundLoginPacket(player.getId(), level.getLevelData().isHardcore(), server.levelKeys(), playerList.getMaxPlayers(),
-				playerList.getViewDistance(), playerList.getSimulationDistance(),
+		player.connection.send(new ClientboundLoginPacket(
+				player.getId(), level.getLevelData().isHardcore(), server.levelKeys(),
+				playerList.getMaxPlayers(), playerList.getViewDistance(), playerList.getSimulationDistance(),
 				//#if MC >= 1.21.11
 				//$$ rules.get(GameRules.REDUCED_DEBUG_INFO), !rules.get(GameRules.IMMEDIATE_RESPAWN), rules.get(GameRules.LIMITED_CRAFTING),
 				//#else

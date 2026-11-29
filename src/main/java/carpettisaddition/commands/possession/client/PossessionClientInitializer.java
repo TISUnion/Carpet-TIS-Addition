@@ -94,12 +94,18 @@ public final class PossessionClientInitializer
 		// Login assigns the entity ID. A dimension change rebuilds the world and resets the client's loading state.
 		//#if MC >= 1.15
 		long seed = LevelData.obfuscateSeed(level.getLevelData().getSeed());
-		player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, seed, level.getLevelData().isHardcore(), temporaryDimension, playerList.getMaxPlayers(),
-				level.getLevelData().getGeneratorType(), playerList.getViewDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN)));
+		player.connection.send(new ClientboundLoginPacket(
+				player.getId(), gameType, seed, level.getLevelData().isHardcore(), temporaryDimension,
+				playerList.getMaxPlayers(), level.getLevelData().getGeneratorType(), playerList.getViewDistance(),
+				rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO), !rules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN)
+		));
 		player.connection.send(new ClientboundRespawnPacket(player.dimension, seed, level.getLevelData().getGeneratorType(), gameType));
 		//#else
-		//$$ player.connection.send(new ClientboundLoginPacket(player.getId(), gameType, level.getLevelData().isHardcore(), temporaryDimension, playerList.getMaxPlayers(),
-		//$$ 		level.getLevelData().getGeneratorType(), playerList.getViewDistance(), rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO)));
+		//$$ player.connection.send(new ClientboundLoginPacket(
+		//$$ 		player.getId(), gameType, level.getLevelData().isHardcore(), temporaryDimension,
+		//$$ 		playerList.getMaxPlayers(), level.getLevelData().getGeneratorType(), playerList.getViewDistance(),
+		//$$ 		rules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO)
+		//$$ ));
 		//$$ player.connection.send(new ClientboundRespawnPacket(player.dimension, level.getLevelData().getGeneratorType(), gameType));
 		//#endif
 

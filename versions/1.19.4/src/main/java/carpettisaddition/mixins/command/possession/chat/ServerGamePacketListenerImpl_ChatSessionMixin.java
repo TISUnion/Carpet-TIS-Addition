@@ -102,14 +102,14 @@ public abstract class ServerGamePacketListenerImpl_ChatSessionMixin implements S
 					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;lastSeenMessages:Lnet/minecraft/network/chat/LastSeenMessagesValidator;"
 			)
 	)
-	private LastSeenMessagesValidator possession_recordOnCurrentWindow(LastSeenMessagesValidator vanilla)
+	private LastSeenMessagesValidator possession_useOutgoingChatAckValidator(LastSeenMessagesValidator vanilla)
 	{
 		return this.outgoingChatAcks$TISCM == null ? vanilla : this.outgoingChatAcks$TISCM;
 	}
 
 	// Pong and chat acknowledgements are handled in wire order on this connection's network thread.
 	@Inject(method = "handlePong", at = @At("HEAD"))
-	private void possession_acceptNewChatWindow(ServerboundPongPacket packet, CallbackInfo ci)
+	private void possession_switchChatAckValidatorOnPong(ServerboundPongPacket packet, CallbackInfo ci)
 	{
 		Queue<Pair<Integer, LastSeenMessagesValidator>> pending = this.pendingChatResets$TISCM;
 		if (pending == null)

@@ -42,12 +42,12 @@ public final class PossessionTexts
 	{
 	}
 
-	public static void attached(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
+	public static void sendAttachmentFeedback(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
 	{
 		sendFeedback(originalPlayer, translate("attached", fakePlayer.getGameProfile().getName()));
 	}
 
-	public static void detached(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
+	public static void sendDetachFeedback(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
 	{
 		sendFeedback(originalPlayer, translate("detached", fakePlayer.getGameProfile().getName()));
 	}

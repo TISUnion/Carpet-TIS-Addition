@@ -57,30 +57,30 @@ public final class PossessionOutboundFilter
 	{
 	}
 
-	public static boolean suppressFakeAccountMessage(ServerGamePacketListenerImpl game, Packet<?> packet)
+	public static boolean shouldSuppressFakeAccountMessage(ServerGamePacketListenerImpl gameListener, Packet<?> packet)
 	{
-		return isAccountMessage(packet) && PossessionManager.getInstance().findSessionByConnection(game) != null;
+		return isAccountMessage(packet) && PossessionManager.getInstance().findSessionByGameListener(gameListener) != null;
 	}
 
-	public static Packet<?> rewriteForClient(ServerGamePacketListenerImpl game, Packet<?> packet)
+	public static Packet<?> rewriteForClient(ServerGamePacketListenerImpl gameListener, Packet<?> packet)
 	{
 		//#if MC >= 1.20.2
-		//$$ if (((ServerGamePacketListenerImplWithPossession)game).getPossessionState$TISCM().getReconfiguration() != null)
+		//$$ if (((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration() != null)
 		//$$ {
 		//$$ 	return packet;
 		//$$ }
 		//#endif
-		PossessionSession session = PossessionManager.getInstance().findSessionByConnection(game);
+		PossessionSession session = PossessionManager.getInstance().findSessionByGameListener(gameListener);
 		return session == null ? packet : PossessionPacketRewriter.rewriteForClient(packet, session);
 	}
 
-	public static boolean forwardFromDetachedPlayer(Packet<?> packet)
+	public static boolean shouldForwardFromDetachedPlayer(Packet<?> packet)
 	{
 		return isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket;
 	}
 
 	//#if MC >= 1.20.5
-	//$$ public static boolean sendThroughGameListener(Packet<?> packet)
+	//$$ public static boolean shouldSendThroughGameListener(Packet<?> packet)
 	//$$ {
 	//$$ 	return packet instanceof ClientboundDebugSamplePacket;
 	//$$ }
@@ -92,7 +92,7 @@ public final class PossessionOutboundFilter
 	//$$ 	SEND, DEFER_PLAYER_LIST, DEFER_ACCOUNT, DISCARD
 	//$$ }
 	//$$
-	//$$ public static ConfigurationDelivery duringConfiguration(Packet<?> packet)
+	//$$ public static ConfigurationDelivery getConfigurationDelivery(Packet<?> packet)
 	//$$ {
 	//$$ 	if (packet instanceof ClientboundKeepAlivePacket)
 	//$$ 	{

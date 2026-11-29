@@ -35,7 +35,7 @@ public abstract class ServerGamePacketListenerImplMixin
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void possession_tickOriginalPlayer(CallbackInfo ci)
 	{
-		PossessionSession session = PossessionManager.getInstance().findSessionByConnection((ServerGamePacketListenerImpl)(Object)this);
+		PossessionSession session = PossessionManager.getInstance().findSessionByGameListener((ServerGamePacketListenerImpl)(Object)this);
 		if (session != null)
 		{
 			//#if MC >= 1.21.9

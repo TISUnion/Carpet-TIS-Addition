@@ -44,7 +44,7 @@ public final class PossessionManager
 {
 	private static final PossessionManager INSTANCE = new PossessionManager();
 
-	private final Map<ServerGamePacketListenerImpl, PossessionSession> sessionsByConnection = Collections.synchronizedMap(new IdentityHashMap<>());
+	private final Map<ServerGamePacketListenerImpl, PossessionSession> sessionsByGameListener = Collections.synchronizedMap(new IdentityHashMap<>());
 	private final Map<ServerPlayer, PossessionSession> sessionsByPlayer = Collections.synchronizedMap(new IdentityHashMap<>());
 	private final Map<MinecraftServer, Deque<Runnable>> pendingRequests = new IdentityHashMap<>();
 	private final Set<ServerPlayer> reservedPlayers = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -140,12 +140,12 @@ public final class PossessionManager
 		if (session.markDetachRequested())
 		{
 			this.enqueueAttachmentRequest(PlayerUtils.getServerFromPlayer(session.getOriginalPlayer()), () -> {
-				if (this.findSessionByConnection(session.getClientListener()) == session)
+				if (this.findSessionByGameListener(session.getClientListener()) == session)
 				{
 					if (((ServerPlayNetworkHandlerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
 					{
 						session.detachAndResynchronizeOriginalPlayer();
-						PossessionTexts.detached(session.getOriginalPlayer(), session.getFakePlayer());
+						PossessionTexts.sendDetachFeedback(session.getOriginalPlayer(), session.getFakePlayer());
 					}
 					else
 					{
@@ -220,17 +220,17 @@ public final class PossessionManager
 	}
 
 	@Nullable
-	public PossessionSession findSessionByConnection(ServerGamePacketListenerImpl listener)
+	public PossessionSession findSessionByGameListener(ServerGamePacketListenerImpl listener)
 	{
-		return this.sessionsByConnection.get(listener);
+		return this.sessionsByGameListener.get(listener);
 	}
 
 	public ServerPlayer getAccountPlayer(ServerGamePacketListenerImpl listener)
 	{
 		// The session must exist whenever listener.player points to the controlled fake player.
-		synchronized (this.sessionsByConnection)
+		synchronized (this.sessionsByGameListener)
 		{
-			PossessionSession session = this.sessionsByConnection.get(listener);
+			PossessionSession session = this.sessionsByGameListener.get(listener);
 			return session == null ? listener.player : session.getOriginalPlayer();
 		}
 	}
@@ -294,7 +294,7 @@ public final class PossessionManager
 	public void registerSession(PossessionSession session)
 	{
 		// Publish the session before the listener starts controlling the fake player.
-		this.sessionsByConnection.put(session.getClientListener(), session);
+		this.sessionsByGameListener.put(session.getClientListener(), session);
 		this.sessionsByPlayer.put(session.getOriginalPlayer(), session);
 		this.sessionsByPlayer.put(session.getFakePlayer(), session);
 	}
@@ -302,7 +302,7 @@ public final class PossessionManager
 	public void unregisterSession(PossessionSession session)
 	{
 		// The original player must already be back on the listener.
-		this.sessionsByConnection.remove(session.getClientListener());
+		this.sessionsByGameListener.remove(session.getClientListener());
 		this.sessionsByPlayer.remove(session.getOriginalPlayer());
 		this.sessionsByPlayer.remove(session.getFakePlayer());
 	}
@@ -333,7 +333,7 @@ public final class PossessionManager
 
 	public void onServerClosed(MinecraftServer server)
 	{
-		for (PossessionSession session : new ArrayList<>(this.sessionsByConnection.values()))
+		for (PossessionSession session : new ArrayList<>(this.sessionsByGameListener.values()))
 		{
 			if (PlayerUtils.getServerFromPlayer(session.getOriginalPlayer()) == server)
 			{

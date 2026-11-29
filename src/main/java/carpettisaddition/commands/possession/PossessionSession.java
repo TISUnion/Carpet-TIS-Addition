@@ -158,11 +158,11 @@ public final class PossessionSession
 
 	public void detachWithoutClientSync()
 	{
-		ServerGamePacketListenerImplWithPossession connection = (ServerGamePacketListenerImplWithPossession)this.clientListener;
-		connection.getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
+		ServerGamePacketListenerImplWithPossession gameListener = (ServerGamePacketListenerImplWithPossession)this.clientListener;
+		gameListener.getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
 		this.restorePlayerConnections();
 		PossessionSession.endPlayerActions(this.fakePlayer);
-		connection.getPossessionState$TISCM().finishClientSwitch(this.clientListener);
+		gameListener.getPossessionState$TISCM().finishClientSwitch(this.clientListener);
 	}
 
 	private void restorePlayerConnections()

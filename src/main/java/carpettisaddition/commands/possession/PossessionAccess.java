@@ -52,7 +52,7 @@ public final class PossessionAccess
 		return PossessionManager.getInstance().isClientControlledFakePlayer(player);
 	}
 
-	public static boolean isAttachedOrSwitching(ServerPlayer player)
+	public static boolean isInPossessionSessionOrSwitching(ServerPlayer player)
 	{
 		PossessionManager manager = PossessionManager.getInstance();
 		return manager.findSessionByPlayer(player) != null || manager.isClientSwitchPending(player.connection);

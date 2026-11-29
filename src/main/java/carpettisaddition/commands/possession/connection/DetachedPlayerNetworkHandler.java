@@ -145,7 +145,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		this.player.getLevel().getChunkSource().move(this.player);
 	}
 
-	public static void completeDiscardedPacket(
+	public static void completeDiscardedPacketSend(
 			Connection connection,
 			//#if MC >= 1.21.6
 			//$$ @Nullable ChannelFutureListener listener
@@ -249,7 +249,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		)
 		{
 			//#if MC >= 1.20.5
-			//$$ if (PossessionOutboundFilter.sendThroughGameListener(packet))
+			//$$ if (PossessionOutboundFilter.shouldSendThroughGameListener(packet))
 			//$$ {
 			//$$ 	// The real play listener drops live samples while the client is in configuration.
 			//$$ 	this.attachment.getClientListener().send(packet, listener);
@@ -257,7 +257,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 			//$$ }
 			//#endif
 			// Forward the account's command tree. Client initialization also sends one through the controlled player.
-			if (PossessionOutboundFilter.forwardFromDetachedPlayer(packet))
+			if (PossessionOutboundFilter.shouldForwardFromDetachedPlayer(packet))
 			{
 				//#if MC >= 1.20.2
 				//$$ PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)this.attachment.getClientListener()).getPossessionState$TISCM().getReconfiguration();
@@ -275,7 +275,7 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 			}
 			else
 			{
-				completeDiscardedPacket(this.realConnection, listener);
+				completeDiscardedPacketSend(this.realConnection, listener);
 			}
 		}
 	}

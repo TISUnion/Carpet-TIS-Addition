@@ -66,7 +66,7 @@ public abstract class EntityPlayerMPFakeMixin
 			//#endif
 	)
 	{
-		PossessionSession session = PossessionManager.getInstance().findSessionByConnection(listener);
+		PossessionSession session = PossessionManager.getInstance().findSessionByGameListener(listener);
 		if (session != null && session.getFakePlayer() == (Object)this)
 		{
 			session.scheduleQueuedFakePlayerLogout(reason);

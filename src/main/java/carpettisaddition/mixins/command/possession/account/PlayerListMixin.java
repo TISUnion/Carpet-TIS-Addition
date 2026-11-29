@@ -32,11 +32,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(PlayerList.class)
 public abstract class PlayerListMixin
 {
-	@ModifyVariable(
-			method = "sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V",
-			at = @At("HEAD"),
-			argsOnly = true
-	)
+	@ModifyVariable(method = "sendPlayerPermissionLevel(Lnet/minecraft/server/level/ServerPlayer;)V", at = @At("HEAD"), argsOnly = true)
 	private ServerPlayer possession_selectPermissionRecipient(ServerPlayer player)
 	{
 		PossessionSession session = PossessionManager.getInstance().findSessionByPlayer(player);

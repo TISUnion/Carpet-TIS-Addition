@@ -76,30 +76,26 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 		this.chunkSender = new PlayerChunkSender(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM().isMemoryConnection());
 	}
 
-	@Inject(
-			method = "handleConfigurationAcknowledged",
-			at = @At("HEAD"),
-			cancellable = true
-	)
+	@Inject(method = "handleConfigurationAcknowledged", at = @At("HEAD"), cancellable = true)
 	private void possession_enterConfiguration(ServerboundConfigurationAcknowledgedPacket packet, CallbackInfo ci)
 	{
-		PossessionReconfiguration configuration = this.getPossessionState$TISCM().getReconfiguration();
-		if (configuration != null)
+		PossessionReconfiguration configurationListener = this.getPossessionState$TISCM().getReconfiguration();
+		if (configurationListener != null)
 		{
 			Connection connection = ((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM();
 			//#if MC >= 1.20.5
-			//$$ connection.setupInboundProtocol(ConfigurationProtocols.SERVERBOUND, configuration);
+			//$$ connection.setupInboundProtocol(ConfigurationProtocols.SERVERBOUND, configurationListener);
 			//#else
-			connection.setListener(configuration);
+			connection.setListener(configurationListener);
 			//#endif
 			((ServerPlayNetworkHandlerAccessor)this).getServer().execute(() -> {
-				if (connection.isConnected() && connection.getPacketListener() == configuration)
+				if (connection.isConnected() && connection.getPacketListener() == configurationListener)
 				{
 					//#if MC >= 1.20.3
 					//$$ // The client keeps its registries, feature flags and resource pack stack across reconfiguration.
-					//$$ configuration.returnToWorld();
+					//$$ configurationListener.returnToWorld();
 					//#else
-					configuration.startConfiguration();
+					configurationListener.startConfiguration();
 					//#endif
 				}
 			});

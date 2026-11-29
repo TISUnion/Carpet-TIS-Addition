@@ -167,7 +167,7 @@ public final class PossessionCommand extends AbstractCommand
 			switch (result)
 			{
 				case ATTACHED:
-					PossessionTexts.attached(originalPlayer, fakePlayer);
+					PossessionTexts.sendAttachmentFeedback(originalPlayer, fakePlayer);
 					break;
 				case CANCELLED:
 					PossessionTexts.sendFeedback(originalPlayer, PossessionTexts.translate("attachment_cancelled"));

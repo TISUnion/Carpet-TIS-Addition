@@ -37,7 +37,7 @@ public abstract class ServerEntityMixin
 	@Shadow @Final private Entity entity;
 
 	@Inject(method = "addPairing", at = @At("RETURN"))
-	private void possession_syncAfterEntitySpawn(ServerPlayer player, CallbackInfo ci)
+	private void possession_syncAfterEntityPairing(ServerPlayer player, CallbackInfo ci)
 	{
 		((ServerPlayerWithPossessionTracking)player).onEntityPaired$TISCM(this.entity);
 	}

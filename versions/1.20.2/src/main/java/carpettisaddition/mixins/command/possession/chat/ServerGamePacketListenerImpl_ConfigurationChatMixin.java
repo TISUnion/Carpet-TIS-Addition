@@ -37,11 +37,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImpl_ConfigurationChatMixin
 {
-	@Inject(
-			method = "sendPlayerChatMessage",
-			at = @At("HEAD"),
-			cancellable = true
-	)
+	@Inject(method = "sendPlayerChatMessage", at = @At("HEAD"), cancellable = true)
 	private void possession_deferPlayerChat(PlayerChatMessage message, ChatType.Bound type, CallbackInfo ci)
 	{
 		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)(Object)this).getPossessionState$TISCM().getReconfiguration();

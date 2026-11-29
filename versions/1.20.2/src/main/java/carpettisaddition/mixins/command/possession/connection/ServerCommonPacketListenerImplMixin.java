@@ -67,21 +67,21 @@ public abstract class ServerCommonPacketListenerImplMixin
 			CallbackInfo ci
 	)
 	{
-		if (!((Object)this instanceof ServerGamePacketListenerImpl game))
+		if (!((Object)this instanceof ServerGamePacketListenerImpl gameListener))
 		{
 			return;
 		}
-		if (PossessionOutboundFilter.suppressFakeAccountMessage(game, packet))
+		if (PossessionOutboundFilter.shouldSuppressFakeAccountMessage(gameListener, packet))
 		{
-			DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)game).getConnection$TISCM(), callback);
+			DetachedPlayerNetworkHandler.completeDiscardedPacketSend(((ServerPlayNetworkHandlerAccessor)gameListener).getConnection$TISCM(), callback);
 			ci.cancel();
 			return;
 		}
 
-		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)game).getPossessionState$TISCM().getReconfiguration();
+		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
 		if (configuration != null)
 		{
-			PossessionOutboundFilter.ConfigurationDelivery delivery = PossessionOutboundFilter.duringConfiguration(packet);
+			PossessionOutboundFilter.ConfigurationDelivery delivery = PossessionOutboundFilter.getConfigurationDelivery(packet);
 			if (delivery == PossessionOutboundFilter.ConfigurationDelivery.SEND)
 			{
 				return;
@@ -96,7 +96,7 @@ public abstract class ServerCommonPacketListenerImplMixin
 			}
 			else
 			{
-				DetachedPlayerNetworkHandler.completeDiscardedPacket(((ServerPlayNetworkHandlerAccessor)game).getConnection$TISCM(), callback);
+				DetachedPlayerNetworkHandler.completeDiscardedPacketSend(((ServerPlayNetworkHandlerAccessor)gameListener).getConnection$TISCM(), callback);
 			}
 			ci.cancel();
 		}
@@ -113,9 +113,9 @@ public abstract class ServerCommonPacketListenerImplMixin
 	)
 	private Packet<?> possession_rewritePacketForClient(Packet<?> packet)
 	{
-		if ((Object)this instanceof ServerGamePacketListenerImpl game)
+		if ((Object)this instanceof ServerGamePacketListenerImpl gameListener)
 		{
-			return PossessionOutboundFilter.rewriteForClient(game, packet);
+			return PossessionOutboundFilter.rewriteForClient(gameListener, packet);
 		}
 		return packet;
 	}

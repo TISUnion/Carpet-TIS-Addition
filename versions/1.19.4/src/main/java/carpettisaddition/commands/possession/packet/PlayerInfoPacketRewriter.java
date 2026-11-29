@@ -56,43 +56,46 @@ public final class PlayerInfoPacketRewriter extends PossessionPacketRewriter<Cli
 		boolean changed = false;
 		for (Entry entry : packet.entries())
 		{
-			UUID id = session.getClientUuidMapping().toClientUuid(entry.profileId());
-			if (id.equals(entry.profileId()))
+			UUID clientUuid = session.getClientUuidMapping().toClientUuid(entry.profileId());
+			if (clientUuid.equals(entry.profileId()))
 			{
 				entries.add(entry);
 				continue;
 			}
 			changed = true;
-			boolean local = id.equals(account.getUUID());
+			boolean isLocalPlayerEntry = clientUuid.equals(account.getUUID());
 			GameProfile profile = null;
 			if (entry.profile() != null)
 			{
 				//#if MC >= 1.21.9
-				//$$ profile = new GameProfile(id, entry.profile().name(), entry.profile().properties());
+				//$$ profile = new GameProfile(clientUuid, entry.profile().name(), entry.profile().properties());
 				//#else
-				profile = new GameProfile(id, entry.profile().getName());
+				profile = new GameProfile(clientUuid, entry.profile().getName());
 				profile.getProperties().putAll(entry.profile().getProperties());
 				//#endif
 			}
 			//#if MC >= 1.20.2
-			//$$ RemoteChatSession.Data chat = local ? PlayerInfoPacketRewriter.getAccountChatSession(packet, account) : null;
+			//$$ RemoteChatSession.Data chat = isLocalPlayerEntry ? PlayerInfoPacketRewriter.getAccountChatSession(packet, account) : null;
 			//#else
 			RemoteChatSession sessionForAccount = account.getChatSession();
-			RemoteChatSession.Data chat = local && sessionForAccount != null ? sessionForAccount.asData() : null;
+			RemoteChatSession.Data chat = isLocalPlayerEntry && sessionForAccount != null ? sessionForAccount.asData() : null;
 			//#endif
-			entries.add(new Entry(id, profile, entry.listed(), entry.latency(), entry.gameMode(), entry.displayName(),
+			entries.add(new Entry(
+					clientUuid, profile, entry.listed(), entry.latency(), entry.gameMode(), entry.displayName(),
 					//#if MC >= 1.21.4
 					//$$ entry.showHat(),
 					//#endif
 					//#if MC >= 1.21.2
 					//$$ entry.listOrder(),
 					//#endif
-					chat));
+					chat
+			));
 
 			// Vanilla announces a new session with a standalone INITIALIZE_CHAT update for the account.
-			if (!local && packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT) && !packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER))
+			if (!isLocalPlayerEntry && packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT) && !packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER))
 			{
-				entries.add(new Entry(account.getUUID(), account.getGameProfile(), true,
+				entries.add(new Entry(
+						account.getUUID(), account.getGameProfile(), true,
 						//#if MC >= 1.20.2
 						//$$ controlled.connection.latency(),
 						//#else
@@ -105,7 +108,8 @@ public final class PlayerInfoPacketRewriter extends PossessionPacketRewriter<Cli
 						//#if MC >= 1.21.2
 						//$$ controlled.getTabListOrder(),
 						//#endif
-						entry.chatSession()));
+						entry.chatSession()
+				));
 			}
 		}
 		if (!changed)
