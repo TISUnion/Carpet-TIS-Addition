@@ -73,6 +73,10 @@ import carpet.patches.NetworkManagerFake;
 
 public final class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 {
+	//#if MC >= 1.19.3
+	//$$ private static final ThreadLocal<ServerGamePacketListenerImpl> accountChatListener = new ThreadLocal<>();
+	//#endif
+
 	private final PossessionSession attachment;
 
 	public DetachedPlayerNetworkHandler(PossessionSession attachment)
@@ -172,7 +176,33 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	//$$ @Override
 	//$$ public void sendPlayerChatMessage(PlayerChatMessage message, ChatType.Bound type)
 	//$$ {
-	//$$ 	this.getClientListener().sendPlayerChatMessage(message, type);
+	//$$ 	sendAccountPlayerChat(this.getClientListener(), message, type);
+	//$$ }
+	//$$
+	//$$ static boolean isSendingAccountPlayerChat(ServerGamePacketListenerImpl gameListener)
+	//$$ {
+	//$$ 	return accountChatListener.get() == gameListener;
+	//$$ }
+	//$$
+	//$$ static void sendAccountPlayerChat(ServerGamePacketListenerImpl gameListener, PlayerChatMessage message, ChatType.Bound type)
+	//$$ {
+	//$$ 	ServerGamePacketListenerImpl previousListener = accountChatListener.get();
+	//$$ 	accountChatListener.set(gameListener);
+	//$$ 	try
+	//$$ 	{
+	//$$ 		gameListener.sendPlayerChatMessage(message, type);
+	//$$ 	}
+	//$$ 	finally
+	//$$ 	{
+	//$$ 		if (previousListener == null)
+	//$$ 		{
+	//$$ 			accountChatListener.remove();
+	//$$ 		}
+	//$$ 		else
+	//$$ 		{
+	//$$ 			accountChatListener.set(previousListener);
+	//$$ 		}
+	//$$ 	}
 	//$$ }
 	//$$
 	//#endif

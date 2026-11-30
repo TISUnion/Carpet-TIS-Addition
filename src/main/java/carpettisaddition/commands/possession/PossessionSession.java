@@ -110,8 +110,8 @@ public final class PossessionSession
 		//#endif
 		//#if MC < 1.20.2
 		PossessionTrackingHelper.removePlayerFromChunkTracking(this.fakePlayer);
-		this.removeClientPlayerListEntries();
 		//#endif
+		this.removeClientPlayerListEntries();
 
 		manager.registerSession(this);
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
@@ -144,8 +144,8 @@ public final class PossessionSession
 		//#endif
 		//#if MC < 1.20.2
 		PossessionTrackingHelper.removePlayerFromChunkTracking(this.originalPlayer);
-		this.removeClientPlayerListEntries();
 		//#endif
+		this.removeClientPlayerListEntries();
 
 		this.restorePlayerConnections();
 
@@ -262,6 +262,13 @@ public final class PossessionSession
 
 	private void removeClientPlayerListEntries()
 	{
+		//#if MC >= 1.20.2
+		//$$ if (((ServerGamePacketListenerImplWithPossession)this.clientListener).getPossessionState$TISCM().getReconfiguration() != null)
+		//$$ {
+		//$$ 	// The previous switch already removed both entries. A queued removal would run after the new roster.
+		//$$ 	return;
+		//$$ }
+		//#endif
 		//#if MC >= 1.19.3
 		//$$ this.clientListener.send(new ClientboundPlayerInfoRemovePacket(List.of(this.originalPlayer.getUUID(), this.fakePlayer.getUUID())));
 		//#else

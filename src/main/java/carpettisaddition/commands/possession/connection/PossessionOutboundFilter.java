@@ -59,7 +59,16 @@ public final class PossessionOutboundFilter
 
 	public static boolean shouldSuppressFakeAccountMessage(ServerGamePacketListenerImpl gameListener, Packet<?> packet)
 	{
-		return isAccountMessage(packet) && PossessionManager.getInstance().findSessionByGameListener(gameListener) != null;
+		if (!isAccountMessage(packet) || PossessionManager.getInstance().findSessionByGameListener(gameListener) == null)
+		{
+			return false;
+		}
+		//#if MC >= 1.19.3
+		//$$ // No Chat Reports resends the account's player chat as non-overlay system chat on this listener.
+		//$$ return !(packet instanceof ClientboundSystemChatPacket && DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(gameListener));
+		//#else
+		return true;
+		//#endif
 	}
 
 	public static Packet<?> rewriteForClient(ServerGamePacketListenerImpl gameListener, Packet<?> packet)

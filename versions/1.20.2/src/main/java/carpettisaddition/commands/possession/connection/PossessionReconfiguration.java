@@ -203,7 +203,10 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 	public synchronized void deferPlayerChat(PlayerChatMessage message, ChatType.Bound type)
 	{
 		// Pack signatures against the new client's cache when delivering the message.
-		if (!this.tryQueueOrSend(() -> this.gameListener.sendPlayerChatMessage(message, type)))
+		Runnable send = DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(this.gameListener)
+				? () -> DetachedPlayerNetworkHandler.sendAccountPlayerChat(this.gameListener, message, type)
+				: () -> this.gameListener.sendPlayerChatMessage(message, type);
+		if (!this.tryQueueOrSend(send))
 		{
 			this.droppedMessages++;
 		}
