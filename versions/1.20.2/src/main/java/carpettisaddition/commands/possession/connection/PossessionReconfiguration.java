@@ -29,8 +29,6 @@ import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.Util;
 import net.minecraft.network.Connection;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
@@ -200,12 +198,9 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 		DetachedPlayerNetworkHandler.completeDiscardedPacketSend(this.connection, listener);
 	}
 
-	public synchronized void deferPlayerChat(PlayerChatMessage message, ChatType.Bound type)
+	public synchronized void deferPlayerChat(Runnable send)
 	{
-		// Pack signatures against the new client's cache when delivering the message.
-		Runnable send = DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(this.gameListener)
-				? () -> DetachedPlayerNetworkHandler.sendAccountPlayerChat(this.gameListener, message, type)
-				: () -> this.gameListener.sendPlayerChatMessage(message, type);
+		// Pack against the new client's signature cache when the delivery runs.
 		if (!this.tryQueueOrSend(send))
 		{
 			this.droppedMessages++;

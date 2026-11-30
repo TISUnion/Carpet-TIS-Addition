@@ -208,7 +208,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 			CallbackInfo ci
 	)
 	{
-		if (PossessionOutboundFilter.shouldSuppressFakeAccountMessage((ServerGamePacketListenerImpl)(Object)this, packet))
+		if (PossessionOutboundFilter.getRoute(packet).shouldSuppress((ServerGamePacketListenerImpl)(Object)this, packet))
 		{
 			DetachedPlayerNetworkHandler.completeDiscardedPacketSend(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM(), listener);
 			ci.cancel();

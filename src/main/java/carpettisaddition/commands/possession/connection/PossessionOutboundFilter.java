@@ -57,18 +57,90 @@ public final class PossessionOutboundFilter
 	{
 	}
 
-	public static boolean shouldSuppressFakeAccountMessage(ServerGamePacketListenerImpl gameListener, Packet<?> packet)
+	enum DetachedDelivery
 	{
-		if (!isAccountMessage(packet) || PossessionManager.getInstance().findSessionByGameListener(gameListener) == null)
+		DISCARD, FORWARD_TO_ACCOUNT, SEND_THROUGH_GAME_LISTENER
+	}
+
+	public enum ConfigurationDelivery
+	{
+		DISCARD, SEND, DEFER_ACCOUNT, DEFER_PLAYER_LIST
+	}
+
+	/** Delivery at the detached connection, at the controlled player, and during reconfiguration. */
+	public enum Route
+	{
+		DEFAULT(DetachedDelivery.DISCARD, false, ConfigurationDelivery.DISCARD),
+		ACCOUNT_NOTIFICATION(DetachedDelivery.FORWARD_TO_ACCOUNT, true, ConfigurationDelivery.DEFER_ACCOUNT),
+		COMMAND_TREE(DetachedDelivery.FORWARD_TO_ACCOUNT, true, ConfigurationDelivery.DISCARD),
+		LIVE_SAMPLE(DetachedDelivery.SEND_THROUGH_GAME_LISTENER, false, ConfigurationDelivery.DISCARD),
+		PLAYER_LIST(DetachedDelivery.DISCARD, false, ConfigurationDelivery.DEFER_PLAYER_LIST),
+		KEEP_ALIVE(DetachedDelivery.DISCARD, false, ConfigurationDelivery.SEND);
+
+		final DetachedDelivery detachedDelivery;
+		private final boolean suppressForControlledPlayer;
+		public final ConfigurationDelivery configurationDelivery;
+
+		Route(DetachedDelivery detachedDelivery, boolean suppressForControlledPlayer, ConfigurationDelivery configurationDelivery)
 		{
-			return false;
+			this.detachedDelivery = detachedDelivery;
+			this.suppressForControlledPlayer = suppressForControlledPlayer;
+			this.configurationDelivery = configurationDelivery;
 		}
-		//#if MC >= 1.19.3
-		//$$ // No Chat Reports resends the account's player chat as non-overlay system chat on this listener.
-		//$$ return !(packet instanceof ClientboundSystemChatPacket && DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(gameListener));
-		//#else
-		return true;
+
+		public boolean shouldSuppress(ServerGamePacketListenerImpl gameListener, Packet<?> packet)
+		{
+			if (!this.suppressForControlledPlayer || PossessionManager.getInstance().findSessionByGameListener(gameListener) == null)
+			{
+				return false;
+			}
+			//#if MC >= 1.19.3
+			//$$ // No Chat Reports resends the account's player chat as non-overlay system chat on this listener.
+			//$$ return !(packet instanceof ClientboundSystemChatPacket && DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(gameListener));
+			//#else
+			return true;
+			//#endif
+		}
+	}
+
+	public static Route getRoute(Packet<?> packet)
+	{
+		if (packet instanceof ClientboundCommandsPacket)
+		{
+			return Route.COMMAND_TREE;
+		}
+		if (packet instanceof ClientboundTabListPacket
+				//#if MC >= 26.1
+				//$$ || packet instanceof ClientboundLowDiskSpaceWarningPacket
+				//#endif
+				//#if MC >= 1.19.3
+				//$$ || packet instanceof ClientboundDisguisedChatPacket || packet instanceof ClientboundSystemChatPacket && !((ClientboundSystemChatPacket)packet).overlay()
+				//#else
+				|| packet instanceof ClientboundChatPacket && ((ClientboundChatPacket)packet).getType() != ChatType.GAME_INFO
+				//#endif
+		)
+		{
+			return Route.ACCOUNT_NOTIFICATION;
+		}
+		//#if MC >= 1.20.5
+		//$$ if (packet instanceof ClientboundDebugSamplePacket)
+		//$$ {
+		//$$ 	return Route.LIVE_SAMPLE;
+		//$$ }
 		//#endif
+		//#if MC >= 1.20.2
+		//$$ if (packet instanceof ClientboundPlayerInfoUpdatePacket || packet instanceof ClientboundPlayerInfoRemovePacket)
+		//$$ {
+		//$$ 	return Route.PLAYER_LIST;
+		//$$ }
+		//$$ if (packet instanceof ClientboundKeepAlivePacket)
+		//$$ {
+		//$$ 	return Route.KEEP_ALIVE;
+		//$$ }
+		//#endif
+		// An unknown custom payload follows its sending connection. Protocol-specific sends can
+		// also select the recipient upstream, while the mod still knows the submessage and player.
+		return Route.DEFAULT;
 	}
 
 	public static Packet<?> rewriteForClient(ServerGamePacketListenerImpl gameListener, Packet<?> packet)
@@ -81,50 +153,5 @@ public final class PossessionOutboundFilter
 		//#endif
 		PossessionSession session = PossessionManager.getInstance().findSessionByGameListener(gameListener);
 		return session == null ? packet : PossessionPacketRewriter.rewriteForClient(packet, session);
-	}
-
-	public static boolean shouldForwardFromDetachedPlayer(Packet<?> packet)
-	{
-		return isAccountMessage(packet) || packet instanceof ClientboundCommandsPacket;
-	}
-
-	//#if MC >= 1.20.5
-	//$$ public static boolean shouldSendThroughGameListener(Packet<?> packet)
-	//$$ {
-	//$$ 	return packet instanceof ClientboundDebugSamplePacket;
-	//$$ }
-	//#endif
-
-	//#if MC >= 1.20.2
-	//$$ public enum ConfigurationDelivery
-	//$$ {
-	//$$ 	SEND, DEFER_PLAYER_LIST, DEFER_ACCOUNT, DISCARD
-	//$$ }
-	//$$
-	//$$ public static ConfigurationDelivery getConfigurationDelivery(Packet<?> packet)
-	//$$ {
-	//$$ 	if (packet instanceof ClientboundKeepAlivePacket)
-	//$$ 	{
-	//$$ 		return ConfigurationDelivery.SEND;
-	//$$ 	}
-	//$$ 	if (packet instanceof ClientboundPlayerInfoUpdatePacket || packet instanceof ClientboundPlayerInfoRemovePacket)
-	//$$ 	{
-	//$$ 		return ConfigurationDelivery.DEFER_PLAYER_LIST;
-	//$$ 	}
-	//$$ 	return isAccountMessage(packet) ? ConfigurationDelivery.DEFER_ACCOUNT : ConfigurationDelivery.DISCARD;
-	//$$ }
-	//#endif
-
-	private static boolean isAccountMessage(Packet<?> packet)
-	{
-		return packet instanceof ClientboundTabListPacket
-				//#if MC >= 26.1
-				//$$ || packet instanceof ClientboundLowDiskSpaceWarningPacket
-				//#endif
-				//#if MC >= 1.19.3
-				//$$ || packet instanceof ClientboundDisguisedChatPacket || packet instanceof ClientboundSystemChatPacket && !((ClientboundSystemChatPacket)packet).overlay();
-				//#else
-				|| packet instanceof ClientboundChatPacket && ((ClientboundChatPacket)packet).getType() != ChatType.GAME_INFO;
-				//#endif
 	}
 }

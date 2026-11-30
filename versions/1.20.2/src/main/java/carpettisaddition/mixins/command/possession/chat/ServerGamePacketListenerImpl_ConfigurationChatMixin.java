@@ -20,6 +20,7 @@
 
 package carpettisaddition.mixins.command.possession.chat;
 
+import carpettisaddition.commands.possession.connection.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.possession.connection.PossessionReconfiguration;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import net.minecraft.network.chat.ChatType;
@@ -40,10 +41,15 @@ public abstract class ServerGamePacketListenerImpl_ConfigurationChatMixin
 	@Inject(method = "sendPlayerChatMessage", at = @At("HEAD"), cancellable = true)
 	private void possession_deferPlayerChat(PlayerChatMessage message, ChatType.Bound type, CallbackInfo ci)
 	{
-		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)(Object)this).getPossessionState$TISCM().getReconfiguration();
+		ServerGamePacketListenerImpl gameListener = (ServerGamePacketListenerImpl)(Object)this;
+		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
 		if (configuration != null)
 		{
-			configuration.deferPlayerChat(message, type);
+			// Configuration may have started since the detached listener checked it on another thread.
+			Runnable send = DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(gameListener)
+					? () -> DetachedPlayerNetworkHandler.sendAccountPlayerChat(gameListener, message, type)
+					: () -> gameListener.sendPlayerChatMessage(message, type);
+			configuration.deferPlayerChat(send);
 			ci.cancel();
 		}
 	}

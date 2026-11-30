@@ -176,15 +176,24 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 	//$$ @Override
 	//$$ public void sendPlayerChatMessage(PlayerChatMessage message, ChatType.Bound type)
 	//$$ {
-	//$$ 	sendAccountPlayerChat(this.getClientListener(), message, type);
+	//$$ 	ServerGamePacketListenerImpl gameListener = this.getClientListener();
+		//#if MC >= 1.20.2
+		//$$ PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
+		//$$ if (configuration != null)
+		//$$ {
+		//$$ 	configuration.deferPlayerChat(() -> DetachedPlayerNetworkHandler.sendAccountPlayerChat(gameListener, message, type));
+		//$$ 	return;
+		//$$ }
+		//#endif
+	//$$ 	DetachedPlayerNetworkHandler.sendAccountPlayerChat(gameListener, message, type);
 	//$$ }
 	//$$
-	//$$ static boolean isSendingAccountPlayerChat(ServerGamePacketListenerImpl gameListener)
+	//$$ public static boolean isSendingAccountPlayerChat(ServerGamePacketListenerImpl gameListener)
 	//$$ {
 	//$$ 	return accountChatListener.get() == gameListener;
 	//$$ }
 	//$$
-	//$$ static void sendAccountPlayerChat(ServerGamePacketListenerImpl gameListener, PlayerChatMessage message, ChatType.Bound type)
+	//$$ public static void sendAccountPlayerChat(ServerGamePacketListenerImpl gameListener, PlayerChatMessage message, ChatType.Bound type)
 	//$$ {
 	//$$ 	ServerGamePacketListenerImpl previousListener = accountChatListener.get();
 	//$$ 	accountChatListener.set(gameListener);
@@ -278,16 +287,14 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 				//#endif
 		)
 		{
-			//#if MC >= 1.20.5
-			//$$ if (PossessionOutboundFilter.shouldSendThroughGameListener(packet))
-			//$$ {
-			//$$ 	// The real play listener drops live samples while the client is in configuration.
-			//$$ 	this.attachment.getClientListener().send(packet, listener);
-			//$$ 	return;
-			//$$ }
-			//#endif
-			// Forward the account's command tree. Client initialization also sends one through the controlled player.
-			if (PossessionOutboundFilter.shouldForwardFromDetachedPlayer(packet))
+			PossessionOutboundFilter.DetachedDelivery delivery = PossessionOutboundFilter.getRoute(packet).detachedDelivery;
+			if (delivery == PossessionOutboundFilter.DetachedDelivery.SEND_THROUGH_GAME_LISTENER)
+			{
+				// Preserve the real listener's flush decision for live samples.
+				this.attachment.getClientListener().send(packet, listener);
+				return;
+			}
+			if (delivery == PossessionOutboundFilter.DetachedDelivery.FORWARD_TO_ACCOUNT)
 			{
 				//#if MC >= 1.20.2
 				//$$ PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)this.attachment.getClientListener()).getPossessionState$TISCM().getReconfiguration();

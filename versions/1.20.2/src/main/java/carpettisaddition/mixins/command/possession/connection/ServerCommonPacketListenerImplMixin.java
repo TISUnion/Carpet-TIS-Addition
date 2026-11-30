@@ -71,7 +71,8 @@ public abstract class ServerCommonPacketListenerImplMixin
 		{
 			return;
 		}
-		if (PossessionOutboundFilter.shouldSuppressFakeAccountMessage(gameListener, packet))
+		PossessionOutboundFilter.Route route = PossessionOutboundFilter.getRoute(packet);
+		if (route.shouldSuppress(gameListener, packet))
 		{
 			DetachedPlayerNetworkHandler.completeDiscardedPacketSend(((ServerPlayNetworkHandlerAccessor)gameListener).getConnection$TISCM(), callback);
 			ci.cancel();
@@ -81,7 +82,7 @@ public abstract class ServerCommonPacketListenerImplMixin
 		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
 		if (configuration != null)
 		{
-			PossessionOutboundFilter.ConfigurationDelivery delivery = PossessionOutboundFilter.getConfigurationDelivery(packet);
+			PossessionOutboundFilter.ConfigurationDelivery delivery = route.configurationDelivery;
 			if (delivery == PossessionOutboundFilter.ConfigurationDelivery.SEND)
 			{
 				return;

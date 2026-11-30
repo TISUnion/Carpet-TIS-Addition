@@ -52,6 +52,11 @@ public final class PossessionAccess
 		return PossessionManager.getInstance().isClientControlledFakePlayer(player);
 	}
 
+	public static boolean isClientSwitchPending(ServerGamePacketListenerImpl listener)
+	{
+		return PossessionManager.getInstance().isClientSwitchPending(listener);
+	}
+
 	public static boolean isInPossessionSessionOrSwitching(ServerPlayer player)
 	{
 		PossessionManager manager = PossessionManager.getInstance();

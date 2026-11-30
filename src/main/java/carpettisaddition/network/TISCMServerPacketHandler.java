@@ -88,7 +88,14 @@ public class TISCMServerPacketHandler
 	public void dispatch(ServerGamePacketListenerImpl networkHandler, TISCMCustomPayload tiscmCustomPayload)
 	{
 		Optional<TISCMProtocol.C2S> packetId = TISCMProtocol.C2S.fromId(tiscmCustomPayload.getPacketId());
-		if (!CarpetTISAdditionSettings.tiscmNetworkProtocol && packetId.orElse(null) != TISCMProtocol.C2S.HI)
+		TISCMProtocol.C2S type = packetId.orElse(null);
+		if (!CarpetTISAdditionSettings.tiscmNetworkProtocol && type != TISCMProtocol.C2S.HI)
+		{
+			return;
+		}
+		// A possession switch cancels the test, so drop its in-flight messages at dispatch.
+		if ((type == TISCMProtocol.C2S.SPEED_TEST_UPLOAD_PAYLOAD || type == TISCMProtocol.C2S.SPEED_TEST_PING)
+				&& PossessionAccess.isClientSwitchPending(networkHandler))
 		{
 			return;
 		}

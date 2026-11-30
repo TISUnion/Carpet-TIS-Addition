@@ -21,9 +21,11 @@
 package carpettisaddition.mixins.command.possession.account;
 
 import carpettisaddition.commands.possession.PossessionManager;
+import carpettisaddition.commands.possession.PossessionSession;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -94,6 +96,30 @@ public abstract class ServerGamePacketListenerImplMixin
 	private ServerPlayer possession_checkAccountIdleTime(ServerPlayer player)
 	{
 		return PossessionManager.getInstance().getAccountPlayer(player);
+	}
+
+	@ModifyReceiver(
+			//#if MC >= 1.19.4
+			//$$ method = "tryHandleChat",
+			//#elseif MC >= 1.17.1
+			//$$ method = "handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V",
+			//#elseif MC >= 1.16.5
+			//$$ method = "handleChat(Ljava/lang/String;)V",
+			//#else
+			method = "handleChat(Lnet/minecraft/network/protocol/game/ServerboundChatPacket;)V",
+			//#endif
+			at = @At(
+					value = "INVOKE",
+					// The call site keeps this owner after send moves to ServerCommonPacketListenerImpl.
+					//#disable-remap
+					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"
+					//#enable-remap
+			)
+	)
+	private ServerGamePacketListenerImpl possession_sendHiddenChatFeedbackToAccount(ServerGamePacketListenerImpl listener, Packet<?> packet)
+	{
+		PossessionSession session = PossessionManager.getInstance().findSessionByGameListener(listener);
+		return session == null ? listener : session.getOriginalPlayer().connection;
 	}
 
 	@ModifyReceiver(
