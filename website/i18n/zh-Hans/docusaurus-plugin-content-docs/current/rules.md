@@ -177,7 +177,7 @@ Minecraft 1.21.2 及以上版本需要客户端也安装本模组，才能取消
 
 ## 假人附身命令开关 (commandPossession)
 
-控制 `/possession` 和 `/player <name> attach` 的使用权限
+启用 `/possession` 和 `/player <name> attach` 命令用于附身操控 Carpet 假人
 
 使用 `/player <name> attach` 还需要 Carpet 的 `/player` 命令权限
 

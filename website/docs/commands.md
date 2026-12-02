@@ -400,13 +400,80 @@ Manipulate the entity ID counter
 
 ## possession
 
-Temporarily control an online Carpet fake player from your client. During possession, movement and interactions use the fake player, and chat, commands, and permissions use your login account.
+Take direct control of an online Carpet fake player within your current login session using a vanilla client, with no client-side mod required
 
-- `/possession attach <name>` starts controlling the named fake player. Tab completion suggests online Carpet fake players.
-- `/player <name> attach` starts the same operation and also requires access to Carpet's `/player` command.
-- `/possession detach` returns control to your own player.
+Unlike Carpet's `/player <name> shadow`, both your own character and the fake player remain in the world throughout possession. Your original character stays in place and continues ticking on the server, and detaching returns you to its current state
 
-The [commandPossession](rules.md#commandpossession) rule controls access to these commands and defaults to `ops`.
+Access to these commands is controlled by rule [commandPossession](rules.md#commandpossession), which defaults to `ops`
+
+### attach
+
+```
+/possession attach <name>
+/player <name> attach
+```
+
+Start controlling the specified online Carpet fake player
+
+- Tab completion for `/possession attach` lists online Carpet fake players
+- `/player <name> attach` performs the same operation, and also requires permission to use Carpet's `/player` command
+
+Preconditions:
+
+- You must be a real player and not already attached
+- You must not be driving a controllable vehicle such as a boat or horse. Riding as a passenger, such as in a minecart, is allowed
+- The target must be an online Carpet fake player that is not already possessed by another player
+- Both you and the target fake player must be alive
+- The target fake player must not have OP status or a higher vanilla permission level than you
+
+### detach
+
+```
+/possession detach
+```
+
+Stop controlling the fake player and return to your own character
+
+If you lose permission to run `/possession` while attached, disconnecting from the server will also safely detach you
+
+### Behavior During Possession
+
+While attached, gameplay actions belong to the fake player's body while account identity stays with your login account:
+
+| Category | Belongs To | Details |
+| --- | --- | --- |
+| Movement & world interaction | Fake player | Movement, view and chunk loading, inventory, containers, block and entity interaction, game mode, health, and riding all use the fake player. Its Carpet Action Pack is paused while controlled |
+| Chat, commands & permissions | Login account | Public and private chat, command execution and tab completion, and permission checks all belong to your login account. `@s` and default command position still refer to your original character |
+| Client settings & HUD | Login account | Language, view distance, chat options, and skin settings apply to your login account, while the fake player keeps its own main hand and skin layers. Carpet `/log` subscriptions and HUD also follow your login account |
+| Original character | Remains in world | Stays in place and continues ticking on the server, so it can still take damage or fall. Its state changes do not overwrite what you see while controlling the fake player |
+
+### Automatic Detach
+
+Possession ends automatically and restores control to your own character in the following situations:
+
+- The possessed fake player dies or is removed by Carpet, such as via `/player <name> kill`
+- Your original character dies
+- Either your original character or the possessed fake player enters the End exit portal
+- Your client disconnects, either player is targeted by `/kick`, or the server shuts down
+
+### Notes
+
+- `/transfer` (1.20.5+): A real player who is attached or still switching must detach before being transferred. Targeting a possessed fake player leaves both the fake player and the operator on the server, matching normal Carpet fake player behavior
+- `/speedtest`: Any ongoing speed test is aborted when attaching, and speed tests cannot be started while attached
+- `F3+F4` and `F3+N` game mode shortcuts: In MC <= 1.21.5, these shortcuts change your original character's game mode. In MC >= 1.21.6, they change the possessed fake player's game mode while still checking your account permissions. Typing `/gamemode` manually always targets your login account
+- Switch-time message buffer (1.20.2+): During the brief switch on attach or detach, up to 256 messages and updates are buffered in order. If the buffer overflows, excess chat or system messages are dropped and a warning reports the missed count and switch duration once you return to play
+
+### Mod & Proxy Compatibility
+
+Possession is designed for vanilla and Carpet environments and does not guarantee full third-party mod feature parity while attached
+
+What is covered:
+
+- Permission safety: prevents vertical privilege escalation via high-permission fake players across vanilla permissions and common permission APIs such as Fabric Permissions API and LuckPerms
+- Proxies and cross-version setups: tested with common deployments including Velocity, ViaVersion / ViaBackwards, and No Chat Reports
+- Stability: avoids server-side session leaks across switches and prevents unfinished pre-switch actions from executing on the new character
+
+Outside of these guarantees, third-party mods may show stale caches or split state during possession, such as outdated client HUD or structure overlays, separate WorldEdit wand and command sessions, or proximity voice remaining at your original character. These normally recover after detaching or reconnecting
 
 
 ## speedtest

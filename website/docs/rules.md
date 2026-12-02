@@ -177,7 +177,7 @@ However, you can still enable the "perTick" action mode or restrict it to operat
 
 ## commandPossession
 
-Controls access to `/possession` and `/player <name> attach`
+Enables `/possession` and `/player <name> attach` commands for taking control of Carpet fake players
 
 The `/player <name> attach` command also requires permission to use Carpet's `/player` command
 
