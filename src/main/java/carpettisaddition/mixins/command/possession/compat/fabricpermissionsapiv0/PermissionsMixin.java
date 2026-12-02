@@ -35,6 +35,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(targets = "me.lucko.fabric.api.permissions.v0.Permissions", remap = false)
 public interface PermissionsMixin
 {
+	// TODO: Adapt the permission check when LuckPerms supports Minecraft 26.4
+	//#if MC < 26.4
 	@ModifyArg(
 			method = "getPermissionValue",
 			at = @At(
@@ -55,4 +57,5 @@ public interface PermissionsMixin
 		}
 		return source;
 	}
+	//#endif
 }
