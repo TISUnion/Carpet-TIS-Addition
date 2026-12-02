@@ -22,13 +22,11 @@ package carpettisaddition.mixins.command.possession.command;
 
 import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.commands.possession.PossessionManager;
-import carpettisaddition.commands.possession.PossessionTexts;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.commands.TransferCommand;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,24 +55,24 @@ public abstract class TransferCommandMixin
 			{
 				continue;
 			}
-			String reason;
+			String reasonKey;
 			if (manager.isPlayerReservedForAttachment(target))
 			{
-				reason = PossessionTexts.TRANSFER_PENDING;
+				reasonKey = "transfer.pending_attachment";
 			}
 			else if (manager.isOriginalPlayerOfAttachment(target))
 			{
-				reason = PossessionTexts.TRANSFER_ATTACHED;
+				reasonKey = "transfer.must_detach";
 			}
 			else if (((ServerGamePacketListenerImplWithPossession)target.connection).getPossessionState$TISCM().getReconfiguration() != null)
 			{
-				reason = PossessionTexts.TRANSFER_DETACHING;
+				reasonKey = "transfer.detach_in_progress";
 			}
 			else
 			{
 				continue;
 			}
-			throw new SimpleCommandExceptionType(Component.literal(target.getGameProfile().getName() + reason)).create();
+			throw new SimpleCommandExceptionType(manager.getTranslator().tr(reasonKey, target.getGameProfile().getName())).create();
 		}
 	}
 

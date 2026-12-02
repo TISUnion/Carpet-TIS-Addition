@@ -525,17 +525,25 @@ carpettisaddition:
               值域范围为 [§7<mode>§r - §7<deviation>§r, §7<mode>§r + §7<deviation>§r]
               可选的，你可以使用 §7<lower_bound>§r 或 §7<upper_bound>§r 参数指定随机值的上下界。所有超出界限的值将被替换成上界 / 下界值
     possession:
-      attached: 已附身到 %s。使用 /possession detach 恢复操控自己的角色。
-      detached: 已解除对 %s 的附身。
-      higher_target_permissions: 目标假人的权限高于你的权限。
-      detach_before_attaching: 请先使用 /possession detach 解除附身，再附身到另一个假人。
-      target_must_be_fake: 目标必须是在线的 Carpet 假人。
-      operation_in_progress: 你或目标假人已有正在进行的附身操作。
-      players_must_be_alive: 你和目标假人都必须存活。
-      dismount_before_attaching: 请先离开你正在驾驶的载具，再执行附身。
-      wait_for_switch: 请等待上一次玩家切换完成。
-      attachment_cancelled: 附身已取消，因为你或目标假人已无法参与附身，或你已开始驾驶载具。
-      not_attached: 你当前没有附身到假人。
+      attached: 已附身到 %1$s，使用 %2$s 可解除附身
+      detached: 已解除对 %1$s 的附身
+      attachment_cancelled: 对 %1$s 的附身请求已取消
+      undelivered_messages: '[警告] 切换到 %2$s 期间漏收了 %1$s 条聊天或系统消息（耗时 %3$sms）'
+      error:
+        higher_target_permissions: 目标假人的权限比你高
+        detach_before_attaching: 请先使用 %1$s 解除当前附身
+        target_must_be_fake: 目标必须是在线的 Carpet 假人
+        fake_player_cannot_attach: 假人无法使用附身
+        operation_in_progress: 你或目标假人已有正在处理的附身请求，请稍后再试
+        target_already_attached: 已有其他玩家附身到 %1$s
+        players_must_be_alive: 你和目标假人都必须存活
+        dismount_before_attaching: 请先离开正在驾驶的载具后再附身
+        wait_for_switch: 正在解除附身，请稍后再试
+        not_attached: 你当前没有附身到假人
+      transfer:
+        pending_attachment: '%1$s 正在处理附身请求，暂时无法转服'
+        must_detach: '%1$s 需要先解除附身才能转服'
+        detach_in_progress: '%1$s 正在解除附身，暂时无法转服'
     sleep:
       help: 即时阻塞当前线程给定持续时间，可用于制造卡顿
       usage: '使用方法: %1$s'
@@ -560,6 +568,7 @@ carpettisaddition:
         tiscm_protocol_disabled: 规则tiscmNetworkProtocol已被禁用。需要启用这条规则才能开始测速
         client_not_supported: 客户端不支持TISCM测速功能，请安装或者升级你的Carpet TIS Addition模组
         has_ongoing: 你有正在进行的测速，请等待测试完成
+        possession_unavailable: 附身期间无法测速，请解除附身后再试
       messenger:
         abort_hover: 点击以终止测试
         header_hover: TISCM网络测速指令 %s
@@ -928,7 +937,7 @@ carpettisaddition:
           '1': 不过你仍可以通过该选项启用“perTick”动作模式，或限制其仅允许管理员玩家使用
       commandPossession:
         name: 假人附身命令开关
-        desc: 控制 /possession 和 /player <name> attach 的使用权限
+        desc: 启用 /possession 和 /player <name> attach 命令用于附身操控 Carpet 假人
         extra:
           '0': 使用 /player <name> attach 还需要 Carpet 的 /player 命令权限
       commandRaid:

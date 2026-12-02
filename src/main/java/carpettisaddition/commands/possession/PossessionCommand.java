@@ -24,13 +24,16 @@ import carpet.patches.EntityPlayerMPFake;
 import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.AbstractCommand;
 import carpettisaddition.commands.CommandTreeContext;
+import carpettisaddition.utils.Messenger;
 import carpettisaddition.utils.command.CommandNodeUtils;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.BaseComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -74,10 +77,10 @@ public class PossessionCommand extends AbstractCommand
 								//#else
 								suggests((ctx, builder) -> suggest(getFakePlayerNames(ctx.getSource().getServer()), builder)).
 								//#endif
-								executes(PossessionCommand::attach)
+								executes(this::attach)
 						)
 				).
-				then(literal("detach").executes(PossessionCommand::detach))
+				then(literal("detach").executes(this::detach))
 		);
 	}
 
@@ -88,14 +91,14 @@ public class PossessionCommand extends AbstractCommand
 				map(player -> player.getGameProfile().getName());
 	}
 
-	public static int attach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+	public int attach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
-		return runOnServerThread(context, "attach command", PossessionCommand::requestAttachment);
+		return runOnServerThread(context, "attach command", this::requestAttachment);
 	}
 
-	private static int detach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+	private int detach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
-		return runOnServerThread(context, "detach command", PossessionCommand::requestDetach);
+		return runOnServerThread(context, "detach command", this::requestDetach);
 	}
 
 	private static int runOnServerThread(CommandContext<CommandSourceStack> context, String operation, Command<CommandSourceStack> command) throws CommandSyntaxException
@@ -130,71 +133,81 @@ public class PossessionCommand extends AbstractCommand
 		}
 	}
 
-	private static int requestAttachment(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+	private int requestAttachment(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
 		PossessionManager manager = PossessionManager.getInstance();
 		ServerPlayer originalPlayer = context.getSource().getPlayerOrException();
 		ServerPlayer fakePlayer = context.getSource().getServer().getPlayerList().getPlayerByName(StringArgumentType.getString(context, "player"));
 
-		if (originalPlayer instanceof EntityPlayerMPFake || manager.findSessionByPlayer(originalPlayer) != null)
+		if (originalPlayer instanceof EntityPlayerMPFake)
 		{
-			throw commandError("detach_before_attaching");
+			throw this.commandError("fake_player_cannot_attach");
+		}
+		if (manager.findSessionByPlayer(originalPlayer) != null)
+		{
+			throw this.commandError("detach_before_attaching", detachCommandText());
 		}
 		if (!(fakePlayer instanceof EntityPlayerMPFake))
 		{
-			throw commandError("target_must_be_fake");
+			throw this.commandError("target_must_be_fake");
 		}
 		if (manager.isPlayerReservedForAttachment(originalPlayer) || manager.isPlayerReservedForAttachment(fakePlayer))
 		{
-			throw commandError("operation_in_progress");
+			throw this.commandError("operation_in_progress");
 		}
 
 		switch (manager.checkAttachmentState(originalPlayer, fakePlayer))
 		{
 			case FAKE_PLAYER_ATTACHED:
-				throw commandError("operation_in_progress");
+				throw this.commandError("target_already_attached", fakePlayer.getGameProfile().getName());
 			case PLAYER_NOT_ALIVE:
-				throw commandError("players_must_be_alive");
+				throw this.commandError("players_must_be_alive");
 			case FAKE_PLAYER_HAS_HIGHER_PERMISSIONS:
-				throw commandError("higher_target_permissions");
+				throw this.commandError("higher_target_permissions");
 			case DRIVING_VEHICLE:
-				throw commandError("dismount_before_attaching");
+				throw this.commandError("dismount_before_attaching");
 		}
 		if (manager.isClientSwitchPending(originalPlayer.connection))
 		{
-			throw commandError("wait_for_switch");
+			throw this.commandError("wait_for_switch");
 		}
 
 		manager.scheduleAttachment(originalPlayer, fakePlayer, result -> {
 			switch (result)
 			{
 				case ATTACHED:
-					PossessionTexts.sendAttachmentFeedback(originalPlayer, fakePlayer);
+					Messenger.tell(originalPlayer, this.tr("attached", fakePlayer.getGameProfile().getName(), detachCommandText()));
 					break;
 				case CANCELLED:
-					PossessionTexts.sendFeedback(originalPlayer, PossessionTexts.translate("attachment_cancelled"));
+					Messenger.tell(originalPlayer, this.tr("attachment_cancelled", fakePlayer.getGameProfile().getName()));
 					break;
 			}
 		});
 		return 1;
 	}
 
-	private static int requestDetach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
+	private int requestDetach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
 		PossessionManager manager = PossessionManager.getInstance();
 		ServerPlayer originalPlayer = context.getSource().getPlayerOrException();
 		PossessionSession session = manager.findSessionByPlayer(originalPlayer);
 		if (session == null || session.getOriginalPlayer() != originalPlayer)
 		{
-			throw commandError("not_attached");
+			throw this.commandError("not_attached");
 		}
 
 		manager.scheduleDetachForPlayer(originalPlayer);
 		return 1;
 	}
 
-	private static CommandSyntaxException commandError(String key)
+	private static BaseComponent detachCommandText()
 	{
-		return new SimpleCommandExceptionType(PossessionTexts.translate(key)).create();
+		String command = "/" + NAME + " detach";
+		return Messenger.click(Messenger.s(command, ChatFormatting.GRAY), Messenger.ClickEvents.suggestCommand(command));
+	}
+
+	private CommandSyntaxException commandError(String key, Object... args)
+	{
+		return new SimpleCommandExceptionType(this.tr("error." + key, args)).create();
 	}
 }

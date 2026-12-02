@@ -20,15 +20,18 @@
 
 package carpettisaddition.commands.possession.connection;
 
-import carpettisaddition.commands.possession.PossessionTexts;
+import carpettisaddition.commands.possession.PossessionManager;
 import carpettisaddition.commands.possession.client.PossessionClientInitializer;
 import carpettisaddition.commands.possession.client.PossessionTrackingHelper;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossessionChat;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+import carpettisaddition.utils.Messenger;
 import carpettisaddition.utils.PlayerUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
@@ -261,7 +264,10 @@ public class PossessionReconfiguration extends ServerConfigurationPacketListener
 		}
 		if (this.droppedMessages > 0)
 		{
-			PossessionTexts.reportUndeliveredMessages(this.account, Util.getMillis() - this.startedAt, this.droppedMessages);
+			MutableComponent warning = PossessionManager.getInstance().getTranslator().tr(
+					"undelivered_messages", this.droppedMessages, this.gameListener.player.getGameProfile().getName(), Util.getMillis() - this.startedAt
+			);
+			Messenger.tell(this.account, Messenger.formatting(warning, ChatFormatting.YELLOW));
 		}
 	}
 }

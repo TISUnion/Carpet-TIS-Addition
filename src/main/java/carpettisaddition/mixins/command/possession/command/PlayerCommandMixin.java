@@ -50,7 +50,7 @@ public abstract class PlayerCommandMixin
 	{
 		return node.then(literal("attach").
 				requires(CommandNodeUtils.commandPermission(() -> CarpetTISAdditionSettings.commandPossession)).
-				executes(PossessionCommand::attach)
+				executes(PossessionCommand.getInstance()::attach)
 		);
 	}
 }

@@ -25,7 +25,6 @@ import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.AbstractCommand;
 import carpettisaddition.commands.CommandTreeContext;
 import carpettisaddition.commands.possession.PossessionAccess;
-import carpettisaddition.commands.possession.PossessionTexts;
 import carpettisaddition.commands.speedtest.ping.PongReceiver;
 import carpettisaddition.commands.speedtest.session.SpeedTestClientSessionHolder;
 import carpettisaddition.commands.speedtest.session.SpeedTestServerSession;
@@ -227,7 +226,7 @@ public class SpeedTestCommand extends AbstractCommand
 	{
 		if (PossessionAccess.isInPossessionSessionOrSwitching(player))
 		{
-			Messenger.tell(player, Messenger.s(PossessionTexts.SPEED_TEST_UNAVAILABLE));
+			Messenger.tell(player, this.tr("command.possession_unavailable"));
 			return true;
 		}
 		return false;

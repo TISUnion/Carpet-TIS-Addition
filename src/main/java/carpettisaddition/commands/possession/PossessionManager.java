@@ -23,6 +23,8 @@ package carpettisaddition.commands.possession;
 import carpettisaddition.CarpetTISAdditionServer;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
+import carpettisaddition.translations.TranslationContext;
+import carpettisaddition.utils.Messenger;
 import carpettisaddition.utils.PlayerUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,7 +42,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-public class PossessionManager
+public class PossessionManager extends TranslationContext
 {
 	private static final PossessionManager INSTANCE = new PossessionManager();
 
@@ -48,6 +50,11 @@ public class PossessionManager
 	private final Map<ServerPlayer, PossessionSession> sessionsByPlayer = Collections.synchronizedMap(new IdentityHashMap<>());
 	private final Map<MinecraftServer, Deque<Runnable>> pendingRequests = new IdentityHashMap<>();
 	private final Set<ServerPlayer> reservedPlayers = Collections.newSetFromMap(new IdentityHashMap<>());
+
+	public PossessionManager()
+	{
+		super(PossessionCommand.getInstance().getTranslator());
+	}
 
 	public static PossessionManager getInstance()
 	{
@@ -158,7 +165,7 @@ public class PossessionManager
 					if (((ServerPlayNetworkHandlerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
 					{
 						session.detachAndResynchronizeOriginalPlayer();
-						PossessionTexts.sendDetachFeedback(session.getOriginalPlayer(), session.getFakePlayer());
+						Messenger.tell(session.getOriginalPlayer(), this.tr("detached", session.getFakePlayer().getGameProfile().getName()));
 					}
 					else
 					{

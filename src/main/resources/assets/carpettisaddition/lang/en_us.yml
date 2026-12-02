@@ -525,17 +525,25 @@ carpettisaddition:
               Value range: [§7<mode>§r - §7<deviation>§r, §7<mode>§r + §7<deviation>§r]
               Optionally, you can specified §7<lower_bound>§r or §7<upper_bound>§r for the random value. All out-of-bound value will be clamped into the bound
     possession:
-      attached: 'Attached to %s. Use /possession detach to return.'
-      detached: 'Detached from %s.'
-      higher_target_permissions: The target fake player has higher permissions than you.
-      detach_before_attaching: Use /possession detach before attaching to another fake player.
-      target_must_be_fake: The target must be an online Carpet fake player.
-      operation_in_progress: One of these players already has an attachment operation in progress.
-      players_must_be_alive: Both players must be alive.
-      dismount_before_attaching: Dismount the vehicle you are driving before attaching.
-      wait_for_switch: Wait for the previous player switch to finish.
-      attachment_cancelled: 'Attachment cancelled: a player is no longer available or you have started driving a vehicle.'
-      not_attached: You are not attached to a fake player.
+      attached: Attached to %1$s. Use %2$s to return to your own character
+      detached: Detached from %1$s
+      attachment_cancelled: Attachment to %1$s was cancelled
+      undelivered_messages: '[Warning] Missed chat/system messages while switching to %2$s (%3$sms): %1$s'
+      error:
+        higher_target_permissions: The target fake player has higher permissions than you
+        detach_before_attaching: You are already attached. Use %1$s first
+        target_must_be_fake: The target must be an online Carpet fake player
+        fake_player_cannot_attach: Fake players cannot use possession
+        operation_in_progress: An attachment request is already pending for you or the target fake player. Try again shortly
+        target_already_attached: Another player is already attached to %1$s
+        players_must_be_alive: You and the target fake player must both be alive
+        dismount_before_attaching: Dismount the vehicle you are driving before attaching
+        wait_for_switch: You are still detaching. Try again shortly
+        not_attached: You are not attached to a fake player
+      transfer:
+        pending_attachment: '%1$s has a pending fake player attachment request and cannot be transferred yet'
+        must_detach: '%1$s must detach from the fake player before transferring'
+        detach_in_progress: '%1$s is still detaching from a fake player and cannot be transferred yet'
     sleep:
       help: Immediately Block the current thread for given duration, can be used to create lag
       usage: 'Usage: %1$s'
@@ -560,6 +568,7 @@ carpettisaddition:
         tiscm_protocol_disabled: Rule tiscmNetworkProtocol is disabled. You need to enable it to start a speed test
         client_not_supported: Client does not support TISCM speed test. Please install or update the Carpet TIS Addition mod
         has_ongoing: You have ongoing speed test, please wait until existing test finishes
+        possession_unavailable: Speed tests are unavailable while attached to a fake player. Please detach and try again
       messenger:
         abort_hover: Click me to abort the test
         header_hover: TISCM network speed test command %s
@@ -928,7 +937,7 @@ carpettisaddition:
           '1': However, you can still enable the "perTick" action mode or restrict it to operator players only with this rule
       commandPossession:
         name: commandPossession
-        desc: Controls access to /possession and /player <name> attach
+        desc: Enables /possession and /player <name> attach commands for taking control of Carpet fake players
         extra:
           '0': The /player <name> attach command also requires permission to use Carpet's /player command
       commandRaid:
