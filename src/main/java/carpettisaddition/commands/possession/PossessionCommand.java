@@ -155,6 +155,8 @@ public final class PossessionCommand extends AbstractCommand
 				throw commandError("operation_in_progress");
 			case PLAYER_NOT_ALIVE:
 				throw commandError("players_must_be_alive");
+			case FAKE_PLAYER_HAS_HIGHER_PERMISSIONS:
+				throw commandError("higher_target_permissions");
 			case DRIVING_VEHICLE:
 				throw commandError("dismount_before_attaching");
 		}

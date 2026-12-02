@@ -90,7 +90,24 @@ public final class PossessionManager
 		{
 			return PossessionCheckResult.DRIVING_VEHICLE;
 		}
+		MinecraftServer server = PlayerUtils.getServerFromPlayer(originalPlayer);
+		if ((PlayerUtils.isOperator(server, fakePlayer) && !PlayerUtils.isOperator(server, originalPlayer))
+				|| PossessionManager.getVanillaPermissionLevel(server, fakePlayer) > PossessionManager.getVanillaPermissionLevel(server, originalPlayer))
+		{
+			return PossessionCheckResult.FAKE_PLAYER_HAS_HIGHER_PERMISSIONS;
+		}
 		return PossessionCheckResult.OK;
+	}
+
+	private static int getVanillaPermissionLevel(MinecraftServer server, ServerPlayer player)
+	{
+		//#if MC >= 1.21.11
+		//$$ return server.getProfilePermissions(player.nameAndId()).level().id();
+		//#elseif MC >= 1.21.9
+		//$$ return server.getProfilePermissions(player.nameAndId());
+		//#else
+		return server.getProfilePermissions(player.getGameProfile());
+		//#endif
 	}
 
 	public void scheduleAttachment(ServerPlayer originalPlayer, ServerPlayer fakePlayer, Consumer<AttachmentRequestResult> reportResult)

@@ -22,6 +22,7 @@ package carpettisaddition.commands.possession;
 
 import carpettisaddition.commands.possession.client.PossessionClientInitializer;
 import carpettisaddition.commands.possession.client.PossessionTrackingHelper;
+import carpettisaddition.commands.possession.compat.servux.ServuxLitematicaUploadHelper;
 import carpettisaddition.commands.possession.connection.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import carpettisaddition.commands.possession.packet.PossessionClientUuidMapping;
@@ -94,11 +95,17 @@ public final class PossessionSession
 		return this.clientUuidMapping;
 	}
 
+	private void beginClientSwitch()
+	{
+		((ServerGamePacketListenerImplWithPossession)this.clientListener).getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
+		ServuxLitematicaUploadHelper.discardIncompleteUpload(this.clientListener.player);
+	}
+
 	public void attachToFakePlayer()
 	{
 		PossessionManager manager = PossessionManager.getInstance();
 		SpeedTestCommand.getInstance().abortTestFor(this.originalPlayer);
-		((ServerGamePacketListenerImplWithPossession)this.clientListener).getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
+		this.beginClientSwitch();
 
 		PossessionSession.endPlayerActions(this.originalPlayer);
 		PossessionSession.endPlayerActions(this.fakePlayer);
@@ -135,7 +142,7 @@ public final class PossessionSession
 
 	public void detachAndResynchronizeOriginalPlayer()
 	{
-		((ServerGamePacketListenerImplWithPossession)this.clientListener).getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
+		this.beginClientSwitch();
 
 		PossessionSession.endPlayerActions(this.fakePlayer);
 
@@ -159,7 +166,7 @@ public final class PossessionSession
 	public void detachWithoutClientSync()
 	{
 		ServerGamePacketListenerImplWithPossession gameListener = (ServerGamePacketListenerImplWithPossession)this.clientListener;
-		gameListener.getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
+		this.beginClientSwitch();
 		this.restorePlayerConnections();
 		PossessionSession.endPlayerActions(this.fakePlayer);
 		gameListener.getPossessionState$TISCM().finishClientSwitch(this.clientListener);

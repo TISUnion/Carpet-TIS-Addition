@@ -20,6 +20,7 @@
 
 package carpettisaddition.commands.possession.client;
 
+import carpettisaddition.commands.possession.compat.fabricapi.FabricPlayChannelRegistrationHelper;
 import carpettisaddition.commands.possession.connection.PossessionReconfiguration;
 import carpettisaddition.commands.possession.interfaces.ServerPlayerWithPossessionTracking;
 import carpettisaddition.mixins.command.possession.initialization.PlayerListAccessor;
@@ -66,6 +67,7 @@ public final class PossessionClientInitializer
 		PossessionSyncHelper.resetPlayerMovementAndContainerChecks(clientListener);
 
 		sendWorldInitialization(controlledPlayer);
+		FabricPlayChannelRegistrationHelper.resendForServux(clientListener);
 		configuration.sendPlayerListAndMessages();
 		PossessionSyncHelper.sendControlledPlayerState(controlledPlayer);
 		PossessionSyncHelper.sendBossEvents(controlledPlayer);

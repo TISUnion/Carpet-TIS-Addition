@@ -527,6 +527,7 @@ carpettisaddition:
     possession:
       attached: 已附身到 %s。使用 /possession detach 恢复操控自己的角色。
       detached: 已解除对 %s 的附身。
+      higher_target_permissions: 目标假人的权限高于你的权限。
       detach_before_attaching: 请先使用 /possession detach 解除附身，再附身到另一个假人。
       target_must_be_fake: 目标必须是在线的 Carpet 假人。
       operation_in_progress: 你或目标假人已有正在进行的附身操作。

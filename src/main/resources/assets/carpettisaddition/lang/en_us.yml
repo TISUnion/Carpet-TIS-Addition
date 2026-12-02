@@ -527,6 +527,7 @@ carpettisaddition:
     possession:
       attached: 'Attached to %s. Use /possession detach to return.'
       detached: 'Detached from %s.'
+      higher_target_permissions: The target fake player has higher permissions than you.
       detach_before_attaching: Use /possession detach before attaching to another fake player.
       target_must_be_fake: The target must be an online Carpet fake player.
       operation_in_progress: One of these players already has an attachment operation in progress.

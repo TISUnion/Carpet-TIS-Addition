@@ -21,6 +21,8 @@
 package carpettisaddition.commands.possession;
 
 import carpettisaddition.commands.possession.connection.DetachedPlayerNetworkHandler;
+import carpettisaddition.utils.CommandUtils;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
@@ -36,6 +38,23 @@ public final class PossessionAccess
 	public static ServerPlayer getAccountPlayer(ServerPlayer player)
 	{
 		return PossessionManager.getInstance().getAccountPlayer(player);
+	}
+
+	public static CommandSourceStack getAccountCommandSource(CommandSourceStack source)
+	{
+		if (source.getEntity() instanceof ServerPlayer)
+		{
+			ServerPlayer player = (ServerPlayer)source.getEntity();
+			ServerPlayer account = PossessionAccess.getAccountPlayer(player);
+			if (account != player)
+			{
+				return CommandUtils.getPlayerCommandSource(account)
+						.withLevel(source.getLevel())
+						.withPosition(source.getPosition())
+						.withRotation(source.getRotation());
+			}
+		}
+		return source;
 	}
 
 	public static ServerGamePacketListenerImpl getClientListener(ServerGamePacketListenerImpl listener)

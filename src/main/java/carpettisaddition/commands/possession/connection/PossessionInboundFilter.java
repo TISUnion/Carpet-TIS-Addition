@@ -22,6 +22,7 @@ package carpettisaddition.commands.possession.connection;
 
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import net.minecraft.network.PacketListener;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
@@ -66,6 +67,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 //$$ import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 //$$ import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
 //#else
+import carpettisaddition.mixins.network.CustomPayloadC2SPacketAccessor;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundKeepAlivePacket;
@@ -121,8 +123,29 @@ public final class PossessionInboundFilter
 
 		if (packet instanceof ServerboundCustomPayloadPacket)
 		{
-			// Each protocol can apply its own checks where it dispatches decoded payloads.
-			return true;
+			//#if MC >= 1.20.2
+			//$$ if (state.getReconfiguration() != null)
+			//$$ {
+			//$$ 	return false;
+			//$$ }
+			//#endif
+			//#if MC >= 1.20.5
+			//$$ ResourceLocation channel = ((ServerboundCustomPayloadPacket)packet).payload().type().id();
+			//#elseif MC >= 1.20.2
+			//$$ ResourceLocation channel = ((ServerboundCustomPayloadPacket)packet).payload().id();
+			//#else
+			CustomPayloadC2SPacketAccessor payload = (CustomPayloadC2SPacketAccessor)packet;
+			ResourceLocation channel = payload.getChannel$TISCM();
+			//#endif
+			boolean allowed = PossessionInboundFilter.allowCustomPayloadDuringSwitch(channel);
+			//#if MC < 1.20.2
+			if (!allowed)
+			{
+				// The skipped packet.handle normally releases its decoded buffer.
+				payload.getData$TISCM().release();
+			}
+			//#endif
+			return allowed;
 		}
 
 		if (
@@ -186,5 +209,21 @@ public final class PossessionInboundFilter
 		//#else
 		return true;
 		//#endif
+	}
+
+	private static boolean allowCustomPayloadDuringSwitch(ResourceLocation channel)
+	{
+		switch (channel.toString())
+		{
+			case "mousewheelie:reorder_inventory_c2s":
+			case "mousewheelie:reorder_inventory":
+			case "mousewheelie:pick_from_inventory":
+			case "jade:request_tile":
+			case "jade:request_block":
+			case "jade:request_entity":
+				return false;
+			default:
+				return true;
+		}
 	}
 }
