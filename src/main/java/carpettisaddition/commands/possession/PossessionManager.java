@@ -40,7 +40,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
-public final class PossessionManager
+public class PossessionManager
 {
 	private static final PossessionManager INSTANCE = new PossessionManager();
 
@@ -48,10 +48,6 @@ public final class PossessionManager
 	private final Map<ServerPlayer, PossessionSession> sessionsByPlayer = Collections.synchronizedMap(new IdentityHashMap<>());
 	private final Map<MinecraftServer, Deque<Runnable>> pendingRequests = new IdentityHashMap<>();
 	private final Set<ServerPlayer> reservedPlayers = Collections.newSetFromMap(new IdentityHashMap<>());
-
-	private PossessionManager()
-	{
-	}
 
 	public static PossessionManager getInstance()
 	{
@@ -92,7 +88,7 @@ public final class PossessionManager
 		}
 		MinecraftServer server = PlayerUtils.getServerFromPlayer(originalPlayer);
 		if ((PlayerUtils.isOperator(server, fakePlayer) && !PlayerUtils.isOperator(server, originalPlayer))
-				|| PossessionManager.getVanillaPermissionLevel(server, fakePlayer) > PossessionManager.getVanillaPermissionLevel(server, originalPlayer))
+				|| getVanillaPermissionLevel(server, fakePlayer) > getVanillaPermissionLevel(server, originalPlayer))
 		{
 			return PossessionCheckResult.FAKE_PLAYER_HAS_HIGHER_PERMISSIONS;
 		}
@@ -222,7 +218,7 @@ public final class PossessionManager
 			action.run();
 			return;
 		}
-		PossessionManager.warnOffThreadRequest(operation, player.getGameProfile().getName());
+		warnOffThreadRequest(operation, player.getGameProfile().getName());
 		server.execute(() -> {
 			if (server.getPlayerList().getPlayer(player.getUUID()) == player)
 			{

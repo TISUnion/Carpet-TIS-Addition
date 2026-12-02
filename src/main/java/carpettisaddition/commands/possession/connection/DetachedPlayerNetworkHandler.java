@@ -71,7 +71,7 @@ import io.netty.util.concurrent.ImmediateEventExecutor;
 import carpet.patches.NetworkManagerFake;
 //#endif
 
-public final class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
+public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 {
 	//#if MC >= 1.19.3
 	//$$ private static final ThreadLocal<ServerGamePacketListenerImpl> accountChatListener = new ThreadLocal<>();
@@ -181,11 +181,11 @@ public final class DetachedPlayerNetworkHandler extends ServerGamePacketListener
 		//$$ PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
 		//$$ if (configuration != null)
 		//$$ {
-		//$$ 	configuration.deferPlayerChat(() -> DetachedPlayerNetworkHandler.sendAccountPlayerChat(gameListener, message, type));
+		//$$ 	configuration.deferPlayerChat(() -> sendAccountPlayerChat(gameListener, message, type));
 		//$$ 	return;
 		//$$ }
 		//#endif
-	//$$ 	DetachedPlayerNetworkHandler.sendAccountPlayerChat(gameListener, message, type);
+	//$$ 	sendAccountPlayerChat(gameListener, message, type);
 	//$$ }
 	//$$
 	//$$ public static boolean isSendingAccountPlayerChat(ServerGamePacketListenerImpl gameListener)

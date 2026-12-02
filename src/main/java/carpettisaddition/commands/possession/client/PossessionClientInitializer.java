@@ -48,12 +48,8 @@ import net.minecraft.world.level.storage.LevelData;
  *
  * Rebuild the local player on the existing client play listener.
  */
-public final class PossessionClientInitializer
+public class PossessionClientInitializer
 {
-	private PossessionClientInitializer()
-	{
-	}
-
 	public static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;

@@ -29,12 +29,8 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 /**
  * Read-only attachment queries for other features
  */
-public final class PossessionAccess
+public class PossessionAccess
 {
-	private PossessionAccess()
-	{
-	}
-
 	public static ServerPlayer getAccountPlayer(ServerPlayer player)
 	{
 		return PossessionManager.getInstance().getAccountPlayer(player);
@@ -45,7 +41,7 @@ public final class PossessionAccess
 		if (source.getEntity() instanceof ServerPlayer)
 		{
 			ServerPlayer player = (ServerPlayer)source.getEntity();
-			ServerPlayer account = PossessionAccess.getAccountPlayer(player);
+			ServerPlayer account = getAccountPlayer(player);
 			if (account != player)
 			{
 				return CommandUtils.getPlayerCommandSource(account)

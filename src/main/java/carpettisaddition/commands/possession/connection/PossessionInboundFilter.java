@@ -84,12 +84,8 @@ import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 //$$ import net.minecraft.network.protocol.game.ServerboundPongPacket;
 //#endif
 
-public final class PossessionInboundFilter
+public class PossessionInboundFilter
 {
-	private PossessionInboundFilter()
-	{
-	}
-
 	public static boolean allowPacketHandling(Packet<?> packet, PacketListener listener)
 	{
 		if (!(listener instanceof ServerGamePacketListenerImpl))
@@ -137,7 +133,7 @@ public final class PossessionInboundFilter
 			CustomPayloadC2SPacketAccessor payload = (CustomPayloadC2SPacketAccessor)packet;
 			ResourceLocation channel = payload.getChannel$TISCM();
 			//#endif
-			boolean allowed = PossessionInboundFilter.allowCustomPayloadDuringSwitch(channel);
+			boolean allowed = allowCustomPayloadDuringSwitch(channel);
 			//#if MC < 1.20.2
 			if (!allowed)
 			{

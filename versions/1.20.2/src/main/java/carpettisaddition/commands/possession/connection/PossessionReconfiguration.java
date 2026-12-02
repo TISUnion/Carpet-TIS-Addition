@@ -73,7 +73,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Keep both players in the world while the client temporarily replaces its play listener.
  */
-public final class PossessionReconfiguration extends ServerConfigurationPacketListenerImpl
+public class PossessionReconfiguration extends ServerConfigurationPacketListenerImpl
 {
 	private static final int MAX_PENDING_DELIVERIES = 256;
 
@@ -234,7 +234,7 @@ public final class PossessionReconfiguration extends ServerConfigurationPacketLi
 			send.run();
 			return true;
 		}
-		if (this.pendingMessages.size() >= PossessionReconfiguration.MAX_PENDING_DELIVERIES)
+		if (this.pendingMessages.size() >= MAX_PENDING_DELIVERIES)
 		{
 			return false;
 		}

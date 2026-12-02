@@ -55,12 +55,8 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
  *
  * The configuration handshake creates a fresh client play listener before Login.
  */
-public final class PossessionClientInitializer
+public class PossessionClientInitializer
 {
-	private PossessionClientInitializer()
-	{
-	}
-
 	public static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, PossessionReconfiguration configuration)
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;

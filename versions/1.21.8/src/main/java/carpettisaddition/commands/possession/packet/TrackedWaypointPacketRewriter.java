@@ -30,7 +30,7 @@ import net.minecraft.world.waypoints.TrackedWaypoint;
 
 import java.util.UUID;
 
-public final class TrackedWaypointPacketRewriter extends PossessionPacketRewriter<ClientboundTrackedWaypointPacket>
+public class TrackedWaypointPacketRewriter extends PossessionPacketRewriter<ClientboundTrackedWaypointPacket>
 {
 	public TrackedWaypointPacketRewriter()
 	{

@@ -51,20 +51,21 @@ import net.minecraft.network.protocol.game.ClientboundChatPacket;
 //$$ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 //#endif
 
-public final class PossessionOutboundFilter
+public class PossessionOutboundFilter
 {
-	private PossessionOutboundFilter()
+	public enum DetachedDelivery
 	{
-	}
-
-	enum DetachedDelivery
-	{
-		DISCARD, FORWARD_TO_ACCOUNT, SEND_THROUGH_GAME_LISTENER
+		DISCARD,
+		FORWARD_TO_ACCOUNT,
+		SEND_THROUGH_GAME_LISTENER
 	}
 
 	public enum ConfigurationDelivery
 	{
-		DISCARD, SEND, DEFER_ACCOUNT, DEFER_PLAYER_LIST
+		DISCARD,
+		SEND,
+		DEFER_ACCOUNT,
+		DEFER_PLAYER_LIST
 	}
 
 	/** Delivery at the detached connection, at the controlled player, and during reconfiguration. */
@@ -77,9 +78,9 @@ public final class PossessionOutboundFilter
 		PLAYER_LIST(DetachedDelivery.DISCARD, false, ConfigurationDelivery.DEFER_PLAYER_LIST),
 		KEEP_ALIVE(DetachedDelivery.DISCARD, false, ConfigurationDelivery.SEND);
 
-		final DetachedDelivery detachedDelivery;
-		private final boolean suppressForControlledPlayer;
+		public final DetachedDelivery detachedDelivery;
 		public final ConfigurationDelivery configurationDelivery;
+		private final boolean suppressForControlledPlayer;
 
 		Route(DetachedDelivery detachedDelivery, boolean suppressForControlledPlayer, ConfigurationDelivery configurationDelivery)
 		{

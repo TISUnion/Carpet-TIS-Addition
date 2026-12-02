@@ -29,28 +29,19 @@ import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ConcurrentMap;
 
-public final class ServuxLitematicaUploadHelper
+public class ServuxLitematicaUploadHelper
 {
 	// Servux owns this table and its reading sessions.
-	private static Map<?, ?> readingSessionKeys;
-
-	private ServuxLitematicaUploadHelper()
-	{
-	}
-
-	public static void setReadingSessionKeys(Map<?, ?> readingSessionKeys)
-	{
-		ServuxLitematicaUploadHelper.readingSessionKeys = readingSessionKeys;
-	}
+	public static Map<?, ?> readingSessionKeys;
 
 	public static void discardIncompleteUpload(ServerPlayer player)
 	{
-		if (ServuxLitematicaUploadHelper.readingSessionKeys == null)
+		if (readingSessionKeys == null)
 		{
 			return;
 		}
-		Object sessionKey = ServuxLitematicaUploadHelper.readingSessionKeys.remove(player.getUUID());
-		if (sessionKey == null || ServuxLitematicaUploadHelper.readingSessionKeys instanceof ConcurrentMap)
+		Object sessionKey = readingSessionKeys.remove(player.getUUID());
+		if (sessionKey == null || readingSessionKeys instanceof ConcurrentMap)
 		{
 			// Servux switched both maps to ConcurrentHashMap when it added its buffer timeout.
 			return;

@@ -27,12 +27,8 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
 import java.lang.reflect.Method;
 
-public final class FabricPlayChannelRegistrationHelper
+public class FabricPlayChannelRegistrationHelper
 {
-	private FabricPlayChannelRegistrationHelper()
-	{
-	}
-
 	public static void resendForServux(ServerGamePacketListenerImpl listener)
 	{
 		if (!FabricLoader.getInstance().isModLoaded(ModIds.servux) || !FabricLoader.getInstance().isModLoaded("fabric-networking-api-v1"))

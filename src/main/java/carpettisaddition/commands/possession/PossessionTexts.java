@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.Util;
 //#endif
 
-public final class PossessionTexts
+public class PossessionTexts
 {
 	public static final String SPEED_TEST_UNAVAILABLE = "Run the speed test after returning to your own player.";
 
@@ -37,10 +37,6 @@ public final class PossessionTexts
 	//$$ public static final String TRANSFER_ATTACHED = " must detach before transferring.";
 	//$$ public static final String TRANSFER_DETACHING = " is still detaching. Try again when the switch finishes.";
 	//#endif
-
-	private PossessionTexts()
-	{
-	}
 
 	public static void sendAttachmentFeedback(ServerPlayer originalPlayer, ServerPlayer fakePlayer)
 	{

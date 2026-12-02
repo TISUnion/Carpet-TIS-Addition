@@ -48,7 +48,7 @@ public abstract class ServuxLitematicaHandlerMixin
 		// The field descriptor changed from Map to ConcurrentHashMap between Servux releases.
 		Field readingSessionKeys = ServuxLitematicaHandlerMixin.class.getDeclaredField("readingSessionKeys");
 		readingSessionKeys.setAccessible(true);
-		ServuxLitematicaUploadHelper.setReadingSessionKeys((Map<?, ?>)readingSessionKeys.get(this));
+		ServuxLitematicaUploadHelper.readingSessionKeys = (Map<?, ?>)readingSessionKeys.get(this);
 	}
 
 	@Inject(

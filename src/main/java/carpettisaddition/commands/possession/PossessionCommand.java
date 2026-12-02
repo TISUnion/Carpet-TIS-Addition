@@ -47,7 +47,7 @@ import static net.minecraft.commands.SharedSuggestionProvider.suggest;
 //$$ import net.minecraft.commands.suggestions.SuggestionProviders;
 //#endif
 
-public final class PossessionCommand extends AbstractCommand
+public class PossessionCommand extends AbstractCommand
 {
 	private static final String NAME = "possession";
 	private static final PossessionCommand INSTANCE = new PossessionCommand();
@@ -70,9 +70,9 @@ public final class PossessionCommand extends AbstractCommand
 				then(literal("attach").
 						then(argument("player", word()).
 								//#if MC >= 26.4
-								//$$ suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> suggest(PossessionCommand.getFakePlayerNames(server), builder))).
+								//$$ suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> suggest(getFakePlayerNames(server), builder))).
 								//#else
-								suggests((ctx, builder) -> suggest(PossessionCommand.getFakePlayerNames(ctx.getSource().getServer()), builder)).
+								suggests((ctx, builder) -> suggest(getFakePlayerNames(ctx.getSource().getServer()), builder)).
 								//#endif
 								executes(PossessionCommand::attach)
 						)
@@ -90,12 +90,12 @@ public final class PossessionCommand extends AbstractCommand
 
 	public static int attach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
-		return PossessionCommand.runOnServerThread(context, "attach command", PossessionCommand::requestAttachment);
+		return runOnServerThread(context, "attach command", PossessionCommand::requestAttachment);
 	}
 
 	private static int detach(CommandContext<CommandSourceStack> context) throws CommandSyntaxException
 	{
-		return PossessionCommand.runOnServerThread(context, "detach command", PossessionCommand::requestDetach);
+		return runOnServerThread(context, "detach command", PossessionCommand::requestDetach);
 	}
 
 	private static int runOnServerThread(CommandContext<CommandSourceStack> context, String operation, Command<CommandSourceStack> command) throws CommandSyntaxException

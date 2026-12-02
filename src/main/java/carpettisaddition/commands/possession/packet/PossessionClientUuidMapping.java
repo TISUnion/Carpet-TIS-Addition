@@ -22,7 +22,7 @@ package carpettisaddition.commands.possession.packet;
 
 import java.util.UUID;
 
-public final class PossessionClientUuidMapping
+public class PossessionClientUuidMapping
 {
 	private static final long UUID_MAGIC = 0x54495341;  // ASCII "TISA"
 

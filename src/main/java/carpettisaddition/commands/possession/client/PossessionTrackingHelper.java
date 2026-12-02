@@ -29,12 +29,8 @@ import net.minecraft.server.level.ServerPlayer;
 //$$ import net.minecraft.server.level.ChunkTrackingView;
 //#endif
 
-public final class PossessionTrackingHelper
+public class PossessionTrackingHelper
 {
-	private PossessionTrackingHelper()
-	{
-	}
-
 	/**
 	 * Remove the player as an observer while keeping its entity visible to other players.
 	 */

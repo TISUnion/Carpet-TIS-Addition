@@ -40,7 +40,7 @@ import java.util.UUID;
  * mc <  1.19.4: subproject 1.15.2 (main project)
  * mc >= 1.19.4: subproject 1.19.4                 <--------
  */
-public final class PlayerInfoPacketRewriter extends PossessionPacketRewriter<ClientboundPlayerInfoUpdatePacket>
+public class PlayerInfoPacketRewriter extends PossessionPacketRewriter<ClientboundPlayerInfoUpdatePacket>
 {
 	public PlayerInfoPacketRewriter()
 	{
@@ -75,7 +75,7 @@ public final class PlayerInfoPacketRewriter extends PossessionPacketRewriter<Cli
 				//#endif
 			}
 			//#if MC >= 1.20.2
-			//$$ RemoteChatSession.Data chat = isLocalPlayerEntry ? PlayerInfoPacketRewriter.getAccountChatSession(packet, account) : null;
+			//$$ RemoteChatSession.Data chat = isLocalPlayerEntry ? getAccountChatSession(packet, account) : null;
 			//#else
 			RemoteChatSession sessionForAccount = account.getChatSession();
 			RemoteChatSession.Data chat = isLocalPlayerEntry && sessionForAccount != null ? sessionForAccount.asData() : null;

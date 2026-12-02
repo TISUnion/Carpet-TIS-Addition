@@ -31,7 +31,7 @@ import java.util.UUID;
  * mc <  1.19.4: subproject 1.15.2 (main project)  <--------
  * mc >= 1.19.4: subproject 1.19.4
  */
-public final class PlayerInfoPacketRewriter extends PossessionPacketRewriter<ClientboundPlayerInfoPacket>
+public class PlayerInfoPacketRewriter extends PossessionPacketRewriter<ClientboundPlayerInfoPacket>
 {
 	public PlayerInfoPacketRewriter()
 	{

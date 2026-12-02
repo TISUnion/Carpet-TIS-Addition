@@ -38,7 +38,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 //$$ import org.jetbrains.annotations.Nullable;
 //#endif
 
-public final class PossessionConnectionState
+public class PossessionConnectionState
 {
 	private volatile boolean clientSwitchPending;
 	//#if MC >= 1.16.4

@@ -71,12 +71,8 @@ import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
  *
  * Rebuild the local player in its actual dimension and restore tag bindings after Login.
  */
-public final class PossessionClientInitializer
+public class PossessionClientInitializer
 {
-	private PossessionClientInitializer()
-	{
-	}
-
 	public static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
 	{
 		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;

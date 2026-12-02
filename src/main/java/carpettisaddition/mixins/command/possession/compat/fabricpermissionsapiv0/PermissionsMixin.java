@@ -44,10 +44,9 @@ public interface PermissionsMixin
 			index = 0
 	)
 	//#if MC >= 1.17
-	//$$ private static SharedSuggestionProvider possession_checkAccountPermissions(SharedSuggestionProvider source)
-	//#else
-	static SharedSuggestionProvider possession_checkAccountPermissions(SharedSuggestionProvider source)
+	//$$ private
 	//#endif
+	static SharedSuggestionProvider possession_checkAccountPermissions(SharedSuggestionProvider source)
 	{
 		// Older API versions also accept client-side suggestion providers.
 		if (source instanceof CommandSourceStack)

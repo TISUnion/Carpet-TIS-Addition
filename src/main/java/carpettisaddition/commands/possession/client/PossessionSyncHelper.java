@@ -73,12 +73,8 @@ import net.minecraft.world.entity.ai.attributes.ModifiableAttributeMap;
 import net.minecraft.world.level.dimension.end.TheEndDimension;
 //#endif
 
-public final class PossessionSyncHelper
+public class PossessionSyncHelper
 {
-	private PossessionSyncHelper()
-	{
-	}
-
 	public static void sendControlledPlayerState(
 			ServerPlayer player
 			//#if MC < 1.20.2

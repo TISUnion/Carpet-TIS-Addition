@@ -37,9 +37,9 @@ import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 //#endif
 
 //#if MC >= 1.20.2
-//$$ public final class AddPlayerPacketRewriter extends PossessionPacketRewriter<ClientboundAddEntityPacket>
+//$$ public class AddPlayerPacketRewriter extends PossessionPacketRewriter<ClientboundAddEntityPacket>
 //#else
-public final class AddPlayerPacketRewriter extends PossessionPacketRewriter<ClientboundAddPlayerPacket>
+public class AddPlayerPacketRewriter extends PossessionPacketRewriter<ClientboundAddPlayerPacket>
 //#endif
 {
 	public AddPlayerPacketRewriter()

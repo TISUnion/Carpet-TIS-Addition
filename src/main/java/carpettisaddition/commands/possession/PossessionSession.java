@@ -49,7 +49,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 //#endif
 
-public final class PossessionSession
+public class PossessionSession
 {
 	private final ServerPlayer originalPlayer;
 	private final ServerPlayer fakePlayer;
@@ -107,8 +107,8 @@ public final class PossessionSession
 		SpeedTestCommand.getInstance().abortTestFor(this.originalPlayer);
 		this.beginClientSwitch();
 
-		PossessionSession.endPlayerActions(this.originalPlayer);
-		PossessionSession.endPlayerActions(this.fakePlayer);
+		endPlayerActions(this.originalPlayer);
+		endPlayerActions(this.fakePlayer);
 
 		PossessionTrackingHelper.removePlayerFromEntityTracking(this.fakePlayer);
 		//#if MC >= 1.17.1
@@ -144,7 +144,7 @@ public final class PossessionSession
 	{
 		this.beginClientSwitch();
 
-		PossessionSession.endPlayerActions(this.fakePlayer);
+		endPlayerActions(this.fakePlayer);
 
 		//#if MC < 1.17.1
 		PossessionTrackingHelper.removePlayerFromEntityTracking(this.originalPlayer);
@@ -168,7 +168,7 @@ public final class PossessionSession
 		ServerGamePacketListenerImplWithPossession gameListener = (ServerGamePacketListenerImplWithPossession)this.clientListener;
 		this.beginClientSwitch();
 		this.restorePlayerConnections();
-		PossessionSession.endPlayerActions(this.fakePlayer);
+		endPlayerActions(this.fakePlayer);
 		gameListener.getPossessionState$TISCM().finishClientSwitch(this.clientListener);
 	}
 

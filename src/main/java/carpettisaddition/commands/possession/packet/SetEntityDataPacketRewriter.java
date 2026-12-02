@@ -40,7 +40,7 @@ import java.util.UUID;
  * mc <  1.19.4: subproject 1.15.2 (main project)  <--------
  * mc >= 1.19.4: subproject 1.19.4
  */
-public final class SetEntityDataPacketRewriter extends PossessionPacketRewriter<ClientboundSetEntityDataPacket>
+public class SetEntityDataPacketRewriter extends PossessionPacketRewriter<ClientboundSetEntityDataPacket>
 {
 	public SetEntityDataPacketRewriter()
 	{
