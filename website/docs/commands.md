@@ -400,6 +400,12 @@ Manipulate the entity ID counter
 
 ## possession
 
+:::info
+
+Beta feature
+
+:::
+
 Take direct control of an online Carpet fake player within your current login session using a vanilla client, with no client-side mod required
 
 Unlike Carpet's `/player <name> shadow`, both your own character and the fake player remain in the world throughout possession. Your original character stays in place and continues ticking on the server, and detaching returns you to its current state
@@ -465,7 +471,11 @@ Possession ends automatically and restores control to your own character in the 
 
 ### Mod & Proxy Compatibility
 
+:::warning
+
 Possession is designed for vanilla and Carpet environments and does not guarantee full third-party mod feature parity while attached
+
+:::
 
 What is covered:
 
