@@ -466,10 +466,10 @@ Possession ends automatically and restores control to your own character in the 
 
 - `/transfer` (1.20.5+): A real player who is attached or still switching must detach before being transferred. Targeting a possessed fake player leaves both the fake player and the operator on the server, matching normal Carpet fake player behavior
 - `/speedtest`: Any ongoing speed test is aborted when attaching, and speed tests cannot be started while attached
-- `F3+F4` and `F3+N` game mode shortcuts: In MC <= 1.21.5, these shortcuts change your original character's game mode. In MC >= 1.21.6, they change the possessed fake player's game mode while still checking your account permissions. Typing `/gamemode` manually always targets your login account
+- `F3+F4` and `F3+N` game mode shortcuts: In MC \<= 1.21.5, these shortcuts change your original character's game mode. In MC >= 1.21.6, they change the possessed fake player's game mode while still checking your account permissions. Typing `/gamemode` manually always targets your login account
 - Switch-time message buffer (1.20.2+): During the brief switch on attach or detach, up to 256 messages and updates are buffered in order. If the buffer overflows, excess chat or system messages are dropped and a warning reports the missed count and switch duration once you return to play
 
-### Mod & Proxy Compatibility
+### Compatibility
 
 :::warning
 
@@ -484,6 +484,21 @@ What is covered:
 - Stability: avoids server-side session leaks across switches and prevents unfinished pre-switch actions from executing on the new character
 
 Outside of these guarantees, third-party mods may show stale caches or split state during possession, such as outdated client HUD or structure overlays, separate WorldEdit wand and command sessions, or proximity voice remaining at your original character. These normally recover after detaching or reconnecting
+
+### Known Issues
+
+The following issues are currently known:
+
+| Issue | Affected Versions | Details |
+| --- | --- | --- |
+| World loading screen appears | All | On attach or detach, the vanilla client rebuilds the local player and briefly shows a world loading screen |
+| Invisible teammates follow original team | All | If your original character and the fake player are on different teams, the client still uses your original character's team to decide whether invisible teammates are visible. Friendly fire and the Tab list still follow the fake player's team |
+| Own chat messages get hidden | >= 1.16.4 | If a player enables social hiding, friends-only chat, or restricted chat, the client may hide messages that player sends while attached. Other players still see those messages normally |
+| Disconnect screen loses kick reason | >= 1.20.2 | If an attached player is kicked with `/kick`, the client disconnect screen may only show `IOException` instead of the kick reason |
+| Rapid switches occasionally disconnect | 1.20.2–1.21.1 | On online-mode servers, if a player switches repeatedly in quick succession, the vanilla client may trigger bug [MC-272506](https://bugs.mojang.com/browse/MC-272506) and disconnect. Normal play resumes after the player reconnects |
+| Chat history gets cleared | 1.20.2–1.20.4 | On attach or detach, the vanilla client clears existing messages in the chat box |
+| Delayed chat causes disconnect | 1.19.4–1.20.1 | On online-mode servers, if the client has chat delay enabled and player chat messages are still queued before a switch, those messages appear after the switch. If the player sends chat after they appear, signature validation fails and disconnects the player. Reconnecting restores normal chat |
+| Statistics screen keeps stale values | \<= 1.20.1 | After switching, zero-value entries on the Statistics screen may still show values from the previous character. This is display-only, and the screen refreshes after the player reconnects |
 
 
 ## speedtest
