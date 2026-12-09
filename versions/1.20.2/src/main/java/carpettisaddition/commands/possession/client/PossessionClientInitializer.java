@@ -63,7 +63,7 @@ public class PossessionClientInitializer
 		PossessionSyncHelper.resetPlayerMovementAndContainerChecks(clientListener);
 
 		sendWorldInitialization(controlledPlayer);
-		FabricPlayChannelRegistrationHelper.resendForServux(clientListener);
+		FabricPlayChannelRegistrationHelper.resend(clientListener);
 		configuration.sendPlayerListAndMessages();
 		PossessionSyncHelper.sendControlledPlayerState(controlledPlayer);
 		PossessionSyncHelper.sendBossEvents(controlledPlayer);

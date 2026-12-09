@@ -21,7 +21,6 @@
 package carpettisaddition.commands.possession.compat.fabricapi;
 
 import carpettisaddition.CarpetTISAdditionMod;
-import carpettisaddition.utils.ModIds;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
@@ -29,9 +28,9 @@ import java.lang.reflect.Method;
 
 public class FabricPlayChannelRegistrationHelper
 {
-	public static void resendForServux(ServerGamePacketListenerImpl listener)
+	public static void resend(ServerGamePacketListenerImpl listener)
 	{
-		if (!FabricLoader.getInstance().isModLoaded(ModIds.servux) || !FabricLoader.getInstance().isModLoaded("fabric-networking-api-v1"))
+		if (!FabricLoader.getInstance().isModLoaded("fabric-networking-api-v1"))
 		{
 			return;
 		}
@@ -49,7 +48,7 @@ public class FabricPlayChannelRegistrationHelper
 		}
 		catch (ReflectiveOperationException e)
 		{
-			CarpetTISAdditionMod.LOGGER.warn("Could not advertise Fabric PLAY channels to Servux after switching bodies", e);
+			CarpetTISAdditionMod.LOGGER.warn("Could not advertise Fabric PLAY channels after switching bodies", e);
 		}
 	}
 }
