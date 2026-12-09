@@ -33,44 +33,40 @@ import net.minecraft.world.Container;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
 public class LargeBarrelFabricAPIHack
 {
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	public static void largeBarrelLookupLogicInject(Level world, BlockPos pos, BlockState state, BlockEntity blockEntity, Direction direction, CallbackInfoReturnable cir)
+	public static void largeBarrelLookupLogicInject(String storageClassName, Level world, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, Direction direction, CallbackInfoReturnable<Object> cir)
 	{
-		if (CarpetTISAdditionSettings.largeBarrel && blockEntity instanceof BarrelBlockEntity)
+		if (!(CarpetTISAdditionSettings.largeBarrel && blockEntity instanceof BarrelBlockEntity))
 		{
-			Container largeBarrelInventory = LargeBarrelHelper.getInventory(state, world, pos);
-			if (largeBarrelInventory instanceof CompoundContainer)
-			{
-				DoubleInventoryAccessor accessor = (DoubleInventoryAccessor)largeBarrelInventory;
-				Object[] ret = new Object[]{null};
+			return;
+		}
+		Container inventory = LargeBarrelHelper.getInventory(state, world, pos);
+		if (!(inventory instanceof CompoundContainer))
+		{
+			return;
+		}
+		DoubleInventoryAccessor accessor = (DoubleInventoryAccessor)inventory;
 
-				try
-				{
-					ReflectionUtils.invoker("net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage", "of").
-							ifPresent(invoker -> {
-								Object first = invoker.apply(null, new Object[]{accessor.getFirst(), direction});
-								Object second = invoker.apply(null, new Object[]{accessor.getSecond(), direction});
+		try
+		{
+			ReflectionUtils.invoker(storageClassName, "of").
+					ifPresent(invoker -> {
+						Object first = invoker.apply(null, new Object[]{accessor.getFirst(), direction});
+						Object second = invoker.apply(null, new Object[]{accessor.getSecond(), direction});
 
-								ret[0] = ReflectionUtils.constructor("net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage", List.class).
-										map(ctr -> ctr.apply(new Object[]{Lists.newArrayList(first, second)})).
-										orElse(null);
-							});
-				}
-				catch (ReflectionUtils.InvocationException ignored)
-				{
-				}
-
-				if (ret[0] != null)
-				{
-					cir.setReturnValue(ret[0]);
-				}
-			}
+						ReflectionUtils.constructor("net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage", List.class).
+								map(ctr -> ctr.apply(new Object[]{Lists.newArrayList(first, second)})).
+								ifPresent(cir::setReturnValue);
+					});
+		}
+		catch (ReflectionUtils.InvocationException ignored)
+		{
 		}
 	}
 }

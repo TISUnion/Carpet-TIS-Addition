@@ -24,38 +24,29 @@ import carpettisaddition.commands.possession.PossessionAccess;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Restriction(require = @Condition("fabric-permissions-api-v0"))
+@Restriction(require = @Condition(value = "fabric-permissions-api-v0", versionPredicates = ">=0.7.1"))
 @Pseudo
 @Mixin(targets = "me.lucko.fabric.api.permissions.v0.Permissions", remap = false)
 public interface PermissionsMixin
 {
-	// TODO: Adapt the permission check when LuckPerms supports Minecraft 26.4
-	//#if MC < 26.4
 	@ModifyArg(
-			method = "getPermissionValue",
+			method = "getPermissionValue(Lnet/minecraft/commands/CommandSourceStack;Ljava/lang/String;)Lnet/fabricmc/fabric/api/util/TriState;",
 			at = @At(
 					value = "INVOKE",
-					target = "Lme/lucko/fabric/api/permissions/v0/PermissionCheckEvent;onPermissionCheck"
+					target = "Lme/lucko/fabric/api/permissions/v0/PermissionCheckEvent;onPermissionCheck(Lnet/minecraft/commands/CommandSourceStack;Ljava/lang/String;)Lnet/fabricmc/fabric/api/util/TriState;"
 			),
 			index = 0
 	)
 	//#if MC >= 1.17
 	//$$ private
 	//#endif
-	static SharedSuggestionProvider possession_checkAccountPermissions(SharedSuggestionProvider source)
+	static CommandSourceStack possession_checkAccountPermissions(CommandSourceStack source)
 	{
-		// Older API versions also accept client-side suggestion providers.
-		if (source instanceof CommandSourceStack)
-		{
-			return PossessionAccess.getAccountCommandSource((CommandSourceStack)source);
-		}
-		return source;
+		return PossessionAccess.getAccountCommandSource(source);
 	}
-	//#endif
 }

@@ -39,15 +39,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.fabricmc.fabric.api.transfer.v1.item.ItemStorage")
 public abstract class ItemStorageMixin_Old
 {
-	@SuppressWarnings({"UnresolvedMixinReference", "rawtypes"})
+	@SuppressWarnings("UnresolvedMixinReference")
 	@Inject(
 			method = "lambda$static$1",  // lambda method in clinit, Register Inventory fallback.
 			at = @At("HEAD"),
 			remap = false,
 			cancellable = true
 	)
-	private static void TISCM_largeBarrelLookupLogic(Level world, BlockPos pos, BlockState state, BlockEntity blockEntity, Direction direction, CallbackInfoReturnable cir)
+	private static void TISCM_largeBarrelLookupLogic(Level world, BlockPos pos, BlockState state, BlockEntity blockEntity, Direction direction, CallbackInfoReturnable<Object> cir)
 	{
-		LargeBarrelFabricAPIHack.largeBarrelLookupLogicInject(world, pos, state, blockEntity, direction, cir);
+		LargeBarrelFabricAPIHack.largeBarrelLookupLogicInject(
+				"net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage",
+				world, pos, state, blockEntity, direction, cir
+		);
 	}
 }

@@ -27,7 +27,7 @@ import net.minecraft.world.Container;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Restriction(require = @Condition(type = Condition.Type.MIXIN, value = "carpettisaddition.mixins.rule.largeBarrel.compat.fabricapi.ItemStorageMixin"))
+@Restriction(require = @Condition(value = "fabric-transfer-api-v1", versionPredicates = ">=1.5.0"))
 @Mixin(CompoundContainer.class)
 public interface DoubleInventoryAccessor
 {

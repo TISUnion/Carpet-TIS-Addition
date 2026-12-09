@@ -34,20 +34,27 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Restriction(require = @Condition(value = "fabric-transfer-api-v1", versionPredicates = ">=1.5.0"))
+@Restriction(require = @Condition(value = "fabric-transfer-api-v1", versionPredicates = ">=1.5.0 <8.0.40"))
 @Pseudo
 @Mixin(targets = "net.fabricmc.fabric.api.transfer.v1.item.ItemStorage")
 public abstract class ItemStorageMixin
 {
-	@SuppressWarnings({"UnresolvedMixinReference", "rawtypes"})
+	@SuppressWarnings("UnresolvedMixinReference")
 	@Inject(
 			method = "lambda$static$2",  // lambda method in clinit, Register Inventory fallback.
 			at = @At("HEAD"),
 			remap = false,
 			cancellable = true
 	)
-	private static void TISCM_largeBarrelLookupLogic(Level world, BlockPos pos, BlockState state, BlockEntity blockEntity, Direction direction, CallbackInfoReturnable cir)
+	private static void TISCM_largeBarrelLookupLogic(Level world, BlockPos pos, BlockState state, BlockEntity blockEntity, Direction direction, CallbackInfoReturnable<Object> cir)
 	{
-		LargeBarrelFabricAPIHack.largeBarrelLookupLogicInject(world, pos, state, blockEntity, direction, cir);
+		LargeBarrelFabricAPIHack.largeBarrelLookupLogicInject(
+				//#if MC >= 26.1
+				//$$ "net.fabricmc.fabric.api.transfer.v1.item.ContainerStorage",
+				//#else
+				"net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage",
+				//#endif
+				world, pos, state, blockEntity, direction, cir
+		);
 	}
 }
