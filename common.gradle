@@ -95,7 +95,7 @@ dependencies {
 
 	// library mods
 	include(autoImplementation("me.fallenbreath:conditional-mixin-fabric:${project.conditionalmixin_version}"))
-	if (mcVersion < 12005) {
+	if (mcVersion < 12104) {
 		include("io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}")
 	}
 	include(autoImplementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")))
