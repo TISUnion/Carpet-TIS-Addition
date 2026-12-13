@@ -290,7 +290,7 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 			PossessionOutboundFilter.DetachedDelivery delivery = PossessionOutboundFilter.getRoute(packet).detachedDelivery;
 			if (delivery == PossessionOutboundFilter.DetachedDelivery.SEND_THROUGH_GAME_LISTENER)
 			{
-				// Preserve the real listener's flush decision for live samples.
+				// preserve the real listener's flush decision for live samples
 				this.attachment.getGameListener().send(packet, listener);
 				return;
 			}

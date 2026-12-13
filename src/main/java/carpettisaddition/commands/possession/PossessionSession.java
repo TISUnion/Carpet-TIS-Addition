@@ -112,7 +112,7 @@ public class PossessionSession
 
 		PossessionTrackingHelper.removePlayerFromEntityTracking(this.fakePlayer);
 		//#if MC >= 1.17.1
-		//$$ // TrackedEntity.seenBy stores the connection being transferred, even across dimensions.
+		//$$ // TrackedEntity.seenBy stores the connection being transferred, even across dimensions
 		//$$ PossessionTrackingHelper.removePlayerFromEntityTracking(this.originalPlayer);
 		//#endif
 		//#if MC < 1.20.2
@@ -123,7 +123,7 @@ public class PossessionSession
 		manager.registerSession(this);
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
 		//#if MC >= 1.21.11
-		//$$ // A fresh listener starts with 60 ticks of damage protection even if the player has already loaded.
+		//$$ // a fresh listener starts with 60 ticks of damage protection even if the player has already loaded
 		//$$ ((ServerGamePacketListenerImplWithPossession)this.originalPlayer.connection).copyClientLoadStateFrom$TISCM(this.gameListener);
 		//$$ ((ServerGamePacketListenerImplWithPossession)this.gameListener).copyClientLoadStateFrom$TISCM(this.fakePlayerListener);
 		//#endif
@@ -195,7 +195,7 @@ public class PossessionSession
 	}
 
 	//#if MC < 1.20.5
-	// Match the step height set by EntityPlayerMPFake.createFake and createShadow.
+	// match the step height set by EntityPlayerMPFake#createFake and #createShadow
 	private boolean replaceOriginalPlayerStepHeight(float expected, float replacement)
 	{
 		//#if MC >= 1.19.4
@@ -272,7 +272,7 @@ public class PossessionSession
 		//#if MC >= 1.20.2
 		//$$ if (((ServerGamePacketListenerImplWithPossession)this.gameListener).getPossessionState$TISCM().getReconfiguration() != null)
 		//$$ {
-		//$$ 	// The previous switch already removed both entries. A queued removal would run after the new roster.
+		//$$ 	// the previous switch already removed both entries. A queued removal would run after the new roster
 		//$$ 	return;
 		//$$ }
 		//#endif
@@ -288,11 +288,10 @@ public class PossessionSession
 		player.closeContainer();
 		player.stopUsingItem();
 		//#if MC >= 1.21.2
-		//$$ // A fresh LocalPlayer only reports input when it changes from EMPTY.
+		//$$ // a fresh LocalPlayer only reports input when it changes from EMPTY
 		//$$ player.setLastClientInput(Input.EMPTY);
 		//#endif
 		//#if MC >= 1.21
-		//$$ // Movement packets for the previous controller no longer update this field.
 		//$$ player.setKnownMovement(Vec3.ZERO);
 		//#endif
 		player.xxa = 0;

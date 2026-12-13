@@ -51,7 +51,7 @@ public abstract class KickCommandMixin
 			return;
 		}
 
-		// KickCommand must read the named player's listener after both references have been restored.
+		// when kicking the controlled fake player, the captured listener would disconnect the real player
 		manager.scheduleKickAfterDetach(target, () -> original.call(target.connection, reason));
 	}
 }

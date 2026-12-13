@@ -34,7 +34,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class ServerPlayerMixin
 {
 	//#if MC >= 1.19.4
-	//$$ // Skip the fake recipient before vanilla packs and records a signed message on the real connection.
+	//$$ // skip the fake recipient before vanilla packs and records a signed message on the real connection
 	//$$ @Inject(method = "sendChatMessage", at = @At("HEAD"), cancellable = true)
 	//$$ private void possession_skipFakeChatRecipient(CallbackInfo ci)
 	//$$ {

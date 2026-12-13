@@ -93,7 +93,7 @@ public class TISCMServerPacketHandler
 		{
 			return;
 		}
-		// A possession switch cancels the test, so drop its in-flight messages at dispatch.
+		// a possession switch cancels the test, so drop its in-flight messages at dispatch
 		if ((type == TISCMProtocol.C2S.SPEED_TEST_UPLOAD_PAYLOAD || type == TISCMProtocol.C2S.SPEED_TEST_PING)
 				&& PossessionAccess.isClientSwitchPending(networkHandler))
 		{

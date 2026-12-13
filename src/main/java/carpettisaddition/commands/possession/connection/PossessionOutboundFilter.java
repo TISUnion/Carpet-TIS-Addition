@@ -68,7 +68,6 @@ public class PossessionOutboundFilter
 		DEFER_PLAYER_LIST
 	}
 
-	/** Delivery at the detached connection, at the controlled player, and during reconfiguration. */
 	public enum Route
 	{
 		DEFAULT(DetachedDelivery.DISCARD, false, ConfigurationDelivery.DISCARD),
@@ -96,7 +95,7 @@ public class PossessionOutboundFilter
 				return false;
 			}
 			//#if MC >= 1.19.3
-			//$$ // No Chat Reports resends the account's player chat as non-overlay system chat on this listener.
+			//$$ // No Chat Reports resends the account's player chat as non-overlay system chat on this listener
 			//$$ return !(packet instanceof ClientboundSystemChatPacket && DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(gameListener));
 			//#else
 			return true;
@@ -139,8 +138,8 @@ public class PossessionOutboundFilter
 		//$$ 	return Route.KEEP_ALIVE;
 		//$$ }
 		//#endif
-		// An unknown custom payload follows its sending connection. Protocol-specific sends can
-		// also select the recipient upstream, while the mod still knows the submessage and player.
+		// an unknown custom payload follows its sending connection. Protocol-specific sends can
+		// also select the recipient upstream, while the mod still knows the submessage and player
 		return Route.DEFAULT;
 	}
 

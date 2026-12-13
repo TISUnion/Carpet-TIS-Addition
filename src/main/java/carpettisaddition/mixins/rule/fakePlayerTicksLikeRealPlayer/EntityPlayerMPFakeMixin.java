@@ -40,7 +40,7 @@ public abstract class EntityPlayerMPFakeMixin
 	)
 	private boolean fakePlayerTicksLikeRealPlayer_allowImmediatePlayerEntityTick(EntityPlayerMPFake player)
 	{
-		// The real listener already drives this player in the network phase.
+		// the real listener already drives this player in the network phase
 		if (PossessionAccess.isClientControlledFakePlayer(player))
 		{
 			return false;

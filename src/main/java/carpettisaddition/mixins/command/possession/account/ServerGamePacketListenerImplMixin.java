@@ -66,7 +66,7 @@ public abstract class ServerGamePacketListenerImplMixin
 					//#else
 					"handleCommand",
 					//#if MC >= 1.17.1
-					//$$ // method_33798 selects the filtered chat message for each recipient.
+					//$$ // method_33798 selects the filtered chat message for each recipient
 					//$$ "method_33798",
 					//$$ "handleChat(Lnet/minecraft/server/network/TextFilter$FilteredText;)V"
 					//#elseif MC >= 1.16.5
@@ -110,7 +110,7 @@ public abstract class ServerGamePacketListenerImplMixin
 			//#endif
 			at = @At(
 					value = "INVOKE",
-					// The call site keeps this owner after send moves to ServerCommonPacketListenerImpl.
+					// the call site keeps this owner after send moves to ServerCommonPacketListenerImpl
 					//#disable-remap
 					target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"
 					//#enable-remap
@@ -178,7 +178,7 @@ public abstract class ServerGamePacketListenerImplMixin
 	}
 
 	//#if MC >= 1.21.5
-	//$$ // These four actions capture player::sendSystemMessage for their result.
+	//$$ // these four actions capture player::sendSystemMessage for their result
 	//$$ @ModifyExpressionValue(
 	//$$ 		method = "handleTestInstanceBlockAction",
 	//$$ 		at = @At(

@@ -106,7 +106,7 @@ public class PossessionReconfiguration extends ServerConfigurationPacketListener
 	@Override
 	public void tick()
 	{
-		// The retained play listener owns player ticks, idle time and the outstanding keep-alive challenge.
+		// the retained play listener owns player ticks, idle time and the outstanding keep-alive challenge
 		this.gameListener.tick();
 	}
 
@@ -120,7 +120,7 @@ public class PossessionReconfiguration extends ServerConfigurationPacketListener
 	//$$ @Override
 	//$$ public void handleResourcePackResponse(ServerboundResourcePackPacket packet)
 	//$$ {
-	//$$ 	// No pack task was started. Handle replies for the existing stack as in play.
+	//$$ 	// no pack task was started. Handle replies for the existing stack as in play
 	//$$ 	this.gameListener.handleResourcePackResponse(packet);
 	//$$ }
 	//$$
@@ -134,7 +134,7 @@ public class PossessionReconfiguration extends ServerConfigurationPacketListener
 		PacketUtils.ensureRunningOnSameThread(packet, this, this.server);
 		//#endif
 		//#if MC >= 1.21.4
-		//$$ // The play handler also broadcasts changes to the account's player-list hat.
+		//$$ // the play handler also broadcasts changes to the account's player-list hat
 		//$$ this.gameListener.handleClientInformation(packet);
 		//#else
 		this.account.updateOptions(packet.information());
@@ -203,7 +203,7 @@ public class PossessionReconfiguration extends ServerConfigurationPacketListener
 
 	public synchronized void deferPlayerChat(Runnable send)
 	{
-		// Pack against the new client's signature cache when the delivery runs.
+		// pack the message using the signature cache after reconfiguration
 		if (!this.tryQueueOrSend(send))
 		{
 			this.droppedMessages++;
@@ -253,7 +253,7 @@ public class PossessionReconfiguration extends ServerConfigurationPacketListener
 		deliveries.forEach(Runnable::run);
 		if (this.needsPlayerListSync)
 		{
-			// ADD_PLAYER does not replace an existing profile. Remove every ID the replay could have added.
+			// ADD_PLAYER does not replace an existing profile. Remove every ID the replay could have added
 			this.initialPlayers.entries().forEach(entry -> this.addedPlayerIds.add(entry.profileId()));
 			this.gameListener.send(new ClientboundPlayerInfoRemovePacket(List.copyOf(this.addedPlayerIds)));
 			this.gameListener.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.server.getPlayerList().getPlayers()));

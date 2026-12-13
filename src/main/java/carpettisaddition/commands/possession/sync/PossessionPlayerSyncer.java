@@ -87,7 +87,7 @@ public class PossessionPlayerSyncer
 		GameType gameType = player.gameMode.getGameModeForPlayer();
 		DimensionType temporaryDimension = player.dimension == DimensionType.OVERWORLD ? DimensionType.NETHER : DimensionType.OVERWORLD;
 
-		// Login assigns the entity ID. A dimension change rebuilds the world and resets the client's loading state.
+		// Login assigns the entity ID. A dimension change rebuilds the world and resets the client's loading state
 		//#if MC >= 1.15
 		long seed = LevelData.obfuscateSeed(level.getLevelData().getSeed());
 		player.connection.send(new ClientboundLoginPacket(

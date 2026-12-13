@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImplMixin
 {
-	// Finish the controlled player's movement checks before ticking the original player.
+	// finish the controlled player's movement checks before ticking the original player
 	@Inject(method = "tick", at = @At("RETURN"))
 	private void possession_tickOriginalPlayer(CallbackInfo ci)
 	{

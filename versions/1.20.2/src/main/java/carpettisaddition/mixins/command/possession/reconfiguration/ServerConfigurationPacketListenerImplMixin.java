@@ -50,7 +50,7 @@ public abstract class ServerConfigurationPacketListenerImplMixin
 	//$$ )
 	//$$ private boolean possession_allowConfigurationTask(Queue<?> tasks, Object task)
 	//$$ {
-	//$$ 	// Both players are already in the world. Only the join task is needed to finish configuration.
+	//$$ 	// both players are already in the world. Only the join task is needed to finish configuration
 	//$$ 	return !((Object)this instanceof PossessionReconfiguration && task instanceof PrepareSpawnTask);
 	//$$ }
 	//$$
@@ -65,7 +65,7 @@ public abstract class ServerConfigurationPacketListenerImplMixin
 	)
 	private void possession_returnToControlledPlayer(CallbackInfo ci)
 	{
-		// Vanilla has finished the join task and prepared the outbound play protocol.
+		// vanilla has finished the join task and prepared the outbound play protocol
 		if ((Object)this instanceof PossessionReconfiguration configuration)
 		{
 			configuration.returnToControlledPlayer();

@@ -72,7 +72,7 @@ public abstract class MobEntityMixin extends LivingEntity
 	)
 	{
 		//#if MC >= 12102
-		//$$ // Mob#convertTo discards the original mob only when the conversion type requests it.
+		//$$ // Mob#convertTo discards the original mob only when the conversion type requests it
 		//$$ if (!context.type().shouldDiscardAfterConversion())
 		//$$ {
 		//$$ 	return targetEntity;

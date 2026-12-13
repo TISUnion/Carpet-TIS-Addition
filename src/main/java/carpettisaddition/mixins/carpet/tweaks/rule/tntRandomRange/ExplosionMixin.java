@@ -43,7 +43,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 public abstract class ExplosionMixin
 {
-	// Wrap before cancellable HEAD injections can run the explosion calculation.
+	// wrap before cancellable HEAD injections can run the explosion calculation
 	@Mixin(
 			//#if MC >= 12102
 			//$$ value = ServerExplosion.class,
@@ -88,7 +88,7 @@ public abstract class ExplosionMixin
 		}
 	}
 
-	// Restore after Lithium's block raycast, which runs at RETURN with priority 1000.
+	// restore after Lithium's block raycast, which runs at RETURN with priority 1000
 	@Mixin(
 			//#if MC >= 12102
 			//$$ value = ServerExplosion.class,

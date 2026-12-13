@@ -99,7 +99,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$
 	//#endif
 	//#if MC >= 1.16.4
-	//$$ // The account already joined its filter on the real connection.
+	//$$ // the account already joined its filter on the real connection
 	//$$ @WrapWithCondition(
 	//$$ 		method = "<init>",
 	//$$ 		at = @At(
@@ -118,7 +118,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$ 	switchSeq.set(this.possessionState$TISCM.getClientSwitchSequence());
 	//$$ 	if (this.possessionState$TISCM.isClientSwitchPending())
 	//$$ 	{
-	//$$ 		// A teleport acknowledgement can already be queued ahead of this edit.
+	//$$ 		// a teleport acknowledgement can already be queued ahead of this edit
 	//$$ 		ServerGamePacketListenerImpl listener = (ServerGamePacketListenerImpl)(Object)this;
 	//$$ 		PacketUtils.ensureRunningOnSameThread(packet, listener, listener.player.getLevel());
 	//$$ 		ci.cancel();
@@ -158,7 +158,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	//$$ )
 	//$$ private <T> Consumer<T> possession_checkFilteredGameInput(Consumer<T> apply, @Share("switchSeq") LocalIntRef switchSeq)
 	//$$ {
-	//$$ 	// Copy the value before the packet handler returns; filtering may complete after a round trip.
+	//$$ 	// capture the sequence before the handler returns. Filtering may finish after a switch away and back to the same player
 	//$$ 	int submittedSeq = switchSeq.get();
 	//$$ 	return lines -> {
 	//$$ 		if (submittedSeq == this.possessionState$TISCM.getClientSwitchSequence())
@@ -230,7 +230,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	}
 	//#endif
 
-	// Vanilla clears the pending position only after accepting the current teleport ID.
+	// vanilla clears the pending position only after accepting the current teleport ID
 	@Inject(
 			method = "handleAcceptTeleportPacket",
 			at = @At(

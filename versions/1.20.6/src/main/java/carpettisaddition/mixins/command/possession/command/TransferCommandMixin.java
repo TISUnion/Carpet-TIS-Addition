@@ -85,7 +85,7 @@ public abstract class TransferCommandMixin
 	)
 	private static boolean possession_allowTransferPacket(ServerGamePacketListenerImpl listener, Packet<?> packet, @Local ServerPlayer target)
 	{
-		// Carpet's own fake listener discards this packet. Keep vanilla's target count and feedback.
+		// Carpet's own fake listener discards this packet. Keep vanilla's target count and feedback
 		return !PossessionManager.getInstance().isClientControlledFakePlayer(target);
 	}
 }

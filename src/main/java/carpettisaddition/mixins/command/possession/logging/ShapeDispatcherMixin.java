@@ -43,7 +43,7 @@ public abstract class ShapeDispatcherMixin
 {
 	@ModifyArg(
 			//#if MC >= 1.19.4
-			//$$ // Carpet visits the vanilla recipients after partitioning the player list.
+			//$$ // Carpet visits the vanilla recipients after partitioning the player list
 			//$$ method = "lambda$sendShape$4",
 			//#else
 			method = "sendShape",
@@ -54,7 +54,7 @@ public abstract class ShapeDispatcherMixin
 					//$$ target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"
 					//#else
 					target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
-					ordinal = 1  // The first add is for modded clients, the second is for vanilla clients.
+					ordinal = 1  // the first add is for modded clients, the second is for vanilla clients
 					//#endif
 			),
 			index = 0,
@@ -76,7 +76,7 @@ public abstract class ShapeDispatcherMixin
 					//#if MC >= 1.19.4
 					//$$ target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"
 					//#else
-					// Carpet discards the result immediately, so the condition can skip this call.
+					// Carpet discards the result immediately, so the condition can skip this call
 					target = "Ljava/util/List;add(Ljava/lang/Object;)Z",
 					ordinal = 1
 					//#endif

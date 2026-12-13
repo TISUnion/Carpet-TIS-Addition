@@ -51,7 +51,7 @@ public abstract class ServerPlayer_RotationMixin extends Entity
 	@Inject(method = "forceSetRotation", at = @At("HEAD"), cancellable = true)
 	private void possession_applyRotationWithoutClient(float yaw, float pitch, CallbackInfo ci)
 	{
-		// ServerPlayer normally waits for the play client to report its new rotation.
+		// ServerPlayer normally waits for the play client to report its new rotation
 		if (this.connection instanceof DetachedPlayerNetworkHandler || ((ServerGamePacketListenerImplWithPossession)this.connection).getPossessionState$TISCM().getReconfiguration() != null)
 		{
 			super.forceSetRotation(yaw, pitch);

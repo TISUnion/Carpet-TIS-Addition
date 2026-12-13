@@ -61,7 +61,7 @@ public class RedstoneDustUpdateOrderRandomizer
 			case RANDOM_POSITION:
 				BlockPos samplePos = getRandomPosInWorld(world);
 
-				// Match vanilla insertion order for positions in the same hash bucket.
+				// match vanilla insertion order for positions in the same hash bucket
 				Set<BlockPos> affectedNeighbors = Sets.newHashSet();
 				affectedNeighbors.add(samplePos);
 				for (Direction direction : Direction.values())

@@ -37,7 +37,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CarpetServerMixin
 {
 	//#if MC < 1.15
-	//$$ // Carpet 1.3.7 reports a login from the network listener constructor.
+	//$$ // Carpet 1.3.7 reports a login from the network listener constructor
 	//$$ @Inject(method = "onPlayerLoggedIn", at = @At("HEAD"), cancellable = true, remap = false)
 	//$$ private static void possession_skipLoginForDetachedListener(ServerPlayer player, CallbackInfo ci)
 	//$$ {

@@ -31,8 +31,8 @@ import carpettisaddition.mixins.utils.DyeColorAccessor;
 public class ColorUtils
 {
 	//#if MC >= 26.4
-	// Minecraft 26.4-snapshot-2: net.minecraft.client.renderer.blockentity.AbstractSignRenderer.BRIGHT_TEXT_COLORS.
-	// Keep the palette here so server-side code does not depend on the client renderer.
+	// Minecraft 26.4-snapshot-2: net.minecraft.client.renderer.blockentity.AbstractSignRenderer.BRIGHT_TEXT_COLORS
+	// keep the palette here so server-side code does not depend on the client renderer
 	//$$ private static final ColorCollection<Integer> TEXT_COLORS = new ColorCollection<>(
 	//$$ 		0xFFFFFFFF, 0xFFFF681F, 0xFFFF00FF, 0xFF9AC0CD,
 	//$$ 		0xFFFFFF00, 0xFFBFFF00, 0xFFFF69B4, 0xFF808080,

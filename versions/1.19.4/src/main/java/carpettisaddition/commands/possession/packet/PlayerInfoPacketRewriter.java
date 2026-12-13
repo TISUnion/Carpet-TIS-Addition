@@ -91,7 +91,7 @@ public class PlayerInfoPacketRewriter extends PossessionPacketRewriter<Clientbou
 					chat
 			));
 
-			// Vanilla announces a new session with a standalone INITIALIZE_CHAT update for the account.
+			// vanilla announces a new session with a standalone INITIALIZE_CHAT update for the account
 			if (!isLocalPlayerEntry && packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.INITIALIZE_CHAT) && !packet.actions().contains(ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER))
 			{
 				entries.add(new Entry(
@@ -128,7 +128,7 @@ public class PlayerInfoPacketRewriter extends PossessionPacketRewriter<Clientbou
 	//$$ 	{
 	//$$ 		return null;
 	//$$ 	}
-	//$$ 	// Use the session from the roster snapshot when replaying chat received during configuration.
+	//$$ 	// use the session from the roster snapshot when replaying chat received during configuration
 	//$$ 	for (Entry entry : packet.entries())
 	//$$ 	{
 	//$$ 		if (entry.profileId().equals(account.getUUID()))

@@ -38,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ServerCommonPacketListenerImpl.class)
 public abstract class ServerCommonPacketListenerImplMixin
 {
-	// 26.4-snapshot-4 added a disconnect after logging and reporting packet handling exceptions.
+	// 26.4-snapshot-4 added a disconnect after logging and reporting packet handling exceptions
 	@WrapWithCondition(
 			method = "onPacketError(Lnet/minecraft/network/protocol/Packet;Ljava/lang/Exception;)V",
 			at = @At(

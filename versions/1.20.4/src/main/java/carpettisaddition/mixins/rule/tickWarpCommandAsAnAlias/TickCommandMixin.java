@@ -45,7 +45,7 @@ public abstract class TickCommandMixin
 	)
 	private static LiteralArgumentBuilder<CommandSourceStack> addTickWarpNode(LiteralArgumentBuilder<CommandSourceStack> rootNode)
 	{
-		// Redirect to the node already attached to the command tree.
+		// redirect to the node already attached to the command tree
 		CommandNode<CommandSourceStack> sprintNode = rootNode.getArguments().stream().
 				filter(node -> node.getName().equals("sprint")).
 				findFirst().orElseThrow(() -> new IllegalStateException("Missing /tick sprint command node"));

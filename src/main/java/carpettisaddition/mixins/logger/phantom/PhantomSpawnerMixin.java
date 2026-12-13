@@ -74,7 +74,7 @@ public abstract class PhantomSpawnerMixin
 		spawnedCount.set(spawnedCount.get() + 1);
 	}
 
-	// The player iterator is checked again after every batch, including the last one.
+	// the player iterator is checked again after every batch, including the last one
 	@Inject(
 			method = "tick",
 			at = @At(

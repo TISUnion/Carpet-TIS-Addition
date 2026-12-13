@@ -58,7 +58,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	{
 		if (this.awaitingPositionFromClient != null)
 		{
-			// Invalidate the previous player's teleport so vanilla ignores a late acknowledgement.
+			// invalidate the previous player's teleport so vanilla ignores a late acknowledgement
 			this.awaitingPositionFromClient = null;
 			if (++this.awaitingTeleport == Integer.MAX_VALUE)
 			{
@@ -72,7 +72,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 	public void finishReconfiguration$TISCM()
 	{
 		this.getPossessionState$TISCM().finishReconfiguration();
-		// Outstanding batches and pending chunk positions belong to the previous world.
+		// outstanding batches and pending chunk positions belong to the previous world
 		this.chunkSender = new PlayerChunkSender(((ServerPlayNetworkHandlerAccessor)this).getConnection$TISCM().isMemoryConnection());
 	}
 
@@ -92,7 +92,7 @@ public abstract class ServerGamePacketListenerImplMixin implements ServerGamePac
 				if (connection.isConnected() && connection.getPacketListener() == configurationListener)
 				{
 					//#if MC >= 1.20.3
-					//$$ // The client keeps its registries, feature flags and resource pack stack across reconfiguration.
+					//$$ // the client keeps its registries, feature flags and resource pack stack across reconfiguration
 					//$$ configurationListener.returnToWorld();
 					//#else
 					configurationListener.startConfiguration();

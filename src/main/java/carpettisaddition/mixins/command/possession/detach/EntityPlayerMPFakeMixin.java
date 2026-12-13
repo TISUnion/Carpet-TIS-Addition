@@ -44,8 +44,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EntityPlayerMPFake.class)
 public abstract class EntityPlayerMPFakeMixin
 {
-	// Carpet's kill task reads this.connection when it runs, possibly after an attachment.
-	// The lambda suffix varies between Carpet builds, and some versions also disconnect directly in kill.
+	// Carpet's kill task reads this.connection when it runs, possibly after an attachment
+	// the lambda suffix varies between Carpet builds, and some versions also disconnect directly in kill
 	@WrapWithCondition(
 			method = "/^(kill|lambda\\$kill\\$[0-9]+)$/",
 			at = @At(
@@ -87,7 +87,7 @@ public abstract class EntityPlayerMPFakeMixin
 	}
 
 	//#if MC >= 1.16.5
-	//$$ // Both Carpet kill overloads reach kill(Component) before scheduling logout.
+	//$$ // both Carpet kill overloads reach kill(Component) before scheduling logout
 	//$$ @Inject(target = @Desc(value = "kill", args = Component.class), at = @At("HEAD"), cancellable = true, remap = false)
 	//#else
 	@Inject(method = "kill", at = @At("HEAD"), cancellable = true)

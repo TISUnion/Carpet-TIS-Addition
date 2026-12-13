@@ -90,7 +90,7 @@ public abstract class VehicleEntityMixin implements DamageableEntity
 	)
 	private void lifetimeTracker_clearDeathDamageSource_vehicle(CallbackInfoReturnable<Boolean> cir)
 	{
-		// MinecartTNT#destroy can prime the fuse and leave the minecart alive.
+		// MinecartTNT#destroy can prime the fuse and leave the minecart alive
 		this.deathDamageSource$TISCM = null;
 	}
 

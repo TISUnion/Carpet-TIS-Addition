@@ -70,14 +70,13 @@ public abstract class ServerPlayerMixin implements ServerPlayerWithPossessionTra
 		//$$ 	this.pendingVehicleId$TISCM = -1;
 		//$$ 	if (player.getVehicle() == entity && entity instanceof LivingEntity vehicle)
 		//$$ 	{
-		//$$ 		// ServerPlayer.startRiding normally sends these after mounting an already visible entity.
+		//$$ 		// ServerPlayer#startRiding normally sends these after mounting an already visible entity
 		//$$ 		PlayerUtils.sendActiveEffects(player, vehicle);
 		//$$ 	}
 		//$$ }
 		//#endif
 	}
 
-	// An ordinary camera change sends its own packet and supersedes the pending restore.
 	@Inject(
 			method = "setCamera",
 			at = @At(

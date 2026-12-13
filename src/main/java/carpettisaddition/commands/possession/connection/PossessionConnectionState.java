@@ -70,7 +70,6 @@ public class PossessionConnectionState
 			return;
 		}
 		//#if MC >= 1.16.4 && MC < 1.19.1
-		//$$ // Keep using the login account's filter while its connection controls the fake player.
 		//$$ if (PossessionManager.getInstance().findSessionByGameListener(listener) == null)
 		//$$ {
 		//$$ 	this.textFilterAccount = null;

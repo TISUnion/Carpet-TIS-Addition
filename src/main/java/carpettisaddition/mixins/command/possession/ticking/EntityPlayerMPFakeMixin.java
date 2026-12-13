@@ -57,7 +57,7 @@ public abstract class EntityPlayerMPFakeMixin
 	}
 
 	//#if MC >= 1.17.1 && MC < 1.19.4
-	//$$ // The real listener clears the dimension-change flag when the client confirms its teleport.
+	//$$ // the real listener clears the dimension-change flag when the client confirms its teleport
 	//$$ @WrapWithCondition(
 	//$$ 		method = "tick",
 	//$$ 		at = @At(

@@ -161,7 +161,7 @@ public class PossessionPlayerSyncer
 		player.connection.send(new ClientboundRespawnPacket(dimensionType, level.dimension(), seed, gameType, previousMode, level.isDebug(), level.isFlat(), false));
 		//#endif
 
-		// Login clears the remote client's tag bindings.
+		// Login clears the remote client's tag bindings
 		//#if MC >= 1.19.3
 		//$$ player.connection.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(player.server.registries())));
 		//#elseif MC >= 1.18.2

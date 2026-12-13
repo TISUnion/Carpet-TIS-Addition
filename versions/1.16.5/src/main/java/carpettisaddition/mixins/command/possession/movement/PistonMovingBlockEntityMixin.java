@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = PistonMovingBlockEntity.class, priority = 1500)
 public abstract class PistonMovingBlockEntityMixin
 {
-	// Carpet supplies the slime block impulse for players without a client.
+	// Carpet supplies the slime block impulse for players without a client
 	@TargetHandler(
 			//#if MC >= 1.18.2
 			//$$ mixin = "carpet.mixins.PistonMovingBlockEntity_playerHandlingMixin",
@@ -56,7 +56,7 @@ public abstract class PistonMovingBlockEntityMixin
 	private static boolean possession_shouldApplyFakePlayerImpulse(boolean original, Entity entity)
 	{
 		//#if MC >= 26.3
-		//$$ // Vanilla now applies the impulse to the original player on the server.
+		//$$ // vanilla now applies the impulse to the original player on the server
 		//$$ return original && !(entity instanceof ServerPlayer && PossessionManager.getInstance().isClientControlledFakePlayer((ServerPlayer)entity));
 		//#else
 		return entity instanceof ServerPlayer ? PossessionManager.getInstance().usesFakePlayerMovement((ServerPlayer)entity, original) : original;

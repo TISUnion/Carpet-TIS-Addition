@@ -102,7 +102,7 @@ public class PossessionInboundFilter
 		//#if MC >= 1.21.4
 		//$$ if (packet instanceof ServerboundPlayerLoadedPacket)
 		//$$ {
-		//$$ 	// A load notification belongs to the new world only after configuration finishes.
+		//$$ 	// a load notification belongs to the new world only after configuration finishes
 		//$$ 	return state.getReconfiguration() == null;
 		//$$ }
 		//#endif
@@ -137,7 +137,7 @@ public class PossessionInboundFilter
 			//#if MC < 1.20.2
 			if (!allowed)
 			{
-				// The skipped packet.handle normally releases its decoded buffer.
+				// the skipped packet.handle normally releases its decoded buffer
 				payload.getData$TISCM().release();
 			}
 			//#endif
@@ -191,7 +191,7 @@ public class PossessionInboundFilter
 			return true;
 		}
 
-		// A mod can register its own packet or subclass a vanilla packet that still acts on the body.
+		// a mod can register its own packet or subclass a vanilla packet that still acts on the controlled player
 		for (Class<?> type = packet.getClass(); type != null; type = type.getSuperclass())
 		{
 			if (type.getName().startsWith("net.minecraft."))

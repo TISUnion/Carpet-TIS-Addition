@@ -42,7 +42,7 @@ public abstract class ServerNetworkHandler_CommandSourceMixin
 			method = "/^lambda\\$triggerCommand\\$[0-9]+$/",
 			at = @At(
 					value = "INVOKE",
-					// Keep the same method as Paster across the 1.21.1 to 1.21.3 mapping change.
+					// keep the same method as Paster across the 1.21.1 to 1.21.3 mapping change
 					//#disable-remap
 					target = "Lnet/minecraft/server/level/ServerPlayer;createCommandSourceStack()Lnet/minecraft/commands/CommandSourceStack;",
 					//#enable-remap

@@ -42,7 +42,7 @@ public abstract class DispenserBlockMixin
 	private boolean shouldDispenseWithoutCost$TISCM()
 	{
 		//#if MC >= 26.4
-		//$$ // Droppers now inherit dispenseFrom and have their own rule.
+		//$$ // droppers now inherit dispenseFrom and have their own rule
 		//$$ return CarpetTISAdditionSettings.dispenserNoItemCost && !((Object)this instanceof DropperBlock);
 		//#else
 		return CarpetTISAdditionSettings.dispenserNoItemCost;

@@ -53,7 +53,7 @@ public abstract class PlayerMixin
 	)
 	{
 		//#if MC >= 26.4
-		//$$ // Vanilla also sends vehicle knockback to the controlling passenger.
+		//$$ // vanilla also sends vehicle knockback to the controlling passenger
 		//$$ if (PossessionManager.getInstance().isOriginalPlayerOfAttachment(controller))
 		//#else
 		if (target instanceof ServerPlayer && PossessionManager.getInstance().isOriginalPlayerOfAttachment((ServerPlayer)target))
@@ -62,7 +62,7 @@ public abstract class PlayerMixin
 			return false;
 		}
 		//#if MC >= 1.16.5
-		//$$ // Carpet makes this field read return false for fake players even when their velocity needs syncing.
+		//$$ // Carpet makes this field read return false for fake players even when their velocity needs syncing
 		//$$ if (target instanceof ServerPlayer && PossessionManager.getInstance().isClientControlledFakePlayer((ServerPlayer)target))
 		//$$ {
 		//$$ 	return target.hurtMarked;

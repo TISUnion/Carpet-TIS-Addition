@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayer_FallDamageMixin
 {
-	// The original player has no movement packets to drive ServerPlayer.doCheckFallDamage.
+	// the original player has no movement packets to drive ServerPlayer#doCheckFallDamage
 	@Inject(method = "checkFallDamage", at = @At("HEAD"))
 	private void possession_checkOriginalPlayerFallDamage(double deltaY, boolean onGround, BlockState state, BlockPos pos, CallbackInfo ci)
 	{

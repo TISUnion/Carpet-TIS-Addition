@@ -72,7 +72,7 @@ public class PossessionPlayerSyncer
 		//#if MC >= 1.21.6
 		//$$ if (controlledPlayer.isReceivingWaypoints())
 		//$$ {
-		//$$ 	// As in ServerWaypointManager.addPlayer, choose the waypoint type using the receiver's current chunk view.
+		//$$ 	// as in ServerWaypointManager#addPlayer, choose the waypoint type using the receiver's current chunk view
 		//$$ 	ServerWaypointManager waypoints = controlledPlayer.level().getWaypointManager();
 		//$$ 	waypoints.transmitters().forEach(transmitter -> ((ServerWaypointManagerAccessor)waypoints).invokeCreateConnection$TISCM(controlledPlayer, transmitter));
 		//$$ }
@@ -124,7 +124,7 @@ public class PossessionPlayerSyncer
 		//$$ player.connection.send(new ClientboundUpdateRecipesPacket(server.getRecipeManager().getOrderedRecipes()));
 		//#else
 		player.connection.send(new ClientboundUpdateRecipesPacket(server.getRecipeManager().getRecipes()));
-		// Before 1.20.5 the secure-chat setting arrives in ServerData instead of Login.
+		// before 1.20.5 the secure-chat setting arrives in ServerData instead of Login
 		if (server.getStatus() != null)
 		{
 			player.sendServerStatus(server.getStatus());

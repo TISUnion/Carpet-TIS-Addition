@@ -52,7 +52,7 @@ public interface PermissionsMixin_Old
 	//#endif
 	static SharedSuggestionProvider possession_checkAccountPermissions(SharedSuggestionProvider source)
 	{
-		// Older API versions also accept client-side suggestion providers.
+		// older API versions also accept client-side suggestion providers
 		if (source instanceof CommandSourceStack)
 		{
 			return PossessionAccess.getAccountCommandSource((CommandSourceStack)source);

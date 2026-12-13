@@ -45,7 +45,7 @@ public abstract class ServerGamePacketListenerImpl_ConfigurationChatMixin
 		PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
 		if (configuration != null)
 		{
-			// Configuration may have started since the detached listener checked it on another thread.
+			// configuration may have started since the detached listener checked it on another thread
 			Runnable send = DetachedPlayerNetworkHandler.isSendingAccountPlayerChat(gameListener)
 					? () -> DetachedPlayerNetworkHandler.sendAccountPlayerChat(gameListener, message, type)
 					: () -> gameListener.sendPlayerChatMessage(message, type);

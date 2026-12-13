@@ -127,7 +127,7 @@ public abstract class ShapeDispatcherMixin
 	}
 
 	//#if MC < 1.19.4
-	// Match the shape send lambdas without depending on compiler-generated names.
+	// match the shape send lambdas without depending on compiler-generated names
 	@WrapOperation(
 			method = "*",
 			at = @At(

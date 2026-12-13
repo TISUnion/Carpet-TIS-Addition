@@ -80,14 +80,14 @@ public abstract class EntityPlayerMPFakeMixin extends ServerPlayer
 	{
 		if (PossessionManager.getInstance().isClientControlledFakePlayer(this))
 		{
-			// The real movement listener handles fall damage. Since 1.21.4 Carpet would recurse here.
+			// the real movement listener handles fall damage. Since 1.21.4 Carpet would recurse here
 			super.checkFallDamage(deltaY, onGround, state, pos);
 			ci.cancel();
 		}
 	}
 	//#endif
 
-	// The real client acknowledges dimension changes and sends its own respawn request.
+	// the real client acknowledges dimension changes and sends its own respawn request
 	@Inject(
 			//#if MC >= 1.21.2
 			//$$ method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;",

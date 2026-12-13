@@ -90,7 +90,7 @@ public class SetEntityDataPacketRewriter extends PossessionPacketRewriter<Client
 	public static ClientboundSetEntityDataPacket createPacket(int id, List<SynchedEntityData.DataItem<?>> items)
 	{
 		//#if MC >= 1.17.1
-		//$$ // The entity-data constructor consumes dirty flags needed by other observers.
+		//$$ // the entity-data constructor consumes dirty flags needed by other observers
 		//$$ FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
 		//$$ try
 		//$$ {

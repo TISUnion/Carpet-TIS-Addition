@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentMap;
 
 public class ServuxLitematicaUploadHelper
 {
-	// Servux owns this table and its reading sessions.
+	// Servux owns this table and its reading sessions
 	public static Map<?, ?> readingSessionKeys;
 
 	public static void discardIncompleteUpload(ServerPlayer player)
@@ -43,11 +43,11 @@ public class ServuxLitematicaUploadHelper
 		Object sessionKey = readingSessionKeys.remove(player.getUUID());
 		if (sessionKey == null || readingSessionKeys instanceof ConcurrentMap)
 		{
-			// Servux switched both maps to ConcurrentHashMap when it added its buffer timeout.
+			// Servux switched both maps to ConcurrentHashMap when it added its buffer timeout
 			return;
 		}
 
-		// Earlier splitters have no cleaner. Their session map is owned by the server thread.
+		// earlier splitters have no cleaner. Their session map is owned by the server thread
 		try
 		{
 			Class<?> splitter = Class.forName("fi.dy.masa.servux.network.PacketSplitter");

@@ -52,7 +52,6 @@ public class TrackedWaypointPacketRewriter extends PossessionPacketRewriter<Clie
 			return packet;
 		}
 
-		// Preserve the transmitted position, chunk or azimuth and the original icon.
 		ByteBuf buffer = Unpooled.buffer();
 		try
 		{

@@ -44,7 +44,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 @Mixin(value = Entity.class, priority = 1500)
 public abstract class EntityMixin
 {
-	// Carpet tests the controlling passenger and, since 26.2, the entity itself.
+	// Carpet tests the controlling passenger and, since 26.2, the entity itself
 	@TargetHandler(
 			mixin = "carpet.mixins.EntityMixin",
 			name = "isFakePlayer"

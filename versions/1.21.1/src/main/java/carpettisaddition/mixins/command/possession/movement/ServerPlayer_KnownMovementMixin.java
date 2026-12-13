@@ -44,7 +44,7 @@ public abstract class ServerPlayer_KnownMovementMixin extends Entity
 		super(type, level);
 	}
 
-	// Keep vanilla's vehicle branch. Carpet uses Entity.getKnownMovement for both getters.
+	// keep vanilla's vehicle branch. Carpet uses Entity#getKnownMovement for both getters
 	@ModifyExpressionValue(
 			//#if MC >= 1.21.11
 			//$$ method = {"getKnownMovement", "getKnownSpeed"},

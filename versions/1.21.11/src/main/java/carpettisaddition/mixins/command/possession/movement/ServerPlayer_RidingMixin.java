@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayer_RidingMixin
 {
-	// Match Carpet's EntityPlayerMPFake.startRiding when no client handles the passenger packet.
+	// match Carpet's EntityPlayerMPFake#startRiding when no client handles the passenger packet
 	@Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;ZZ)Z", at = @At("RETURN"))
 	private void possession_faceBoatWithoutClient(Entity vehicle, boolean force, boolean sendEventAndTriggers, CallbackInfoReturnable<Boolean> cir)
 	{

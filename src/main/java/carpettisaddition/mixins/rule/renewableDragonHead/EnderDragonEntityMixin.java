@@ -135,7 +135,7 @@ public abstract class EnderDragonEntityMixin extends Mob implements Enemy
 				Creeper creeperEntity = (Creeper)entity;
 				//#if MC >= 1.21.9
 				//$$ CreeperEntityAccessor creeperAccessor = (CreeperEntityAccessor)creeperEntity;
-				//$$ // Match the charge and skull quota checks in {@link net.minecraft.world.entity.monster.Creeper#killedEntity}
+				//$$ // match the charge and skull quota checks in {@link net.minecraft.world.entity.monster.Creeper#killedEntity}
 				//$$ if (creeperEntity.isPowered() && !creeperAccessor.getHeadsDropped$TISCM())
 				//$$ {
 				//$$ 	creeperAccessor.setHeadsDropped$TISCM(true);

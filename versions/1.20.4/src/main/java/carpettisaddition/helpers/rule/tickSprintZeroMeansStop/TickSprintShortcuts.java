@@ -54,7 +54,7 @@ public class TickSprintShortcuts
 	public static boolean isEnabledForSource(Object source)
 	{
 		//#if MC >= 26.4
-		// Carpet wraps server parse contexts. Client suggestion contexts have no server.
+		// Carpet wraps server parse contexts. Client suggestion contexts have no server
 		//$$ return TickCommandCarpetfiedRules.tickSprintZeroMeansStop() && source instanceof ParseContext && (!(source instanceof SuggestionContext suggestions) || suggestions.server() != null);
 		//#else
 		return TickCommandCarpetfiedRules.tickSprintZeroMeansStop() && source instanceof CommandSourceStack;
@@ -98,7 +98,7 @@ public class TickSprintShortcuts
 			return;
 		}
 
-		// addChild merges the command into the existing sprint node, so redirects to it still work.
+		// addChild merges the command into the existing sprint node, so redirects to it still work
 		if (sprintNode.getCommand() == null)
 		{
 			tickNode.addChild(LiteralArgumentBuilder.<S>literal("sprint").executes(stopCommand).build());

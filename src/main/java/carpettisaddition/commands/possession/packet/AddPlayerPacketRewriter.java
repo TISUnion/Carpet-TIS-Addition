@@ -65,7 +65,7 @@ public class AddPlayerPacketRewriter extends PossessionPacketRewriter<Clientboun
 		}
 
 		//#if MC >= 1.21
-		//$$ // The spawn packet contains the tracker's position and quantized motion, which may differ from the live entity.
+		//$$ // the spawn packet contains the tracker's position and quantized motion, which may differ from the live entity
 		//$$ RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), session.getOriginalPlayer().registryAccess());
 		//$$ ClientboundAddEntityPacket copy;
 		//$$ try

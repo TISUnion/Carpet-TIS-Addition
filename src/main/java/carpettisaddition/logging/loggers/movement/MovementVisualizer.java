@@ -69,7 +69,7 @@ class MovementVisualizer
 			{
 				continue;
 			}
-			// All candidates start at the original position; they are not successive path segments.
+			// all candidates start at the original position; they are not successive path segments
 			long color = i == movements.size() - 1 ? MovementVisualizer.CALCULATED_COLOR : MovementVisualizer.CANDIDATE_COLOR;
 			visualizer.drawBox(startBox.move(movement), color);
 			visualizer.drawLine(startPos, candidatePos, color, MovementVisualizer.LINE_WIDTH);
@@ -88,14 +88,14 @@ class MovementVisualizer
 			return;
 		}
 		this.drawLine(start, end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
-		// Vec3.normalize() discards very short vectors in older versions.
+		// Vec3.normalize() discards very short vectors in older versions
 		Vec3 direction = movement.scale(1.0 / length);
 		Vec3 reference = Math.abs(direction.y) < 0.9 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
 		double arrowLength = Math.min(length * 0.25, MovementVisualizer.MAX_ARROW_LENGTH);
 		Vec3 side = direction.cross(reference).normalize().scale(arrowLength * 0.5);
 		Vec3 otherSide = direction.cross(side);
 		Vec3 base = end.subtract(direction.scale(arrowLength));
-		// Two perpendicular V shapes keep the arrow visible from different viewing angles.
+		// two perpendicular V shapes keep the arrow visible from different viewing angles
 		this.drawLine(base.add(side), end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
 		this.drawLine(base.subtract(side), end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
 		this.drawLine(base.add(otherSide), end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
@@ -122,7 +122,7 @@ class MovementVisualizer
 		double magnitude = Math.max(Math.abs(start), Math.abs(end));
 		magnitude = Math.max(magnitude, Math.max(Math.abs(startMin), Math.abs(startMax)));
 		magnitude = Math.max(magnitude, Math.max(Math.abs(endMin), Math.abs(endMax)));
-		// Account for rounding when the final position is reconstructed from the bounding box.
+		// account for rounding when the final position is reconstructed from the bounding box
 		return Math.max(MovementVisualizer.POSITION_TOLERANCE, Math.ulp(magnitude) * MovementVisualizer.POSITION_ROUNDING_ULPS);
 	}
 

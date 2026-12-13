@@ -37,7 +37,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = TickRateManager.class, priority = 1500)
 public abstract class TickRateManagerMixin
 {
-	// Carpet uses this predicate for both the entity and its indirect passengers.
+	// Carpet uses this predicate for both the entity and its indirect passengers
 	@TargetHandler(
 			mixin = "carpet.mixins.TickRateManager_fakePlayersMixin",
 			name = "isActualPlayer"

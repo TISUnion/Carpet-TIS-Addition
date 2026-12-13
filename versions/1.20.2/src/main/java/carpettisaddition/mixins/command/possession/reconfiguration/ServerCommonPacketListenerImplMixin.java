@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class ServerCommonPacketListenerImplMixin
 {
 	//#if MC >= 1.20.5
-	//$$ // FinishConfiguration removes the encoder until the client acknowledges. Use the active listener's terminal-packet check.
+	//$$ // FinishConfiguration removes the encoder until the client acknowledges. Use the active listener's terminal-packet check
 	//$$ @ModifyReceiver(
 	//$$ 		method = "keepConnectionAlive",
 	//$$ 		at = @At(

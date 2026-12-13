@@ -75,7 +75,7 @@ public abstract class PlayerAdvancementsMixin implements PlayerAdvancementsWithF
 	@Override
 	public void syncVisibleAdvancements$TISCM(ServerPlayer player)
 	{
-		// A reset drops the previous player's definitions, including any pending removals.
+		// a reset drops the previous player's definitions, including any pending removals
 		//#if MC >= 1.20.2
 		//$$ this.visible.forEach(this::markForVisibilityUpdate);
 		//#elseif MC >= 1.19.4
@@ -94,7 +94,7 @@ public abstract class PlayerAdvancementsMixin implements PlayerAdvancementsWithF
 
 		this.isFirstPacket = true;
 		//#if MC >= 1.19.4 && MC < 1.20.2
-		//$$ // flushDirty omits empty updates. The old client's advancement list must still be cleared.
+		//$$ // flushDirty omits empty updates, but the client still needs to clear the previous player's advancements
 		//$$ player.connection.send(new ClientboundUpdateAdvancementsPacket(true, Collections.emptySet(), Collections.emptySet(), Collections.emptyMap()));
 		//#endif
 		//#if MC >= 1.21.5

@@ -45,7 +45,7 @@ public abstract class ServuxLitematicaHandlerMixin
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void possession_bindUploadSessions(CallbackInfo ci) throws ReflectiveOperationException
 	{
-		// The field descriptor changed from Map to ConcurrentHashMap between Servux releases.
+		// the field descriptor changed from Map to ConcurrentHashMap between Servux releases
 		Field readingSessionKeys = ServuxLitematicaHandlerMixin.class.getDeclaredField("readingSessionKeys");
 		readingSessionKeys.setAccessible(true);
 		ServuxLitematicaUploadHelper.readingSessionKeys = (Map<?, ?>)readingSessionKeys.get(this);

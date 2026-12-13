@@ -72,7 +72,7 @@ public class BlockExecutor extends TranslationContext
 		BlockPos to = getLoadedBlockPos(ctx, "to");
 		BoundingBox box = PositionUtils.createBlockBox(from, to);
 
-		// The span getters keep their Mojang names, but their Intermediary IDs shift in 1.17
+		// the span getters keep their Mojang names, but their Intermediary IDs shift in 1.17
 		//#disable-remap
 		long blockCountF = (long)box.getXSpan() * box.getYSpan();
 		long blockCount = (long)box.getXSpan() * box.getYSpan() * box.getZSpan();

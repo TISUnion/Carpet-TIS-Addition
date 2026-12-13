@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(PathfindingVisualizer.class)
 public abstract class PathfindingVisualizerMixin
 {
-	// slowPath's logger callback has already checked the subscriber's distance.
+	// slowPath's logger callback has already checked the subscriber's distance
 	@ModifyArg(
 			method = "lambda$slowPath$0",
 			at = @At(

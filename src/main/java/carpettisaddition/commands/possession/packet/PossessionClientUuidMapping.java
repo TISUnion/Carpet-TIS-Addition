@@ -41,7 +41,7 @@ public class PossessionClientUuidMapping
 			UUID random = UUID.randomUUID();
 			long mostSignificantBits = (UUID_MAGIC << 32) | (random.getMostSignificantBits() & 0xFFFFFFFFL);
 			UUID candidate = new UUID(mostSignificantBits, random.getLeastSignificantBits());
-			// Match the hash used for default skins and waypoint colors by changing only the low 32 bits.
+			// match the hash used for default skins and waypoint colors by changing only the low 32 bits
 			long hashDifference = Integer.toUnsignedLong(candidate.hashCode() ^ originalPlayerUuid.hashCode());
 			clientUuid = new UUID(candidate.getMostSignificantBits(), candidate.getLeastSignificantBits() ^ hashDifference);
 		}

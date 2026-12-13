@@ -38,13 +38,13 @@ import net.minecraft.world.level.dimension.DimensionType;
 @Mixin(EndPortalBlock.class)
 public abstract class EndPortalBlockMixin
 {
-	// Let vanilla recheck the portal on the next collision, after the connection has returned to its owner.
+	// let vanilla recheck the portal on the next collision, after the connection has returned to its owner
 	@Inject(
 			method = "entityInside",
 			at = @At(
 					value = "INVOKE",
 					//#if MC >= 1.21
-					//$$ // Before vanilla chooses between showing the credits and entering the portal.
+					//$$ // before vanilla chooses between showing the credits and entering the portal
 					//$$ target = "Lnet/minecraft/world/level/Level;dimension()Lnet/minecraft/resources/ResourceKey;"
 					//#elseif MC >= 1.16
 					//$$ target = "Lnet/minecraft/world/entity/Entity;changeDimension(Lnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/world/entity/Entity;"

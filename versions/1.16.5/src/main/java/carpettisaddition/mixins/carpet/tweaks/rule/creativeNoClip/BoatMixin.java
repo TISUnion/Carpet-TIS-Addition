@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Boat.class)
 public abstract class BoatMixin
 {
-	// Boats and minecarts share this check, which does not use NO_SPECTATORS in 1.16
+	// boats and minecarts share this check, which does not use NO_SPECTATORS in 1.16
 	@ModifyReturnValue(method = "canVehicleCollide", at = @At("RETURN"))
 	private static boolean ignoreCreativeNoClipPlayer(boolean original, Entity vehicle, Entity target)
 	{

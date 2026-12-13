@@ -78,7 +78,7 @@ public abstract class ServerGamePacketListenerImpl_ChatSessionMixin implements S
 	@Override
 	public void sendPlayerLogin$TISCM(ClientboundLoginPacket packet)
 	{
-		// ClientPacketListener.handleLogin resets both receive-side caches on the client thread.
+		// ClientPacketListener#handleLogin resets both receive-side caches on the client thread
 		this.messageSignatureCache = MessageSignatureCache.createDefault();
 		this.outgoingChatAcks$TISCM = new LastSeenMessagesValidator(20);
 		if (this.pendingChatResets$TISCM == null)
@@ -94,7 +94,7 @@ public abstract class ServerGamePacketListenerImpl_ChatSessionMixin implements S
 		this.send(new ClientboundBundlePacket(List.of(packet, new ClientboundPingPacket(id))));
 	}
 
-	// After Login, newly sent messages already belong to the new client acknowledgement window.
+	// after Login, newly sent messages already belong to the new client acknowledgement window
 	@ModifyExpressionValue(
 			method = "addPendingMessage",
 			at = @At(
@@ -107,7 +107,7 @@ public abstract class ServerGamePacketListenerImpl_ChatSessionMixin implements S
 		return this.outgoingChatAcks$TISCM == null ? vanilla : this.outgoingChatAcks$TISCM;
 	}
 
-	// Pong and chat acknowledgements are handled in wire order on this connection's network thread.
+	// Pong and chat acknowledgements are handled in wire order on this connection's network thread
 	@Inject(method = "handlePong", at = @At("HEAD"))
 	private void possession_switchChatAckValidatorOnPong(ServerboundPongPacket packet, CallbackInfo ci)
 	{
@@ -125,7 +125,7 @@ public abstract class ServerGamePacketListenerImpl_ChatSessionMixin implements S
 			}
 			this.lastSeenMessages = pending.remove().getSecond();
 		}
-		// Queue this change in wire order with handleChatSessionUpdate.
+		// queue this change in wire order with handleChatSessionUpdate
 		this.server.executeIfPossible(() -> this.expectingChatSession$TISCM = true);
 	}
 

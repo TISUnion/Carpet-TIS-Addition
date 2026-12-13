@@ -62,7 +62,7 @@ public abstract class MinecraftServerMixin
 			return shouldKeepTicking;
 		}
 		//#if MC < 1.20.3
-		// Match Carpet's warp check even when the final warp tick has already been counted.
+		// match Carpet's warp check even when the final warp tick has already been counted
 		//#if MC >= 1.20
 		//$$ if (((MinecraftServerInterface)this).getTickRateManager().isInWarpSpeed())
 		//#else

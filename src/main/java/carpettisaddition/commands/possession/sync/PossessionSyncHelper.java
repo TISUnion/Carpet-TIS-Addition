@@ -90,7 +90,7 @@ public class PossessionSyncHelper
 		//#endif
 		playerList.sendPlayerPermissionLevel(player);
 
-		// Vanilla sends dirty statistics when the client next requests them.
+		// vanilla sends dirty statistics when the client next requests them
 		player.getStats().markAllDirty();
 		//#if MC < 1.20.2
 		removePreviousRecipes(player, previousPlayer);
@@ -194,7 +194,7 @@ public class PossessionSyncHelper
 	{
 		MinecraftServer server = PlayerUtils.getServerFromPlayer(player);
 		List<ServerBossEvent> events = new ArrayList<>(server.getCustomBossEvents().getEvents());
-		// A player can remain on the previous level's recipient list until its next scan.
+		// a player can remain on the previous level's recipient list until its next scan
 		for (ServerLevel level : server.getAllLevels())
 		{
 			//#if MC >= 1.16
@@ -226,7 +226,7 @@ public class PossessionSyncHelper
 				//#endif
 			}
 			//#if MC < 1.20.2
-			// The play-only switch retains the previous player's boss overlay.
+			// the play-only switch retains the previous player's boss overlay
 			else if (event.getPlayers().contains(previousPlayer))
 			{
 				//#if MC >= 1.17

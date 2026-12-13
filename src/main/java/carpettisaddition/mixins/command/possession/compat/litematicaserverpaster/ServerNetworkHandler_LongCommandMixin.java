@@ -41,7 +41,7 @@ public abstract class ServerNetworkHandler_LongCommandMixin
 	@ModifyVariable(method = "handleClientPacket", at = @At("STORE"), ordinal = 0)
 	private static int possession_filterLongCommandFragment(int packetId, @Local(argsOnly = true) ServerPlayer player, @Cancellable CallbackInfo ci)
 	{
-		// Paster uses IDs 2, 3 and 4 for START, CONTENT and END.
+		// Paster uses IDs 2, 3 and 4 for START, CONTENT and END
 		if (packetId >= 2 && packetId <= 4 && PossessionAccess.isClientSwitchPending(player.connection))
 		{
 			ci.cancel();

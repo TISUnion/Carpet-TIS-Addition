@@ -35,8 +35,8 @@ public class FabricPlayChannelRegistrationHelper
 			return;
 		}
 
-		// The client has a fresh PLAY listener. Advertise the reused listener's current
-		// channels just as Fabric does on login, without firing another server JOIN.
+		// the client has a fresh PLAY listener. Advertise the reused listener's current
+		// channels just as Fabric does on login, without firing another server JOIN
 		try
 		{
 			Class<?> networking = Class.forName("net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking");

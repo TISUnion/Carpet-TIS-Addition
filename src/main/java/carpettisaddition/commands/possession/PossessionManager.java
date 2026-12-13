@@ -247,7 +247,7 @@ public class PossessionManager extends TranslationContext
 
 	public ServerPlayer getAccountPlayer(ServerGamePacketListenerImpl listener)
 	{
-		// The session must exist whenever listener.player points to the controlled fake player.
+		// the session must exist whenever listener.player points to the controlled fake player
 		synchronized (this.sessionsByGameListener)
 		{
 			PossessionSession session = this.sessionsByGameListener.get(listener);
@@ -290,7 +290,7 @@ public class PossessionManager extends TranslationContext
 		return session == null ? player : session.getOriginalPlayer();
 	}
 
-	// Particle packets do not carry a dimension.
+	// particle packets do not carry a dimension
 	@Nullable
 	public ServerPlayer getLoggerParticleRecipient(ServerPlayer subscriber)
 	{
@@ -313,7 +313,6 @@ public class PossessionManager extends TranslationContext
 
 	public void registerSession(PossessionSession session)
 	{
-		// Publish the session before the listener starts controlling the fake player.
 		this.sessionsByGameListener.put(session.getGameListener(), session);
 		this.sessionsByPlayer.put(session.getOriginalPlayer(), session);
 		this.sessionsByPlayer.put(session.getFakePlayer(), session);
@@ -321,7 +320,6 @@ public class PossessionManager extends TranslationContext
 
 	public void unregisterSession(PossessionSession session)
 	{
-		// The original player must already be back on the listener.
 		this.sessionsByGameListener.remove(session.getGameListener());
 		this.sessionsByPlayer.remove(session.getOriginalPlayer());
 		this.sessionsByPlayer.remove(session.getFakePlayer());

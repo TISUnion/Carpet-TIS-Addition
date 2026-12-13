@@ -43,7 +43,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = "net.fabricmc.fabric.impl.transfer.TransferApiImpl", remap = false)
 public abstract class TransferApiImplMixin
 {
-	// The container fallback registered in TransferApiImpl.init
+	// the container fallback registered in TransferApiImpl#init
 	// see https://github.com/FabricMC/fabric-api/pull/5726
 	@SuppressWarnings("UnresolvedMixinReference")
 	@Inject(

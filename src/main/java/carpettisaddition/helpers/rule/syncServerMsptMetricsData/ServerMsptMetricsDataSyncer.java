@@ -87,7 +87,7 @@ public class ServerMsptMetricsDataSyncer
 
 		TISCMServerPacketHandler.getInstance().broadcast(TISCMProtocol.S2C.MSPT_METRICS_SAMPLE, nbt -> {
 			nbt.putInt("version", 2);
-			// Preserve the historical values expected by older clients -- they divide nanoseconds by 1e6.
+			// preserve the historical values expected by older clients -- they divide nanoseconds by 1e6
 			long wireNanosecond = useLegacyEncoding ? nanosecond * M : nanosecond;
 			nbt.putLong("millisecond", wireNanosecond / M);
 			nbt.putLong("nanosecond", wireNanosecond);

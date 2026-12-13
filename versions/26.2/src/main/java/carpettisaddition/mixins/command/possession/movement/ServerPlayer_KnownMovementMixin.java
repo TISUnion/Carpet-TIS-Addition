@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = ServerPlayer.class, priority = 1500)
 public abstract class ServerPlayer_KnownMovementMixin
 {
-	// Carpet already replaces the client movement field read in both getters.
+	// Carpet already replaces the client movement field read in both getters
 	@TargetHandler(
 			mixin = "carpet.mixins.ServerPlayer_fakeLastMovementMixin",
 			name = "bypassClientMovementInfo"
