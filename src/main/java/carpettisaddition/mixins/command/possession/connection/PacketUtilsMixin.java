@@ -38,15 +38,21 @@ import net.minecraft.network.protocol.PacketUtils;
 //#endif
 public abstract class PacketUtilsMixin
 {
+	@SuppressWarnings("UnresolvedMixinReference")
 	@WrapWithCondition(
 			//#if MC >= 1.21.9
 			//$$ method = "handle",
 			//#else
-			method = "method_11072",
+			method = {
+					"method_11072",
+					"lambda$checkThreadAndEnqueue$0",  // optifine </3
+			},
+			remap = false,
 			//#endif
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V"
+					target = "Lnet/minecraft/network/protocol/Packet;handle(Lnet/minecraft/network/PacketListener;)V",
+					remap = true
 			)
 	)
 	private static boolean possession_allowPacketHandlingDuringSwitch(Packet<?> packet, PacketListener listener)
