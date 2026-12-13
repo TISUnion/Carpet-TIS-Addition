@@ -20,12 +20,12 @@
 
 package carpettisaddition.commands.possession;
 
-import carpettisaddition.commands.possession.client.PossessionClientInitializer;
-import carpettisaddition.commands.possession.client.PossessionTrackingHelper;
 import carpettisaddition.commands.possession.compat.servux.ServuxLitematicaUploadHelper;
 import carpettisaddition.commands.possession.connection.DetachedPlayerNetworkHandler;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import carpettisaddition.commands.possession.packet.PossessionClientUuidMapping;
+import carpettisaddition.commands.possession.sync.PossessionPlayerSyncer;
+import carpettisaddition.commands.possession.sync.PossessionTrackingHelper;
 import carpettisaddition.commands.speedtest.SpeedTestCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -53,7 +53,7 @@ public class PossessionSession
 {
 	private final ServerPlayer originalPlayer;
 	private final ServerPlayer fakePlayer;
-	private final ServerGamePacketListenerImpl clientListener;
+	private final ServerGamePacketListenerImpl gameListener;
 	private final ServerGamePacketListenerImpl fakePlayerListener;
 	private final PossessionClientUuidMapping clientUuidMapping;
 	private Phase phase = Phase.ACTIVE;
@@ -70,7 +70,7 @@ public class PossessionSession
 	{
 		this.originalPlayer = originalPlayer;
 		this.fakePlayer = fakePlayer;
-		this.clientListener = originalPlayer.connection;
+		this.gameListener = originalPlayer.connection;
 		this.fakePlayerListener = fakePlayer.connection;
 		this.clientUuidMapping = new PossessionClientUuidMapping(originalPlayer.getUUID(), fakePlayer.getUUID());
 	}
@@ -85,9 +85,9 @@ public class PossessionSession
 		return this.fakePlayer;
 	}
 
-	public ServerGamePacketListenerImpl getClientListener()
+	public ServerGamePacketListenerImpl getGameListener()
 	{
-		return this.clientListener;
+		return this.gameListener;
 	}
 
 	public PossessionClientUuidMapping getClientUuidMapping()
@@ -97,8 +97,8 @@ public class PossessionSession
 
 	private void beginClientSwitch()
 	{
-		((ServerGamePacketListenerImplWithPossession)this.clientListener).getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
-		ServuxLitematicaUploadHelper.discardIncompleteUpload(this.clientListener.player);
+		((ServerGamePacketListenerImplWithPossession)this.gameListener).getPossessionState$TISCM().beginClientSwitch(this.originalPlayer);
+		ServuxLitematicaUploadHelper.discardIncompleteUpload(this.gameListener.player);
 	}
 
 	public void attachToFakePlayer()
@@ -124,19 +124,19 @@ public class PossessionSession
 		this.originalPlayer.connection = new DetachedPlayerNetworkHandler(this);
 		//#if MC >= 1.21.11
 		//$$ // A fresh listener starts with 60 ticks of damage protection even if the player has already loaded.
-		//$$ ((ServerGamePacketListenerImplWithPossession)this.originalPlayer.connection).copyClientLoadStateFrom$TISCM(this.clientListener);
-		//$$ ((ServerGamePacketListenerImplWithPossession)this.clientListener).copyClientLoadStateFrom$TISCM(this.fakePlayerListener);
+		//$$ ((ServerGamePacketListenerImplWithPossession)this.originalPlayer.connection).copyClientLoadStateFrom$TISCM(this.gameListener);
+		//$$ ((ServerGamePacketListenerImplWithPossession)this.gameListener).copyClientLoadStateFrom$TISCM(this.fakePlayerListener);
 		//#endif
-		this.fakePlayer.connection = this.clientListener;
-		this.clientListener.player = this.fakePlayer;
+		this.fakePlayer.connection = this.gameListener;
+		this.gameListener.player = this.fakePlayer;
 		//#if MC < 1.20.5
 		this.changedOriginalPlayerStepHeight = this.replaceOriginalPlayerStepHeight(1.0F, 0.6F);
 		//#endif
 
 		//#if MC >= 1.20.2
-		//$$ ((ServerGamePacketListenerImplWithPossession)this.clientListener).startReconfiguration$TISCM(this.originalPlayer);
+		//$$ ((ServerGamePacketListenerImplWithPossession)this.gameListener).startReconfiguration$TISCM(this.originalPlayer);
 		//#else
-		PossessionClientInitializer.initializeClientForControlledPlayer(this.fakePlayer, this.originalPlayer);
+		PossessionPlayerSyncer.resyncAfterPlayerSwitch(this.fakePlayer, this.originalPlayer);
 		//#endif
 	}
 
@@ -157,19 +157,19 @@ public class PossessionSession
 		this.restorePlayerConnections();
 
 		//#if MC >= 1.20.2
-		//$$ ((ServerGamePacketListenerImplWithPossession)this.clientListener).startReconfiguration$TISCM(this.originalPlayer);
+		//$$ ((ServerGamePacketListenerImplWithPossession)this.gameListener).startReconfiguration$TISCM(this.originalPlayer);
 		//#else
-		PossessionClientInitializer.initializeClientForControlledPlayer(this.originalPlayer, this.fakePlayer);
+		PossessionPlayerSyncer.resyncAfterPlayerSwitch(this.originalPlayer, this.fakePlayer);
 		//#endif
 	}
 
 	public void detachWithoutClientSync()
 	{
-		ServerGamePacketListenerImplWithPossession gameListener = (ServerGamePacketListenerImplWithPossession)this.clientListener;
+		ServerGamePacketListenerImplWithPossession listener = (ServerGamePacketListenerImplWithPossession)this.gameListener;
 		this.beginClientSwitch();
 		this.restorePlayerConnections();
 		endPlayerActions(this.fakePlayer);
-		gameListener.getPossessionState$TISCM().finishClientSwitch(this.clientListener);
+		listener.getPossessionState$TISCM().finishClientSwitch(this.gameListener);
 	}
 
 	private void restorePlayerConnections()
@@ -179,12 +179,12 @@ public class PossessionSession
 		//$$ PossessionTrackingHelper.removePlayerFromEntityTracking(this.fakePlayer);
 		//#endif
 		//#if MC >= 1.21.11
-		//$$ ((ServerGamePacketListenerImplWithPossession)this.fakePlayerListener).copyClientLoadStateFrom$TISCM(this.clientListener);
-		//$$ ((ServerGamePacketListenerImplWithPossession)this.clientListener).copyClientLoadStateFrom$TISCM(this.originalPlayer.connection);
+		//$$ ((ServerGamePacketListenerImplWithPossession)this.fakePlayerListener).copyClientLoadStateFrom$TISCM(this.gameListener);
+		//$$ ((ServerGamePacketListenerImplWithPossession)this.gameListener).copyClientLoadStateFrom$TISCM(this.originalPlayer.connection);
 		//#endif
-		this.originalPlayer.connection = this.clientListener;
+		this.originalPlayer.connection = this.gameListener;
 		this.fakePlayer.connection = this.fakePlayerListener;
-		this.clientListener.player = this.originalPlayer;
+		this.gameListener.player = this.originalPlayer;
 		//#if MC < 1.20.5
 		if (this.changedOriginalPlayerStepHeight)
 		{
@@ -270,16 +270,16 @@ public class PossessionSession
 	private void removeClientPlayerListEntries()
 	{
 		//#if MC >= 1.20.2
-		//$$ if (((ServerGamePacketListenerImplWithPossession)this.clientListener).getPossessionState$TISCM().getReconfiguration() != null)
+		//$$ if (((ServerGamePacketListenerImplWithPossession)this.gameListener).getPossessionState$TISCM().getReconfiguration() != null)
 		//$$ {
 		//$$ 	// The previous switch already removed both entries. A queued removal would run after the new roster.
 		//$$ 	return;
 		//$$ }
 		//#endif
 		//#if MC >= 1.19.3
-		//$$ this.clientListener.send(new ClientboundPlayerInfoRemovePacket(List.of(this.originalPlayer.getUUID(), this.fakePlayer.getUUID())));
+		//$$ this.gameListener.send(new ClientboundPlayerInfoRemovePacket(List.of(this.originalPlayer.getUUID(), this.fakePlayer.getUUID())));
 		//#else
-		this.clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.REMOVE_PLAYER, this.originalPlayer, this.fakePlayer));
+		this.gameListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.REMOVE_PLAYER, this.originalPlayer, this.fakePlayer));
 		//#endif
 	}
 

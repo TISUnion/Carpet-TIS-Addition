@@ -115,14 +115,14 @@ public class PossessionManager extends TranslationContext
 
 	public void scheduleAttachment(ServerPlayer originalPlayer, ServerPlayer fakePlayer, Consumer<AttachmentRequestResult> reportResult)
 	{
-		ServerGamePacketListenerImpl clientListener = originalPlayer.connection;
+		ServerGamePacketListenerImpl gameListener = originalPlayer.connection;
 
 		this.reservedPlayers.add(originalPlayer);
 		this.reservedPlayers.add(fakePlayer);
 		this.enqueueAttachmentRequest(PlayerUtils.getServerFromPlayer(originalPlayer), () -> {
 			try
 			{
-				if (!((ServerPlayNetworkHandlerAccessor)clientListener).getConnection$TISCM().isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
+				if (!((ServerPlayNetworkHandlerAccessor)gameListener).getConnection$TISCM().isConnected() || originalPlayer.hasDisconnected() || fakePlayer.hasDisconnected()
 						|| this.checkAttachmentState(originalPlayer, fakePlayer) != PossessionCheckResult.OK)
 				{
 					reportResult.accept(AttachmentRequestResult.CANCELLED);
@@ -160,9 +160,9 @@ public class PossessionManager extends TranslationContext
 		if (session.markDetachRequested())
 		{
 			this.enqueueAttachmentRequest(PlayerUtils.getServerFromPlayer(session.getOriginalPlayer()), () -> {
-				if (this.findSessionByGameListener(session.getClientListener()) == session)
+				if (this.findSessionByGameListener(session.getGameListener()) == session)
 				{
-					if (((ServerPlayNetworkHandlerAccessor)session.getClientListener()).getConnection$TISCM().isConnected())
+					if (((ServerPlayNetworkHandlerAccessor)session.getGameListener()).getConnection$TISCM().isConnected())
 					{
 						session.detachAndResynchronizeOriginalPlayer();
 						Messenger.tell(session.getOriginalPlayer(), this.tr("detached", session.getFakePlayer().getGameProfile().getName()));
@@ -314,7 +314,7 @@ public class PossessionManager extends TranslationContext
 	public void registerSession(PossessionSession session)
 	{
 		// Publish the session before the listener starts controlling the fake player.
-		this.sessionsByGameListener.put(session.getClientListener(), session);
+		this.sessionsByGameListener.put(session.getGameListener(), session);
 		this.sessionsByPlayer.put(session.getOriginalPlayer(), session);
 		this.sessionsByPlayer.put(session.getFakePlayer(), session);
 	}
@@ -322,7 +322,7 @@ public class PossessionManager extends TranslationContext
 	public void unregisterSession(PossessionSession session)
 	{
 		// The original player must already be back on the listener.
-		this.sessionsByGameListener.remove(session.getClientListener());
+		this.sessionsByGameListener.remove(session.getGameListener());
 		this.sessionsByPlayer.remove(session.getOriginalPlayer());
 		this.sessionsByPlayer.remove(session.getFakePlayer());
 	}

@@ -18,7 +18,7 @@
  * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package carpettisaddition.commands.possession.client;
+package carpettisaddition.commands.possession.sync;
 
 import carpettisaddition.commands.possession.compat.fabricapi.FabricPlayChannelRegistrationHelper;
 import carpettisaddition.commands.possession.connection.PossessionReconfiguration;
@@ -55,15 +55,15 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
  *
  * The configuration handshake creates a fresh client play listener before Login.
  */
-public class PossessionClientInitializer
+public class PossessionPlayerSyncer
 {
-	public static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, PossessionReconfiguration configuration)
+	public static void resyncAfterPlayerSwitch(ServerPlayer controlledPlayer, PossessionReconfiguration configuration)
 	{
-		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;
-		PossessionSyncHelper.resetPlayerMovementAndContainerChecks(clientListener);
+		ServerGamePacketListenerImpl gameListener = controlledPlayer.connection;
+		PossessionSyncHelper.resetPlayerMovementAndContainerChecks(gameListener);
 
 		sendWorldInitialization(controlledPlayer);
-		FabricPlayChannelRegistrationHelper.resend(clientListener);
+		FabricPlayChannelRegistrationHelper.resend(gameListener);
 		configuration.sendPlayerListAndMessages();
 		PossessionSyncHelper.sendControlledPlayerState(controlledPlayer);
 		PossessionSyncHelper.sendBossEvents(controlledPlayer);
@@ -79,15 +79,15 @@ public class PossessionClientInitializer
 		//#endif
 
 		//#if MC >= 1.21.2
-		//$$ clientListener.teleport(new PositionMoveRotation(controlledPlayer.position(), controlledPlayer.getDeltaMovement(), controlledPlayer.getYRot(), controlledPlayer.getXRot()), Set.of());
+		//$$ gameListener.teleport(new PositionMoveRotation(controlledPlayer.position(), controlledPlayer.getDeltaMovement(), controlledPlayer.getYRot(), controlledPlayer.getXRot()), Set.of());
 		//#else
-		clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.getYRot(), controlledPlayer.getXRot());
-		clientListener.send(new ClientboundSetEntityMotionPacket(controlledPlayer));
+		gameListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.getYRot(), controlledPlayer.getXRot());
+		gameListener.send(new ClientboundSetEntityMotionPacket(controlledPlayer));
 		//#endif
 
 		if (!controlledPlayer.isAlive())
 		{
-			clientListener.send(new ClientboundPlayerCombatKillPacket(controlledPlayer.getId(), controlledPlayer.getCombatTracker().getDeathMessage()));
+			gameListener.send(new ClientboundPlayerCombatKillPacket(controlledPlayer.getId(), controlledPlayer.getCombatTracker().getDeathMessage()));
 		}
 	}
 

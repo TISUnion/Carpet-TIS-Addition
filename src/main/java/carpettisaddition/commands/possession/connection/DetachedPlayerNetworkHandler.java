@@ -83,7 +83,7 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 	{
 		super(PlayerUtils.getServerFromPlayer(attachment.getOriginalPlayer()), new DiscardingConnection(attachment), attachment.getOriginalPlayer()
 				//#if MC >= 1.20.2
-				//$$ , ((ServerPlayNetworkHandlerAccessor)attachment.getClientListener()).invokeCreateCookie$TISCM(attachment.getOriginalPlayer().clientInformation())
+				//$$ , ((ServerPlayNetworkHandlerAccessor)attachment.getGameListener()).invokeCreateCookie$TISCM(attachment.getOriginalPlayer().clientInformation())
 				//#endif
 		);
 		this.attachment = attachment;
@@ -98,7 +98,7 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 			//#endif
 	)
 	{
-		this.getClientListener().disconnect(reason);
+		this.getGameListener().disconnect(reason);
 	}
 
 	@Override
@@ -110,7 +110,7 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 			//#endif
 	)
 	{
-		this.getClientListener().disconnect(reason);
+		this.getGameListener().disconnect(reason);
 	}
 
 	@Override
@@ -176,7 +176,7 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 	//$$ @Override
 	//$$ public void sendPlayerChatMessage(PlayerChatMessage message, ChatType.Bound type)
 	//$$ {
-	//$$ 	ServerGamePacketListenerImpl gameListener = this.getClientListener();
+	//$$ 	ServerGamePacketListenerImpl gameListener = this.getGameListener();
 		//#if MC >= 1.20.2
 		//$$ PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)gameListener).getPossessionState$TISCM().getReconfiguration();
 		//$$ if (configuration != null)
@@ -215,9 +215,9 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 	//$$ }
 	//$$
 	//#endif
-	public ServerGamePacketListenerImpl getClientListener()
+	public ServerGamePacketListenerImpl getGameListener()
 	{
-		return this.attachment.getClientListener();
+		return this.attachment.getGameListener();
 	}
 
 	//#if MC >= 1.17.1
@@ -232,7 +232,7 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 		private DiscardingConnection(PossessionSession attachment)
 		{
 			super(PacketFlow.SERVERBOUND);
-			this.realConnection = ((ServerPlayNetworkHandlerAccessor)attachment.getClientListener()).getConnection$TISCM();
+			this.realConnection = ((ServerPlayNetworkHandlerAccessor)attachment.getGameListener()).getConnection$TISCM();
 			this.attachment = attachment;
 		}
 
@@ -263,7 +263,7 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 				//#endif
 		)
 		{
-			this.attachment.getClientListener().disconnect(reason);
+			this.attachment.getGameListener().disconnect(reason);
 		}
 
 		@Override
@@ -291,13 +291,13 @@ public class DetachedPlayerNetworkHandler extends ServerGamePacketListenerImpl
 			if (delivery == PossessionOutboundFilter.DetachedDelivery.SEND_THROUGH_GAME_LISTENER)
 			{
 				// Preserve the real listener's flush decision for live samples.
-				this.attachment.getClientListener().send(packet, listener);
+				this.attachment.getGameListener().send(packet, listener);
 				return;
 			}
 			if (delivery == PossessionOutboundFilter.DetachedDelivery.FORWARD_TO_ACCOUNT)
 			{
 				//#if MC >= 1.20.2
-				//$$ PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)this.attachment.getClientListener()).getPossessionState$TISCM().getReconfiguration();
+				//$$ PossessionReconfiguration configuration = ((ServerGamePacketListenerImplWithPossession)this.attachment.getGameListener()).getPossessionState$TISCM().getReconfiguration();
 				//$$ if (configuration != null)
 				//$$ {
 				//$$ 	configuration.deferAccountPacket(packet, listener, flush);

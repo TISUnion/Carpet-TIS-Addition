@@ -18,7 +18,7 @@
  * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package carpettisaddition.commands.possession.client;
+package carpettisaddition.commands.possession.sync;
 
 import carpettisaddition.commands.possession.interfaces.PlayerAdvancementsWithFullResync;
 import carpettisaddition.mixins.command.possession.connection.ServerGamePacketListenerImplAccessor;

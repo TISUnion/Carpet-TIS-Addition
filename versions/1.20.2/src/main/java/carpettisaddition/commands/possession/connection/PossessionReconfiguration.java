@@ -21,10 +21,10 @@
 package carpettisaddition.commands.possession.connection;
 
 import carpettisaddition.commands.possession.PossessionManager;
-import carpettisaddition.commands.possession.client.PossessionClientInitializer;
-import carpettisaddition.commands.possession.client.PossessionTrackingHelper;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossession;
 import carpettisaddition.commands.possession.interfaces.ServerGamePacketListenerImplWithPossessionChat;
+import carpettisaddition.commands.possession.sync.PossessionPlayerSyncer;
+import carpettisaddition.commands.possession.sync.PossessionTrackingHelper;
 import carpettisaddition.mixins.network.ServerPlayNetworkHandlerAccessor;
 import carpettisaddition.utils.Messenger;
 import carpettisaddition.utils.PlayerUtils;
@@ -165,7 +165,7 @@ public class PossessionReconfiguration extends ServerConfigurationPacketListener
 		this.connection.setListener(this.gameListener);
 		//#endif
 		((ServerGamePacketListenerImplWithPossession)this.gameListener).finishReconfiguration$TISCM();
-		PossessionClientInitializer.initializeClientForControlledPlayer(this.gameListener.player, this);
+		PossessionPlayerSyncer.resyncAfterPlayerSwitch(this.gameListener.player, this);
 		//#if MC < 1.20.5
 		this.connection.resumeInboundAfterProtocolChange();
 		//#endif

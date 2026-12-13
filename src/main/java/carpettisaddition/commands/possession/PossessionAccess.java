@@ -53,11 +53,11 @@ public class PossessionAccess
 		return source;
 	}
 
-	public static ServerGamePacketListenerImpl getClientListener(ServerGamePacketListenerImpl listener)
+	public static ServerGamePacketListenerImpl getRealGameListener(ServerGamePacketListenerImpl listener)
 	{
 		if (listener instanceof DetachedPlayerNetworkHandler)
 		{
-			return ((DetachedPlayerNetworkHandler)listener).getClientListener();
+			return ((DetachedPlayerNetworkHandler)listener).getGameListener();
 		}
 		return listener;
 	}

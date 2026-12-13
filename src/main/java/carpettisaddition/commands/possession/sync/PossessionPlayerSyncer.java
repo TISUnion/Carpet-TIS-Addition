@@ -18,7 +18,7 @@
  * along with Carpet TIS Addition.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package carpettisaddition.commands.possession.client;
+package carpettisaddition.commands.possession.sync;
 
 import carpettisaddition.commands.possession.interfaces.ServerPlayerWithPossessionTracking;
 import carpettisaddition.mixins.command.possession.initialization.PlayerListAccessor;
@@ -48,31 +48,31 @@ import net.minecraft.world.level.storage.LevelData;
  *
  * Rebuild the local player on the existing client play listener.
  */
-public class PossessionClientInitializer
+public class PossessionPlayerSyncer
 {
-	public static void initializeClientForControlledPlayer(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
+	public static void resyncAfterPlayerSwitch(ServerPlayer controlledPlayer, ServerPlayer previousPlayer)
 	{
-		ServerGamePacketListenerImpl clientListener = controlledPlayer.connection;
-		PossessionSyncHelper.resetPlayerMovementAndContainerChecks(clientListener);
+		ServerGamePacketListenerImpl gameListener = controlledPlayer.connection;
+		PossessionSyncHelper.resetPlayerMovementAndContainerChecks(gameListener);
 		((ServerPlayerAccessor)controlledPlayer).getEntitiesToRemove$TISCM().clear();
 
 		sendWorldInitialization(controlledPlayer);
-		clientListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, controlledPlayer, previousPlayer));
+		gameListener.send(new ClientboundPlayerInfoPacket(ClientboundPlayerInfoPacket.Action.ADD_PLAYER, controlledPlayer, previousPlayer));
 		PossessionSyncHelper.sendControlledPlayerState(controlledPlayer, previousPlayer);
 		PossessionSyncHelper.sendBossEvents(controlledPlayer, previousPlayer);
 		((ServerPlayerWithPossessionTracking)controlledPlayer).prepareEntityTracking$TISCM();
 		PossessionTrackingHelper.addPlayerToChunkAndEntityTracking(controlledPlayer);
 
 		//#if MC >= 1.15
-		clientListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.yRot, controlledPlayer.xRot);
+		gameListener.teleport(controlledPlayer.getX(), controlledPlayer.getY(), controlledPlayer.getZ(), controlledPlayer.yRot, controlledPlayer.xRot);
 		//#else
-		//$$ clientListener.teleport(controlledPlayer.x, controlledPlayer.y, controlledPlayer.z, controlledPlayer.yRot, controlledPlayer.xRot);
+		//$$ gameListener.teleport(controlledPlayer.x, controlledPlayer.y, controlledPlayer.z, controlledPlayer.yRot, controlledPlayer.xRot);
 		//#endif
-		clientListener.send(new ClientboundSetEntityMotionPacket(controlledPlayer));
+		gameListener.send(new ClientboundSetEntityMotionPacket(controlledPlayer));
 
 		if (!controlledPlayer.isAlive())
 		{
-			clientListener.send(new ClientboundPlayerCombatPacket(controlledPlayer.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, controlledPlayer.getCombatTracker().getDeathMessage()));
+			gameListener.send(new ClientboundPlayerCombatPacket(controlledPlayer.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, controlledPlayer.getCombatTracker().getDeathMessage()));
 		}
 	}
 

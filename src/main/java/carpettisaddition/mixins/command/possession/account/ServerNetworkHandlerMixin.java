@@ -68,6 +68,6 @@ public abstract class ServerNetworkHandlerMixin
 	)
 	private static ServerGamePacketListenerImpl possession_deliverCarpetProtocolUpdate(ServerGamePacketListenerImpl listener)
 	{
-		return PossessionAccess.getClientListener(listener);
+		return PossessionAccess.getRealGameListener(listener);
 	}
 }

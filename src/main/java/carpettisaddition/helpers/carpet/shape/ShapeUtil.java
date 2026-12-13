@@ -100,7 +100,7 @@ public class ShapeUtil
 
 	public static boolean supportsPreciseShapes(ServerPlayer player)
 	{
-		return TISCMServerPacketHandler.getInstance().getClientFeatureOrDefault(PossessionAccess.getClientListener(player.connection), TISCMFeature.PRECISE_SCARPET_SHAPES, 0) >= 1;
+		return TISCMServerPacketHandler.getInstance().getClientFeatureOrDefault(PossessionAccess.getRealGameListener(player.connection), TISCMFeature.PRECISE_SCARPET_SHAPES, 0) >= 1;
 	}
 
 	public static ListTag prepareShapesForPlayer(ServerPlayer player, ListTag shapes)

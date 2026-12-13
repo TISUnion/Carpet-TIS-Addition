@@ -47,7 +47,7 @@ public abstract class ServerNetworkHandlerMixin
 	)
 	private static ServerGamePacketListenerImpl possession_deliverAccountShapes(ServerGamePacketListenerImpl listener, @Local(argsOnly = true) String command)
 	{
-		return "scShapes".equals(command) ? PossessionAccess.getClientListener(listener) : listener;
+		return "scShapes".equals(command) ? PossessionAccess.getRealGameListener(listener) : listener;
 	}
 
 	@WrapWithCondition(
