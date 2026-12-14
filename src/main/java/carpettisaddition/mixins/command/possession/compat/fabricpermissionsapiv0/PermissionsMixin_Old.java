@@ -39,6 +39,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(targets = "me.lucko.fabric.api.permissions.v0.Permissions", remap = false)
 public interface PermissionsMixin_Old
 {
+	@SuppressWarnings("UnresolvedMixinReference")
 	@ModifyArg(
 			method = "getPermissionValue",
 			at = @At(

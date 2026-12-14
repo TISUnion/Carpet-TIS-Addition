@@ -27,9 +27,23 @@ import org.apache.logging.log4j.Logger;
 import java.util.List;
 import java.util.Set;
 
+//#if MC < 1.17
+import carpettisaddition.commands.possession.compat.fabricpermissionsapiv0.PermissionsMixinAdjuster;
+import com.bawnorton.mixinsquared.adjuster.MixinAnnotationAdjusterRegistrar;
+//#endif
+
 public class CarpetTISAdditionMixinPlugin extends RestrictiveMixinConfigPlugin
 {
 	private final Logger LOGGER = LogManager.getLogger();
+
+	//#if MC < 1.17
+	@Override
+	public void onLoad(String mixinPackage)
+	{
+		super.onLoad(mixinPackage);
+		MixinAnnotationAdjusterRegistrar.register(new PermissionsMixinAdjuster());
+	}
+	//#endif
 
 	@Override
 	protected void onRestrictionCheckFailed(String mixinClassName, String reason)
