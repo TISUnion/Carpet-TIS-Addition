@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * mc >= 26.4: subproject 26.4                   <--------
+ * mc >= 26.4: subproject 26.4.1                 <--------
  * mc <  26.4: subproject 1.15.2 (main project)
  */
 @Restriction(require = @Condition(value = "fabric-transfer-api-v1", versionPredicates = ">=8.0.40"))

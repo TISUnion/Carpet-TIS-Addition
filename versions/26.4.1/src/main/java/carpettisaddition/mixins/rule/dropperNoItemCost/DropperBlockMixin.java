@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * mc >= 26.4: subproject 26.4                   <--------
+ * mc >= 26.4: subproject 26.4.1                 <--------
  * mc <  26.4: subproject 1.15.2 (main project)
  *
  * Container transfers use a separate behavior. Only the world drop splits the stack here.

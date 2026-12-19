@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * mc >= 26.4: subproject 26.4  <--------
+ * mc >= 26.4: subproject 26.4.1  <--------
  * mc <  26.4: subproject 1.15.2 (main project)
  */
 @Mixin(ServerCommonPacketListenerImpl.class)

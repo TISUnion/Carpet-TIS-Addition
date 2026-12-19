@@ -24,7 +24,7 @@ import carpettisaddition.utils.compat.DummyClass;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * mc >= 26.4: subproject 26.4  <--------
+ * mc >= 26.4: subproject 26.4.1  <--------
  * mc <  26.4: subproject 1.15.2 (main project)
  */
 @Mixin(DummyClass.class)
