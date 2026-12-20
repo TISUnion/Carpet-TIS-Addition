@@ -37,6 +37,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.item.Item;
@@ -67,6 +68,8 @@ import static carpettisaddition.translations.TranslationConstants.DEFAULT_LANGUA
 //#endif
 
 //#if MC >= 12005
+//$$ import com.google.gson.JsonParser;
+//$$ import com.mojang.serialization.JsonOps;
 //$$ import net.minecraft.core.Holder;
 //#endif
 
@@ -677,6 +680,24 @@ public class Messenger
 	{
 		text.setStyle(style);
 		return text;
+	}
+
+	public static String toJson(BaseComponent text, Level world)
+	{
+		//#if MC >= 12005
+		//$$ return ComponentSerialization.CODEC.encodeStart(world.registryAccess().createSerializationContext(JsonOps.INSTANCE), text).getOrThrow().toString();
+		//#else
+		return Component.Serializer.toJson(text);
+		//#endif
+	}
+
+	public static BaseComponent fromJson(String json, Level world)
+	{
+		//#if MC >= 12005
+		//$$ return ComponentSerialization.CODEC.parse(world.registryAccess().createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(json)).getOrThrow().copy();
+		//#else
+		return (BaseComponent)Component.Serializer.fromJson(json);
+		//#endif
 	}
 
 	public static BaseComponent copy(BaseComponent text)

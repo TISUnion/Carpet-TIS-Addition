@@ -21,6 +21,7 @@
 package carpettisaddition.utils.compat;
 
 import carpettisaddition.utils.EntityUtils;
+import carpettisaddition.utils.IdentifierUtils;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -29,6 +30,12 @@ import java.util.Objects;
 
 //#if MC >= 11600
 //$$ import net.minecraft.resources.ResourceKey;
+//#endif
+
+//#if MC >= 11903
+//$$ import net.minecraft.core.registries.Registries;
+//#elseif MC >= 11600
+//$$ import net.minecraft.core.Registry;
 //#else
 import net.minecraft.world.level.dimension.DimensionType;
 //#endif
@@ -108,6 +115,18 @@ public class DimensionWrapper
 	public static DimensionWrapper of(Entity entity)
 	{
 		return of(EntityUtils.getEntityWorld(entity));
+	}
+
+	public static DimensionWrapper fromIdentifier(String id)
+	{
+		ResourceLocation identifier = IdentifierUtils.ofVanilla(id);
+		//#if MC >= 11903
+		//$$ return of(ResourceKey.create(Registries.DIMENSION, identifier));
+		//#elseif MC >= 11600
+		//$$ return of(ResourceKey.create(Registry.DIMENSION_REGISTRY, identifier));
+		//#else
+		return of(DimensionType.getByName(identifier));
+		//#endif
 	}
 
 	/**

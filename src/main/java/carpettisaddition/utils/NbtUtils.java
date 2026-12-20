@@ -22,8 +22,12 @@ package carpettisaddition.utils;
 
 import com.google.common.collect.Lists;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Objects;
 
 public class NbtUtils
 {
@@ -56,6 +60,33 @@ public class NbtUtils
 		//#endif
 	}
 
+	public static float getFloatOrZero(CompoundTag nbt, String key)
+	{
+		//#if MC >= 12105
+		//$$ return nbt.getFloatOr(key, 0);
+		//#else
+		return nbt.getFloat(key);
+		//#endif
+	}
+
+	public static double getDoubleOrZero(ListTag list, int index)
+	{
+		//#if MC >= 12105
+		//$$ return list.getDoubleOr(index, 0);
+		//#else
+		return list.getDouble(index);
+		//#endif
+	}
+
+	public static boolean getBooleanOrFalse(CompoundTag nbt, String key)
+	{
+		//#if MC >= 12105
+		//$$ return nbt.getBooleanOr(key, false);
+		//#else
+		return nbt.getBoolean(key);
+		//#endif
+	}
+
 	public static CompoundTag getNbtOrEmpty(CompoundTag nbt, String key)
 	{
 		//#if MC >= 12105
@@ -66,6 +97,35 @@ public class NbtUtils
 	}
 
 	// ============= Conversion Utils =============
+
+	private static DoubleTag createDoubleTag(double value)
+	{
+		//#if MC >= 11500
+		return DoubleTag.valueOf(value);
+		//#else
+		//$$ return new DoubleTag(value);
+		//#endif
+	}
+
+	public static ListTag vec3ToNbt(Vec3 pos)
+	{
+		return vec3ToNbt(pos.x, pos.y, pos.z);
+	}
+
+	public static ListTag vec3ToNbt(double x, double y, double z)
+	{
+		ListTag list = new ListTag();
+		list.add(createDoubleTag(x));
+		list.add(createDoubleTag(y));
+		list.add(createDoubleTag(z));
+		return list;
+	}
+
+	public static Vec3 getVec3(CompoundTag nbt, String key)
+	{
+		ListTag list = Objects.requireNonNull((ListTag)nbt.get(key));
+		return new Vec3(getDoubleOrZero(list, 0), getDoubleOrZero(list, 1), getDoubleOrZero(list, 2));
+	}
 
 	public static CompoundTag stringList2Nbt(List<String> list)
 	{
