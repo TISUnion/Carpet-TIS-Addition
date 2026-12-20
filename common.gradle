@@ -1,5 +1,6 @@
 final int mcVersion = project.mcVersion
 final boolean unobfuscated = mcVersion >= 26_00_00
+final String ryansRenderingKitVersion = project.findProperty('ryans_rendering_kit_version')
 
 apply plugin: 'maven-publish'
 apply plugin: 'com.github.hierynomus.license'
@@ -99,6 +100,9 @@ dependencies {
 		include("io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}")
 	}
 	include(autoImplementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")))
+	if (ryansRenderingKitVersion) {
+		include(autoImplementation("com.github.hotpad100c:ryansrenderingkit:${ryansRenderingKitVersion}"))
+	}
 
 	// libraries
 	if (!unobfuscated) {
