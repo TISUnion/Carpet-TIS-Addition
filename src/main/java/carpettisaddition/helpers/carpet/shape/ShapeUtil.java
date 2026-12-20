@@ -89,7 +89,6 @@ public class ShapeUtil
 		textParams.put("shape", new StringValue("label"));
 		textParams.put("pos", posToList(pos));
 		textParams.put("text", new FormattedTextValue(text));
-		textParams.put("align", new StringValue(ScarpetDisplayedTextHack.MICRO_TIMING_TEXT_MAGIC_STRING));
 		return new ShapeHolder<>(new ShapeDispatcher.Text(), textParams);
 	}
 

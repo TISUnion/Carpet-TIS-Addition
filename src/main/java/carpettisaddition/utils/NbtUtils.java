@@ -96,6 +96,11 @@ public class NbtUtils
 		//#endif
 	}
 
+	public static ListTag getList(CompoundTag nbt, String key)
+	{
+		return Objects.requireNonNull((ListTag)nbt.get(key));
+	}
+
 	// ============= Conversion Utils =============
 
 	private static DoubleTag createDoubleTag(double value)
@@ -123,7 +128,7 @@ public class NbtUtils
 
 	public static Vec3 getVec3(CompoundTag nbt, String key)
 	{
-		ListTag list = Objects.requireNonNull((ListTag)nbt.get(key));
+		ListTag list = getList(nbt, key);
 		return new Vec3(getDoubleOrZero(list, 0), getDoubleOrZero(list, 1), getDoubleOrZero(list, 2));
 	}
 

@@ -25,6 +25,7 @@ import java.util.Locale;
 public enum TISCMFeature
 {
 	PRECISE_SCARPET_SHAPES,
+	SHAPE_RENDERING,
 	;
 
 	public String getId()

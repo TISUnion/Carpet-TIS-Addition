@@ -98,6 +98,9 @@ public class TISCMProtocol
 
 		MSPT_METRICS_SAMPLE,  // syncServerMsptMetricsData
 
+		SHAPE_ADD,
+		SHAPE_REMOVE,
+
 		// speedtest command
 		SPEED_TEST_DOWNLOAD_PAYLOAD,
 		SPEED_TEST_UPLOAD_REQUEST,

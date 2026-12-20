@@ -13,7 +13,7 @@ public abstract class Shape
 	@FunctionalInterface
 	private interface Reader
 	{
-		Shape read(CompoundTag nbt, boolean seeThrough, Level world);
+		Shape read(CompoundTag nbt, boolean seeThrough, boolean precise, Level world);
 	}
 
 	private static final Map<String, Reader> READERS = ImmutableMap.<String, Reader>builder().
@@ -24,11 +24,13 @@ public abstract class Shape
 
 	private final String type;
 	public final boolean seeThrough;
+	public final boolean precise;  // avoid position offsets when supported
 
-	protected Shape(String type, boolean seeThrough)
+	protected Shape(String type, boolean seeThrough, boolean precise)
 	{
 		this.type = type;
 		this.seeThrough = seeThrough;
+		this.precise = precise;
 	}
 
 	public final CompoundTag toNbt(Level world)
@@ -36,6 +38,7 @@ public abstract class Shape
 		CompoundTag nbt = new CompoundTag();
 		nbt.putString("type", this.type);
 		nbt.putBoolean("see_through", this.seeThrough);
+		nbt.putBoolean("precise", this.precise);
 		this.writeNbt(nbt, world);
 		return nbt;
 	}
@@ -46,6 +49,8 @@ public abstract class Shape
 	{
 		String type = NbtUtils.getStringOrEmpty(nbt, "type");
 		Reader reader = Objects.requireNonNull(READERS.get(type), type);
-		return reader.read(nbt, NbtUtils.getBooleanOrFalse(nbt, "see_through"), world);
+		boolean seeThrough = NbtUtils.getBooleanOrFalse(nbt, "see_through");
+		boolean precise = NbtUtils.getBooleanOrFalse(nbt, "precise");
+		return reader.read(nbt, seeThrough, precise, world);
 	}
 }

@@ -14,14 +14,9 @@ public final class BoxShape extends Shape
 	public final int fillColor;
 	public final float lineWidth;
 
-	public BoxShape(AABB box, int lineColor, float lineWidth, boolean seeThrough)
+	public BoxShape(AABB box, int lineColor, int fillColor, float lineWidth, boolean seeThrough, boolean precise)
 	{
-		this(box, lineColor, 0, lineWidth, seeThrough);
-	}
-
-	public BoxShape(AABB box, int lineColor, int fillColor, float lineWidth, boolean seeThrough)
-	{
-		super(ID, seeThrough);
+		super(ID, seeThrough, precise);
 		this.box = box;
 		this.lineColor = lineColor;
 		this.fillColor = fillColor;
@@ -38,12 +33,12 @@ public final class BoxShape extends Shape
 		nbt.putFloat("width", this.lineWidth);
 	}
 
-	public static BoxShape readNbt(CompoundTag nbt, boolean seeThrough, Level world)
+	public static BoxShape readNbt(CompoundTag nbt, boolean seeThrough, boolean precise, Level world)
 	{
 		AABB box = new AABB(NbtUtils.getVec3(nbt, "min"), NbtUtils.getVec3(nbt, "max"));
 		int lineColor = NbtUtils.getIntOrZero(nbt, "color");
 		int fillColor = NbtUtils.getIntOrZero(nbt, "fill");
 		float lineWidth = NbtUtils.getFloatOrZero(nbt, "width");
-		return new BoxShape(box, lineColor, fillColor, lineWidth, seeThrough);
+		return new BoxShape(box, lineColor, fillColor, lineWidth, seeThrough, precise);
 	}
 }

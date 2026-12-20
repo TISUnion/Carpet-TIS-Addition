@@ -23,13 +23,20 @@ package carpettisaddition.network;
 import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.possession.PossessionAccess;
 import carpettisaddition.commands.speedtest.SpeedTestCommand;
+import carpettisaddition.render.ShapeGroup;
+import carpettisaddition.utils.EntityUtils;
 import carpettisaddition.utils.NbtUtils;
+import carpettisaddition.utils.NetworkUtils;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.level.Level;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -53,6 +60,7 @@ public class TISCMServerPacketHandler
 			//#endif
 
 	private static final TISCMServerPacketHandler INSTANCE = new TISCMServerPacketHandler();
+	private static final int SHAPE_BATCH_TARGET_BYTES = 128 * 1024;  // the 2 MiB NBT read quota includes per-tag overhead
 
 	private final Map<TISCMProtocol.C2S, Consumer<HandlerContext.C2S>> handlers = new EnumMap<>(TISCMProtocol.C2S.class);
 	private final Map<TISCMProtocol.C2S, Consumer<HandlerContext.C2S>> asyncHandlers = new EnumMap<>(TISCMProtocol.C2S.class);
@@ -169,6 +177,64 @@ public class TISCMServerPacketHandler
 	 *       Packet Senders
 	 * -------------------------
 	 */
+
+	public void sendShapeAdd(List<ServerGamePacketListenerImpl> recipients, Iterable<ShapeGroup> groups)
+	{
+		if (!recipients.isEmpty())
+		{
+			Level world = EntityUtils.getEntityWorld(recipients.get(0).player);
+			this.sendShapePackets(recipients, TISCMProtocol.S2C.SHAPE_ADD, Iterables.transform(groups, group -> group.toNbt(world)));
+		}
+	}
+
+	public void sendShapeRemove(List<ServerGamePacketListenerImpl> recipients, Iterable<ShapeGroup> groups)
+	{
+		if (!recipients.isEmpty())
+		{
+			Iterable<ShapeGroup> keyedGroups = Iterables.filter(groups, group -> group.key != null);
+			this.sendShapePackets(recipients, TISCMProtocol.S2C.SHAPE_REMOVE, Iterables.transform(keyedGroups, ShapeGroup::toKeyNbt));
+		}
+	}
+
+	private void sendShapePackets(List<ServerGamePacketListenerImpl> recipients, TISCMProtocol.S2C packetId, Iterable<CompoundTag> groups)
+	{
+		ListTag batch = new ListTag();
+		int batchSize = 0;
+		FriendlyByteBuf buf = NetworkUtils.newFriendlyByteBuf();
+		try
+		{
+			for (CompoundTag group : groups)
+			{
+				buf.clear();
+				buf.writeNbt(group);
+				int size = buf.readableBytes();
+				if (!batch.isEmpty() && batchSize + size > SHAPE_BATCH_TARGET_BYTES)
+				{
+					this.sendShapePacket(recipients, packetId, batch);
+					batch = new ListTag();
+					batchSize = 0;
+				}
+				batch.add(group);
+				batchSize += size;
+			}
+		}
+		finally
+		{
+			buf.release();
+		}
+		if (!batch.isEmpty())
+		{
+			this.sendShapePacket(recipients, packetId, batch);
+		}
+	}
+
+	private void sendShapePacket(List<ServerGamePacketListenerImpl> recipients, TISCMProtocol.S2C packetId, ListTag groups)
+	{
+		for (ServerGamePacketListenerImpl recipient : recipients)
+		{
+			this.sendPacket(recipient, packetId, nbt -> nbt.put("groups", groups));
+		}
+	}
 
 	/*
 	 * -------------------------

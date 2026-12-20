@@ -13,11 +13,11 @@ public final class TextShape extends Shape
 
 	public final Vec3 pos;
 	private final BaseComponent text;
-	public final float scale;
+	public final float scale;  // 1 font pixel = scale / 64 blocks
 
-	public TextShape(Vec3 pos, BaseComponent text, float scale, boolean seeThrough)
+	public TextShape(Vec3 pos, BaseComponent text, float scale, boolean seeThrough, boolean precise)
 	{
-		super(ID, seeThrough);
+		super(ID, seeThrough, precise);
 		this.pos = pos;
 		this.text = Messenger.copy(text);
 		this.scale = scale;
@@ -36,11 +36,11 @@ public final class TextShape extends Shape
 		nbt.putFloat("scale", this.scale);
 	}
 
-	public static TextShape readNbt(CompoundTag nbt, boolean seeThrough, Level world)
+	public static TextShape readNbt(CompoundTag nbt, boolean seeThrough, boolean precise, Level world)
 	{
 		Vec3 pos = NbtUtils.getVec3(nbt, "pos");
 		BaseComponent text = Messenger.fromJson(NbtUtils.getStringOrEmpty(nbt, "text"), world);
 		float scale = NbtUtils.getFloatOrZero(nbt, "scale");
-		return new TextShape(pos, text, scale, seeThrough);
+		return new TextShape(pos, text, scale, seeThrough, precise);
 	}
 }

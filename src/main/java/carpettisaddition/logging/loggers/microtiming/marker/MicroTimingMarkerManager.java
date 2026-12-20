@@ -167,7 +167,7 @@ public class MicroTimingMarkerManager extends TranslationContext
 	{
 		if (!playerList.isEmpty() && !this.markers.isEmpty())
 		{
-			ShapeSender sender = ShapeSender.create().players(playerList).allowVanilla();
+			ShapeSender sender = ShapeSender.create().players(playerList);
 			this.markers.values().stream().filter(markerPredicate).forEach(marker -> sender.shapes(marker.getShapes()));
 			if (display)
 			{

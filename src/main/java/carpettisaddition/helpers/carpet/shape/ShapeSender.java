@@ -177,7 +177,7 @@ public class ShapeSender
 		return players;
 	}
 
-	private static boolean isCarpetPlayer(ServerPlayer player)
+	public static boolean isCarpetPlayer(ServerPlayer player)
 	{
 		//#if MC >= 1.15
 		return ServerNetworkHandler.isValidCarpetPlayer(player);

@@ -11,7 +11,6 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 
 public final class ShapeGroup
 {
@@ -20,12 +19,12 @@ public final class ShapeGroup
 	public final int durationTicks;
 	public final List<Shape> shapes;
 
-	public ShapeGroup(DimensionWrapper dimension, int durationTicks, Iterable<? extends Shape> shapes)
+	public ShapeGroup(DimensionWrapper dimension, int durationTicks, Iterable<Shape> shapes)
 	{
 		this(dimension, null, durationTicks, shapes);
 	}
 
-	public ShapeGroup(DimensionWrapper dimension, @Nullable String key, int durationTicks, Iterable<? extends Shape> shapes)
+	public ShapeGroup(DimensionWrapper dimension, @Nullable String key, int durationTicks, Iterable<Shape> shapes)
 	{
 		this.dimension = dimension;
 		this.key = key;
@@ -33,7 +32,7 @@ public final class ShapeGroup
 		this.shapes = ImmutableList.copyOf(shapes);
 	}
 
-	public CompoundTag toNbt(Level world)
+	public CompoundTag toKeyNbt()
 	{
 		CompoundTag nbt = new CompoundTag();
 		nbt.putString("dim", this.dimension.getIdentifierString());
@@ -41,6 +40,12 @@ public final class ShapeGroup
 		{
 			nbt.putString("key", this.key);
 		}
+		return nbt;
+	}
+
+	public CompoundTag toNbt(Level world)
+	{
+		CompoundTag nbt = this.toKeyNbt();
 		nbt.putInt("duration", this.durationTicks);
 
 		ListTag list = new ListTag();
@@ -59,7 +64,7 @@ public final class ShapeGroup
 		int durationTicks = NbtUtils.getIntOrZero(nbt, "duration");
 
 		ImmutableList.Builder<Shape> shapes = ImmutableList.builder();
-		for (Tag tag : Objects.requireNonNull((ListTag)nbt.get("shapes")))
+		for (Tag tag : NbtUtils.getList(nbt, "shapes"))
 		{
 			shapes.add(Shape.fromNbt((CompoundTag)tag, world));
 		}

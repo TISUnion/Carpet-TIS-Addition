@@ -1,0 +1,92 @@
+package carpettisaddition.render.server;
+
+import carpet.script.value.NumericValue;
+import carpettisaddition.helpers.carpet.shape.ShapeHolder;
+import carpettisaddition.helpers.carpet.shape.ShapeUtil;
+import carpettisaddition.render.ShapeGroup;
+import carpettisaddition.render.shape.BoxShape;
+import carpettisaddition.render.shape.LineShape;
+import carpettisaddition.render.shape.Shape;
+import carpettisaddition.render.shape.TextShape;
+import carpettisaddition.utils.compat.DimensionWrapper;
+import com.google.common.collect.Lists;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+//#if MC >= 26.4
+//$$ import carpet.script.value.Value;
+//#else
+import carpet.script.value.StringValue;
+import carpettisaddition.helpers.carpet.shape.ScarpetDisplayedTextHack;
+//#endif
+
+public class ScarpetShapeConverter
+{
+	public static List<ShapeHolder<?>> convert(ShapeGroup group)
+	{
+		List<ShapeHolder<?>> shapes = Lists.newArrayListWithCapacity(group.shapes.size());
+		for (Shape shape : group.shapes)
+		{
+			ShapeHolder<?> holder;
+			if (shape instanceof BoxShape)
+			{
+				holder = convertBox((BoxShape)shape, group.dimension);
+			}
+			else if (shape instanceof LineShape)
+			{
+				holder = convertLine((LineShape)shape, group.dimension);
+			}
+			else if (shape instanceof TextShape)
+			{
+				holder = convertText((TextShape)shape, group.dimension);
+			}
+			else
+			{
+				continue;
+			}
+
+			//#if MC >= 26.4
+			//$$ if (shape.seeThrough)
+			//$$ {
+			//$$ 	holder.setValue("seethrough", Value.TRUE);
+			//$$ }
+			//#endif
+			shapes.add(holder.setDuration(group.durationTicks).setPrecise(shape.precise));
+		}
+		return shapes;
+	}
+
+	private static ShapeHolder<?> convertBox(BoxShape shape, DimensionWrapper dimension)
+	{
+		Vec3 min = new Vec3(shape.box.minX, shape.box.minY, shape.box.minZ);
+		Vec3 max = new Vec3(shape.box.maxX, shape.box.maxY, shape.box.maxZ);
+		ShapeHolder<?> box = ShapeUtil.createBox(min, max, dimension, Integer.toUnsignedLong(shape.lineColor));
+		box.setValue("line", new NumericValue(shape.lineWidth));
+		box.setValue("fill", new NumericValue(Integer.toUnsignedLong(shape.fillColor)));
+		return box;
+	}
+
+	private static ShapeHolder<?> convertLine(LineShape shape, DimensionWrapper dimension)
+	{
+		ShapeHolder<?> line = ShapeUtil.createLine(shape.from, shape.to, dimension, Integer.toUnsignedLong(shape.color));
+		line.setValue("line", new NumericValue(shape.lineWidth));
+		return line;
+	}
+
+	private static ShapeHolder<?> convertText(TextShape shape, DimensionWrapper dimension)
+	{
+		ShapeHolder<?> label = ShapeUtil.createLabel(shape.getText(), shape.pos, dimension, null);
+
+		//#if MC < 26.4
+		if (shape.seeThrough)
+		{
+			label.setValue("align", new StringValue(ScarpetDisplayedTextHack.MICRO_TIMING_TEXT_MAGIC_STRING));
+		}
+		//#endif
+
+		int size = Math.max(1, Math.round(shape.scale * 400.0F / 64.0F));
+		label.setValue("size", new NumericValue(size));
+		return label;
+	}
+}

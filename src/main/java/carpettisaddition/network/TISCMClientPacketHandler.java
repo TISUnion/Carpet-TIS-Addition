@@ -22,7 +22,10 @@ package carpettisaddition.network;
 
 import carpettisaddition.commands.speedtest.SpeedTestCommand;
 import carpettisaddition.helpers.rule.syncServerMsptMetricsData.ServerMsptMetricsDataSyncer;
+import carpettisaddition.render.ShapeGroup;
+import carpettisaddition.render.client.ShapeClientManager;
 import carpettisaddition.utils.NbtUtils;
+import carpettisaddition.utils.compat.DimensionWrapper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import net.fabricmc.api.EnvType;
@@ -30,6 +33,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -63,6 +67,9 @@ public class TISCMClientPacketHandler
 		this.handlers.put(TISCMProtocol.S2C.SUPPORTED_C2S_PACKETS, this::handleSupportPackets);
 
 		this.handlers.put(TISCMProtocol.S2C.MSPT_METRICS_SAMPLE, this::handleMsptMetricsSample);
+
+		this.handlers.put(TISCMProtocol.S2C.SHAPE_ADD, this::handleShapeAdd);
+		this.handlers.put(TISCMProtocol.S2C.SHAPE_REMOVE, this::handleShapeRemove);
 
 		this.asyncHandlers.put(TISCMProtocol.S2C.SPEED_TEST_DOWNLOAD_PAYLOAD, TISCMNetworkUtils::blackHole);
 		this.handlers.put(TISCMProtocol.S2C.SPEED_TEST_UPLOAD_REQUEST, SpeedTestCommand.getInstance()::handleServerUploadRequest);
@@ -153,6 +160,10 @@ public class TISCMClientPacketHandler
 			//#if MC >= 1.15
 			features.putInt(TISCMFeature.PRECISE_SCARPET_SHAPES.getId(), 1);
 			//#endif
+			if (ShapeClientManager.getInstance().canRender())
+			{
+				features.putInt(TISCMFeature.SHAPE_RENDERING.getId(), 1);
+			}
 			nbt.put("supported_features", features);
 		});
 	}
@@ -195,5 +206,25 @@ public class TISCMClientPacketHandler
 	public void handleMsptMetricsSample(HandlerContext.S2C ctx)
 	{
 		ServerMsptMetricsDataSyncer.getInstance().receiveMetricData(ctx.payload);
+	}
+
+	public void handleShapeAdd(HandlerContext.S2C ctx)
+	{
+		ShapeClientManager manager = ShapeClientManager.getInstance();
+		for (Tag tag : NbtUtils.getList(ctx.payload, "groups"))
+		{
+			manager.add(ShapeGroup.fromNbt((CompoundTag)tag, ctx.client.level));
+		}
+	}
+
+	public void handleShapeRemove(HandlerContext.S2C ctx)
+	{
+		ShapeClientManager manager = ShapeClientManager.getInstance();
+		for (Tag tag : NbtUtils.getList(ctx.payload, "groups"))
+		{
+			CompoundTag nbt = (CompoundTag)tag;
+			DimensionWrapper dimension = DimensionWrapper.fromIdentifier(NbtUtils.getStringOrEmpty(nbt, "dim"));
+			manager.remove(dimension, NbtUtils.getStringOrEmpty(nbt, "key"));
+		}
 	}
 }

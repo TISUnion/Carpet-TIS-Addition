@@ -21,6 +21,7 @@
 package carpettisaddition;
 
 import carpettisaddition.helpers.rule.syncServerMsptMetricsData.ServerMsptMetricsDataSyncer;
+import carpettisaddition.render.client.ShapeClientManager;
 import net.minecraft.client.Minecraft;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -38,10 +39,12 @@ public class CarpetTISAdditionClient
 	public void onClientTick(Minecraft client)
 	{
 		ServerMsptMetricsDataSyncer.getInstance().clientTick();
+		ShapeClientManager.getInstance().tick(client);
 	}
 
 	public void onClientDisconnected(Minecraft client)
 	{
 		ServerMsptMetricsDataSyncer.getInstance().reset();
+		ShapeClientManager.getInstance().clear();
 	}
 }

@@ -31,6 +31,7 @@ public class ModIds
 	public static final String mc_tester = "mctester";
 	public static final String minecraft = "minecraft";
 	public static final String minihud = "minihud";
+	public static final String ryansrenderingkit = "ryansrenderingkit";
 	public static final String servux = "servux";
 	public static final String tic_tacs = "tic_tacs";
 }

@@ -27,6 +27,8 @@ import carpet.script.utils.ShapeDispatcher;
 //#endif
 
 import carpet.script.value.NumericValue;
+import carpet.script.value.StringValue;
+import carpettisaddition.helpers.carpet.shape.ScarpetDisplayedTextHack;
 import carpettisaddition.helpers.carpet.shape.ShapeHolder;
 import carpettisaddition.helpers.carpet.shape.ShapeSender;
 import carpettisaddition.helpers.carpet.shape.ShapeUtil;
@@ -101,6 +103,7 @@ public class MicroTimingMarker
 					Messenger.copy(this.markerName)
 			);
 			this.text = ShapeUtil.createLabel(text, new Vec3(blockPos.getX() + 0.5D, blockPos.getY() + 0.5D, blockPos.getZ() + 0.5D), DimensionWrapper.of(serverWorld), null);
+			this.text.setValue("align", new StringValue(ScarpetDisplayedTextHack.MICRO_TIMING_TEXT_MAGIC_STRING));
 		}
 		else
 		{
@@ -179,7 +182,6 @@ public class MicroTimingMarker
 	{
 		ShapeSender.create().
 				players(MicroTimingUtil.getSubscribedPlayers()).
-				allowVanilla().
 				shapes(this.getShapes()).
 				send();
 	}
@@ -188,7 +190,6 @@ public class MicroTimingMarker
 	{
 		ShapeSender.create().
 				players(MicroTimingUtil.getSubscribedPlayers()).
-				allowVanilla().
 				shapes(this.getShapes()).
 				clear();
 	}
