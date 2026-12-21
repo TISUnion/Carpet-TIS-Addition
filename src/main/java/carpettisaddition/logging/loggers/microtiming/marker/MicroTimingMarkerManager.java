@@ -21,16 +21,22 @@
 package carpettisaddition.logging.loggers.microtiming.marker;
 
 import carpettisaddition.CarpetTISAdditionSettings;
-import carpettisaddition.helpers.carpet.shape.ShapeSender;
+import carpettisaddition.commands.possession.PossessionAccess;
 import carpettisaddition.logging.loggers.microtiming.MicroTimingLoggerManager;
 import carpettisaddition.logging.loggers.microtiming.utils.MicroTimingUtil;
+import carpettisaddition.network.TISCMFeature;
+import carpettisaddition.network.TISCMServerPacketHandler;
+import carpettisaddition.render.ShapeGroup;
+import carpettisaddition.render.server.ShapeServerManager;
 import carpettisaddition.translations.TranslationContext;
 import carpettisaddition.utils.EntityUtils;
 import carpettisaddition.utils.Messenger;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.network.chat.BaseComponent;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.core.BlockPos;
@@ -49,6 +55,7 @@ public class MicroTimingMarkerManager extends TranslationContext
 	private static final MicroTimingMarkerManager INSTANCE = new MicroTimingMarkerManager();
 
 	private final Map<StorageKey, MicroTimingMarker> markers = Maps.newHashMap();
+	private final Map<ServerGamePacketListenerImpl, PendingSync> pendingSyncs = Maps.newHashMap();
 
 	public MicroTimingMarkerManager()
 	{
@@ -76,20 +83,20 @@ public class MicroTimingMarkerManager extends TranslationContext
 
 	private void removeMarker(MicroTimingMarker marker)
 	{
-		marker.cleanShapeToAll();
+		ShapeServerManager.remove(this.getMarkerPlayers(), marker.getShapeGroup());
 		this.markers.remove(marker.getStorageKey());
 	}
 
 	private void addMarker(MicroTimingMarker marker)
 	{
-		marker.sendShapeToAll();
 		StorageKey key = marker.getStorageKey();
 		MicroTimingMarker existedMarker = this.markers.get(key);
 		if (existedMarker != null)
 		{
 			this.removeMarker(existedMarker);
 		}
-		this.markers.put(marker.getStorageKey(), marker);
+		this.markers.put(key, marker);
+		ShapeServerManager.add(this.getMarkerPlayers(), marker.getShapeGroup());
 	}
 
 	public void addMarker(Player playerEntity, BlockPos blockPos, DyeColor color, @Nullable BaseComponent name)
@@ -105,9 +112,12 @@ public class MicroTimingMarkerManager extends TranslationContext
 				// roll the marker type to the next one
 				if (existedMarker.color == color)
 				{
-					// has next marker type
+					ShapeGroup oldGroup = existedMarker.getShapeGroup();
 					if (existedMarker.rollMarkerType())
 					{
+						List<ServerPlayer> players = this.getMarkerPlayers();
+						ShapeServerManager.remove(players, oldGroup);
+						ShapeServerManager.add(players, existedMarker.getShapeGroup());
 						Messenger.reminder(playerEntity, tr("on_type_switch", existedMarker.getMarkerType().getFancyString()));
 					}
 					// no more marker type, remove it
@@ -158,65 +168,124 @@ public class MicroTimingMarkerManager extends TranslationContext
 		return Optional.ofNullable(this.markers.get(new StorageKey(world, blockPos))).map(MicroTimingMarker::getMarkerNameString);
 	}
 
-	/*
-	 * The marker operators below is more efficient than simply iterating markers and invoking marker's
-	 * sendShapeToAll / cleanShapeToAll method, since it's able to send multiple shapes per packet
-	 */
+	private List<ServerPlayer> getMarkerPlayers()
+	{
+		List<ServerPlayer> players = MicroTimingUtil.getSubscribedPlayers();
+		players.removeIf(this::isSyncPending);
+		return players;
+	}
+
+	private boolean isSyncPending(ServerPlayer player)
+	{
+		return this.pendingSyncs.containsKey(PossessionAccess.getRealGameListener(player.connection));
+	}
+
+	public void scheduleMarkerSync(ServerPlayer player)
+	{
+		this.pendingSyncs.put(PossessionAccess.getRealGameListener(player.connection), new PendingSync());
+	}
+
+	public void onPlayerDisconnected(ServerGamePacketListenerImpl networkHandler)
+	{
+		this.pendingSyncs.remove(networkHandler);
+	}
 
 	private void sendMarkersForPlayerInner(List<ServerPlayer> playerList, Predicate<MicroTimingMarker> markerPredicate, boolean display)
 	{
 		if (!playerList.isEmpty() && !this.markers.isEmpty())
 		{
-			ShapeSender sender = ShapeSender.create().players(playerList);
-			this.markers.values().stream().filter(markerPredicate).forEach(marker -> sender.shapes(marker.getShapes()));
+			ShapeServerManager.Sender sender = ShapeServerManager.createSender().addPlayers(playerList);
+			this.markers.values().stream().filter(markerPredicate).forEach(marker -> sender.addGroup(marker.getShapeGroup()));
 			if (display)
 			{
 				sender.send();
 			}
 			else
 			{
-				sender.clear();
+				sender.erase();
 			}
 		}
 	}
 
 	public void sendAllMarkersForPlayer(ServerPlayer player)
 	{
-		this.sendMarkersForPlayerInner(Collections.singletonList(player), marker -> true, true);
+		if (!this.isSyncPending(player))
+		{
+			this.sendMarkersForPlayerInner(Collections.singletonList(player), marker -> true, true);
+		}
 	}
 
 	public void cleanAllMarkersForPlayer(ServerPlayer player)
 	{
-		this.sendMarkersForPlayerInner(Collections.singletonList(player), marker -> true, false);
+		if (!this.isSyncPending(player))
+		{
+			this.sendMarkersForPlayerInner(Collections.singletonList(player), marker -> true, false);
+		}
 	}
 
 	public void sendMarkersForAll(Predicate<MicroTimingMarker> markerPredicate)
 	{
-		this.sendMarkersForPlayerInner(MicroTimingUtil.getSubscribedPlayers(), markerPredicate, true);
+		this.sendMarkersForPlayerInner(this.getMarkerPlayers(), markerPredicate, true);
 	}
 
 	public void cleanMarkersForAll(Predicate<MicroTimingMarker> markerPredicate)
 	{
-		this.sendMarkersForPlayerInner(MicroTimingUtil.getSubscribedPlayers(), markerPredicate, false);
+		this.sendMarkersForPlayerInner(this.getMarkerPlayers(), markerPredicate, false);
 	}
 
-	/*
-	 * marker operators ends
-	 */
-
-	/**
-	 * When a player switch a server via bungee, the scarpet shapes on the client won't reset since it's not dimension-based
-	 * So to make sure the shapes are removable, we don't send shapes with infinite duration, but shapes with limited duration
-	 * and send the shapes periodically
-	 */
 	public void tick()
 	{
-		if (!CarpetTISAdditionSettings.microTiming)
+		if (CarpetTISAdditionSettings.microTiming)
+		{
+			this.sendMarkersForAll(marker -> marker.tickCounter % MicroTimingMarker.MARKER_SYNC_INTERVAL == 0);
+			this.markers.values().forEach(marker -> marker.tickCounter++);
+		}
+
+		if (this.pendingSyncs.isEmpty())
 		{
 			return;
 		}
-		this.sendMarkersForAll(marker -> marker.tickCounter % MicroTimingMarker.MARKER_SYNC_INTERVAL == 0);
-		this.markers.values().forEach(marker -> marker.tickCounter++);
+
+		List<ServerGamePacketListenerImpl> toRemove = Lists.newArrayList();
+		List<ServerPlayer> playersToSync = Lists.newArrayList();
+		this.pendingSyncs.forEach((networkHandler, pendingSync) -> {
+			ServerPlayer player = PossessionAccess.getAccountPlayer(networkHandler.player);
+			if (!MicroTimingUtil.isPlayerSubscribed(player))
+			{
+				toRemove.add(networkHandler);
+			}
+			else if (pendingSync.tickAndCheckReadiness(networkHandler))
+			{
+				toRemove.add(networkHandler);
+				playersToSync.add(player);
+			}
+		});
+		toRemove.forEach(this.pendingSyncs::remove);
+		playersToSync.forEach(this::sendAllMarkersForPlayer);
+	}
+
+	private static class PendingSync
+	{
+		private int remainingHiTicks = 2;
+		private int remainingSupportedPacketsTicks = 100;
+
+		private boolean tickAndCheckReadiness(ServerGamePacketListenerImpl networkHandler)
+		{
+			if (!CarpetTISAdditionSettings.tiscmNetworkProtocol)
+			{
+				return true;
+			}
+			TISCMServerPacketHandler handler = TISCMServerPacketHandler.getInstance();
+			switch (handler.getHandshakeState(networkHandler))
+			{
+				case NOT_STARTED:
+					return --this.remainingHiTicks <= 0;
+				case HI_RECEIVED:
+					return handler.getClientFeatureOrDefault(networkHandler, TISCMFeature.SHAPE_RENDERING, 0) < 1 || --this.remainingSupportedPacketsTicks <= 0;
+				default:
+					return true;
+			}
+		}
 	}
 
 	/**

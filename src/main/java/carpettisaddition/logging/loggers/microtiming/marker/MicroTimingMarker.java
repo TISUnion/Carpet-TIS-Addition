@@ -20,56 +20,42 @@
 
 package carpettisaddition.logging.loggers.microtiming.marker;
 
-//#if MC >= 11500
-import carpet.script.utils.ShapeDispatcher;
-//#else
-//$$ import carpettisaddition.utils.compat.carpet.scarpet.ShapeDispatcher;
-//#endif
-
-import carpet.script.value.NumericValue;
-import carpet.script.value.StringValue;
-import carpettisaddition.helpers.carpet.shape.ScarpetDisplayedTextHack;
-import carpettisaddition.helpers.carpet.shape.ShapeHolder;
-import carpettisaddition.helpers.carpet.shape.ShapeSender;
-import carpettisaddition.helpers.carpet.shape.ShapeUtil;
+import carpettisaddition.logging.loggers.microtiming.MicroTimingLogger;
 import carpettisaddition.logging.loggers.microtiming.utils.MicroTimingUtil;
+import carpettisaddition.render.ShapeGroup;
+import carpettisaddition.render.shape.BoxShape;
+import carpettisaddition.render.shape.Shape;
+import carpettisaddition.render.shape.TextShape;
 import carpettisaddition.utils.ColorUtils;
 import carpettisaddition.utils.Messenger;
 import carpettisaddition.utils.TextUtils;
 import carpettisaddition.utils.compat.DimensionWrapper;
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.BaseComponent;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
-import java.util.function.Function;
 
 public class MicroTimingMarker
 {
 	public static final int MARKER_SYNC_INTERVAL = 5 * 20;  // 5sec
-	public static final int MARKER_RENDER_DURATION = 10 * 60 * 20;  // 5min
-	// 5min / 5sec = 60, so it should works fine unless the server tps is below 20 / 60 = 0.333
+	public static final int MARKER_RENDER_DURATION = Integer.MAX_VALUE;
 
 	private final ServerLevel serverWorld;
 	private final BlockPos blockPos;
 	public final DyeColor color;
-	private final ShapeHolder<ShapeDispatcher.Box> box;
-	@Nullable
-	private final ShapeHolder<ShapeDispatcher.Text> text;
 	@Nullable
 	private final BaseComponent markerName;
 	private MicroTimingMarkerType markerType;
+	private ShapeGroup shapeGroup;
 	private boolean movable;
 
 	public long tickCounter;
 
-	@SuppressWarnings("ConstantConditions")
 	private MicroTimingMarker(ServerLevel serverWorld, BlockPos blockPos, DyeColor color, @Nullable BaseComponent markerName, MicroTimingMarkerType markerType, boolean movable)
 	{
 		this.serverWorld = serverWorld;
@@ -77,39 +63,8 @@ public class MicroTimingMarker
 		this.color = color;
 		this.markerName = markerName;
 		this.markerType = markerType;
+		this.shapeGroup = this.createShapeGroup();
 		this.movable = movable;
-
-		Function<BlockPos, Vec3> fv =
-				//#if MC >= 11600
-				//$$ Vec3::atLowerCornerOf;
-				//#else
-				Vec3::new;
-				//#endif
-
-		this.box = ShapeUtil.createBox(
-				fv.apply(blockPos),
-				fv.apply(blockPos.offset(1, 1, 1)),
-				DimensionWrapper.of(serverWorld),
-				((long)ColorUtils.getTextColor(this.color) << 8) | 0xAF
-		);
-		if (this.markerName != null)
-		{
-			BaseComponent text = Messenger.c(
-					//#if MC >= 11600
-					//$$ MicroTimingUtil.getColorStyle(this.color) + " # ",
-					//#else
-					Messenger.s(Messenger.parseCarpetStyle(MicroTimingUtil.getColorStyle(this.color)).getColor() + "# " + ChatFormatting.RESET),
-					//#endif
-					Messenger.copy(this.markerName)
-			);
-			this.text = ShapeUtil.createLabel(text, new Vec3(blockPos.getX() + 0.5D, blockPos.getY() + 0.5D, blockPos.getZ() + 0.5D), DimensionWrapper.of(serverWorld), null);
-			this.text.setValue("align", new StringValue(ScarpetDisplayedTextHack.MICRO_TIMING_TEXT_MAGIC_STRING));
-		}
-		else
-		{
-			this.text = null;
-		}
-		this.updateLineWidth();
 	}
 
 	public MicroTimingMarker(ServerLevel serverWorld, BlockPos blockPos, DyeColor color, @Nullable BaseComponent markerName)
@@ -138,60 +93,35 @@ public class MicroTimingMarker
 		return this.markerType;
 	}
 
-	private void updateLineWidth()
-	{
-		this.box.setValue("line", new NumericValue(this.markerType.getLineWidth()));
-	}
-
 	public boolean rollMarkerType()
 	{
-		boolean hasNext;
-		switch (this.markerType)
+		if (this.markerType != MicroTimingMarkerType.REGULAR)
 		{
-			case REGULAR:
-				this.markerType = MicroTimingMarkerType.END_ROD;
-				hasNext = true;
-				break;
-			case END_ROD:
-			default:
-				hasNext = false;
-				break;
+			return false;
 		}
-		if (hasNext)
-		{
-			this.cleanShapeToAll();
-			this.updateLineWidth();
-			this.sendShapeToAll();
-		}
-		return hasNext;
+		this.markerType = MicroTimingMarkerType.END_ROD;
+		this.shapeGroup = this.createShapeGroup();
+		return true;
 	}
 
-	public List<ShapeHolder<?>> getShapes()
+	private ShapeGroup createShapeGroup()
 	{
-		List<ShapeHolder<?>> result = Lists.newArrayList();
-
-		result.add(this.box);
-		if (this.text != null)
+		ImmutableList.Builder<Shape> shapes = ImmutableList.builder();
+		AABB box = new AABB(this.blockPos);
+		int lineColor = (ColorUtils.getTextColor(this.color) << 8) | 0xAF;
+		shapes.add(new BoxShape(box, lineColor, 0, this.markerType.getLineWidth(), false, false));
+		if (this.markerName != null)
 		{
-			result.add(this.text);
+			BaseComponent text = Messenger.c(this.withFormattingSymbol("# "), Messenger.copy(this.markerName));
+			shapes.add(new TextShape(box.getCenter(), text, 1.6F, true, false));
 		}
-		return result;
+		String key = MicroTimingLogger.NAME + ":" + TextUtils.coord(this.blockPos);
+		return new ShapeGroup(DimensionWrapper.of(this.serverWorld), key, MARKER_RENDER_DURATION, shapes.build());
 	}
 
-	public void sendShapeToAll()
+	public ShapeGroup getShapeGroup()
 	{
-		ShapeSender.create().
-				players(MicroTimingUtil.getSubscribedPlayers()).
-				shapes(this.getShapes()).
-				send();
-	}
-
-	public void cleanShapeToAll()
-	{
-		ShapeSender.create().
-				players(MicroTimingUtil.getSubscribedPlayers()).
-				shapes(this.getShapes()).
-				clear();
+		return this.shapeGroup;
 	}
 
 	public StorageKey getStorageKey()
@@ -213,7 +143,7 @@ public class MicroTimingMarker
 		//#if MC >= 11600
 		//$$ return Messenger.s(text, MicroTimingUtil.getColorStyle(this.color));
 		//#else
-		return Messenger.s(Messenger.parseCarpetStyle(MicroTimingUtil.getColorStyle(color)).getColor() + text + ChatFormatting.RESET);
+		return Messenger.s(Messenger.parseCarpetStyle(MicroTimingUtil.getColorStyle(this.color)).getColor() + text + ChatFormatting.RESET);
 		//#endif
 	}
 

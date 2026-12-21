@@ -20,11 +20,11 @@
 
 package carpettisaddition.logging.loggers.movement;
 
-import carpettisaddition.helpers.carpet.shape.ShapeSender;
-import carpettisaddition.helpers.carpet.shape.ShapeUtil;
 import carpettisaddition.logging.TISAdditionLoggerRegistry;
 import carpettisaddition.logging.loggers.AbstractLogger;
 import carpettisaddition.logging.loggers.microtiming.MicroTimingAccess;
+import carpettisaddition.render.ShapeGroup;
+import carpettisaddition.render.server.ShapeServerManager;
 import carpettisaddition.utils.EntityUtils;
 import carpettisaddition.utils.Messenger;
 import carpettisaddition.utils.WorldUtils;
@@ -69,7 +69,7 @@ public class MovementLogger extends AbstractLogger
 	public void warnUnsupportedShapes(ServerPlayer player, String option)
 	{
 		LoggingOption parsed = new LoggingOption(option);
-		if (parsed.showShapes && !ShapeUtil.supportsPreciseShapes(player))
+		if (parsed.showShapes && !ShapeServerManager.canSendPreciseShapes(player))
 		{
 			Messenger.tell(player, Messenger.formatting(this.tr("unsupported_shapes"), "y"));
 		}
@@ -167,7 +167,7 @@ public class MovementLogger extends AbstractLogger
 				{
 					return null;
 				}
-				if (parsed.showShapes && player instanceof ServerPlayer && ShapeUtil.supportsPreciseShapes((ServerPlayer)player))
+				if (parsed.showShapes && player instanceof ServerPlayer && ShapeServerManager.canSendPreciseShapes((ServerPlayer)player))
 				{
 					shapePlayers.add((ServerPlayer)player);
 				}
@@ -227,9 +227,8 @@ public class MovementLogger extends AbstractLogger
 				{
 					movements.add(record.newMovement);
 				}
-				ShapeSender.create().players(shapePlayers).preciseOnly().shapes(
-						MovementVisualizer.createShapes(this.originalPos, this.originalBox, movements, finalPos, finalBox, DimensionWrapper.of(this.world), this.movementType)
-				).send();
+				ShapeGroup group = MovementVisualizer.createShapeGroup(this.originalPos, this.originalBox, movements, finalPos, finalBox, DimensionWrapper.of(this.world), this.movementType);
+				ShapeServerManager.createSender().addPlayers(shapePlayers).addGroup(group).preciseOnly().send();
 			}
 		}
 	}

@@ -125,6 +125,22 @@ public class TISCMServerPacketHandler
 		this.clientSupportedFeaturesMap.clear();
 	}
 
+	public enum HandshakeState
+	{
+		NOT_STARTED,
+		HI_RECEIVED,
+		COMPLETE
+	}
+
+	public HandshakeState getHandshakeState(ServerGamePacketListenerImpl networkHandler)
+	{
+		if (!this.clientSupportedFeaturesMap.containsKey(networkHandler))
+		{
+			return HandshakeState.NOT_STARTED;
+		}
+		return this.clientSupportedPacketsMap.containsKey(networkHandler) ? HandshakeState.COMPLETE : HandshakeState.HI_RECEIVED;
+	}
+
 	public boolean doesClientSupport(ServerGamePacketListenerImpl networkHandler, TISCMProtocol.S2C packetId)
 	{
 		if (packetId.isHandshake)

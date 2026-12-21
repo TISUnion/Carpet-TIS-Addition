@@ -122,7 +122,7 @@ public class MicroTimingStandardCarpetLogger extends
 	{
 		if (MicroTimingUtil.isPlayerSubscribed(player))
 		{
-			MicroTimingMarkerManager.getInstance().sendAllMarkersForPlayer(player);
+			MicroTimingMarkerManager.getInstance().scheduleMarkerSync(player);
 		}
 	}
 }

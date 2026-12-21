@@ -20,9 +20,10 @@
 
 package carpettisaddition.logging.loggers.movement;
 
-import carpet.script.value.NumericValue;
-import carpettisaddition.helpers.carpet.shape.ShapeHolder;
-import carpettisaddition.helpers.carpet.shape.ShapeUtil;
+import carpettisaddition.render.ShapeGroup;
+import carpettisaddition.render.shape.BoxShape;
+import carpettisaddition.render.shape.LineShape;
+import carpettisaddition.render.shape.Shape;
 import carpettisaddition.utils.compat.DimensionWrapper;
 import com.google.common.collect.Lists;
 import net.minecraft.world.entity.MoverType;
@@ -39,44 +40,42 @@ class MovementVisualizer
 	private static final double MAX_ARROW_LENGTH = 0.1;
 	private static final float LINE_WIDTH = 2.0F;
 	private static final float MOVEMENT_LINE_WIDTH = 3.0F;
-	private static final long CANDIDATE_COLOR = 0xFF55FFFFL;
-	private static final long CALCULATED_COLOR = 0xFFFF00FFL;
-	private static final long END_COLOR = 0x0000FFFFL;
+	private static final int CANDIDATE_COLOR = 0xFF55FFFF;
+	private static final int CALCULATED_COLOR = 0xFFFF00FF;
+	private static final int END_COLOR = 0x0000FFFF;
 
-	private final DimensionWrapper dimension;
-	private final long movementColor;
-	private final List<ShapeHolder<?>> shapes = Lists.newArrayList();
+	private final int movementColor;
+	private final List<Shape> shapes = Lists.newArrayList();
 
-	private MovementVisualizer(DimensionWrapper dimension, MoverType movementType)
+	private MovementVisualizer(MoverType movementType)
 	{
-		this.dimension = dimension;
-		this.movementColor = MovementVisualizer.getMovementColor(movementType);
+		this.movementColor = getMovementColor(movementType);
 	}
 
-	public static List<ShapeHolder<?>> createShapes(Vec3 startPos, AABB startBox, List<Vec3> movements, Vec3 endPos, AABB endBox, DimensionWrapper dimension, MoverType movementType)
+	public static ShapeGroup createShapeGroup(Vec3 startPos, AABB startBox, List<Vec3> movements, Vec3 endPos, AABB endBox, DimensionWrapper dimension, MoverType movementType)
 	{
-		MovementVisualizer visualizer = new MovementVisualizer(dimension, movementType);
+		MovementVisualizer visualizer = new MovementVisualizer(movementType);
 		Vec3 tolerance = new Vec3(
-				MovementVisualizer.getCoordinateTolerance(startPos.x, endPos.x, startBox.minX, startBox.maxX, endBox.minX, endBox.maxX),
-				MovementVisualizer.getCoordinateTolerance(startPos.y, endPos.y, startBox.minY, startBox.maxY, endBox.minY, endBox.maxY),
-				MovementVisualizer.getCoordinateTolerance(startPos.z, endPos.z, startBox.minZ, startBox.maxZ, endBox.minZ, endBox.maxZ)
+				getCoordinateTolerance(startPos.x, endPos.x, startBox.minX, startBox.maxX, endBox.minX, endBox.maxX),
+				getCoordinateTolerance(startPos.y, endPos.y, startBox.minY, startBox.maxY, endBox.minY, endBox.maxY),
+				getCoordinateTolerance(startPos.z, endPos.z, startBox.minZ, startBox.maxZ, endBox.minZ, endBox.maxZ)
 		);
 		for (int i = 0; i < movements.size(); i++)
 		{
 			Vec3 movement = movements.get(i);
 			Vec3 candidatePos = startPos.add(movement);
-			if (MovementVisualizer.isSamePosition(candidatePos, endPos, tolerance) || movement.lengthSqr() == 0)
+			if (isSamePosition(candidatePos, endPos, tolerance) || movement.lengthSqr() == 0)
 			{
 				continue;
 			}
 			// all candidates start at the original position; they are not successive path segments
-			long color = i == movements.size() - 1 ? MovementVisualizer.CALCULATED_COLOR : MovementVisualizer.CANDIDATE_COLOR;
+			int color = i == movements.size() - 1 ? CALCULATED_COLOR : CANDIDATE_COLOR;
 			visualizer.drawBox(startBox.move(movement), color);
-			visualizer.drawLine(startPos, candidatePos, color, MovementVisualizer.LINE_WIDTH);
+			visualizer.drawLine(startPos, candidatePos, color, LINE_WIDTH);
 		}
 		visualizer.drawArrow(startPos, endPos);
-		visualizer.drawBox(endBox, MovementVisualizer.END_COLOR);
-		return visualizer.shapes;
+		visualizer.drawBox(endBox, END_COLOR);
+		return new ShapeGroup(dimension, DURATION, visualizer.shapes);
 	}
 
 	private void drawArrow(Vec3 start, Vec3 end)
@@ -87,33 +86,31 @@ class MovementVisualizer
 		{
 			return;
 		}
-		this.drawLine(start, end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
+		this.drawLine(start, end, this.movementColor, MOVEMENT_LINE_WIDTH);
 		// Vec3.normalize() discards very short vectors in older versions
 		Vec3 direction = movement.scale(1.0 / length);
 		Vec3 reference = Math.abs(direction.y) < 0.9 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0);
-		double arrowLength = Math.min(length * 0.25, MovementVisualizer.MAX_ARROW_LENGTH);
+		double arrowLength = Math.min(length * 0.25, MAX_ARROW_LENGTH);
 		Vec3 side = direction.cross(reference).normalize().scale(arrowLength * 0.5);
 		Vec3 otherSide = direction.cross(side);
 		Vec3 base = end.subtract(direction.scale(arrowLength));
 		// two perpendicular V shapes keep the arrow visible from different viewing angles
-		this.drawLine(base.add(side), end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
-		this.drawLine(base.subtract(side), end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
-		this.drawLine(base.add(otherSide), end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
-		this.drawLine(base.subtract(otherSide), end, this.movementColor, MovementVisualizer.MOVEMENT_LINE_WIDTH);
+		this.drawLine(base.add(side), end, this.movementColor, MOVEMENT_LINE_WIDTH);
+		this.drawLine(base.subtract(side), end, this.movementColor, MOVEMENT_LINE_WIDTH);
+		this.drawLine(base.add(otherSide), end, this.movementColor, MOVEMENT_LINE_WIDTH);
+		this.drawLine(base.subtract(otherSide), end, this.movementColor, MOVEMENT_LINE_WIDTH);
 	}
 
-	private void drawBox(AABB box, long color)
+	private void drawBox(AABB box, int color)
 	{
-		this.addShape(ShapeUtil.createBox(new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.maxY, box.maxZ), this.dimension, color));
+		this.shapes.add(new BoxShape(box, color, 0, LINE_WIDTH, false, true));
 	}
 
-	private void drawLine(Vec3 start, Vec3 end, long color, float lineWidth)
+	private void drawLine(Vec3 start, Vec3 end, int color, float lineWidth)
 	{
 		if (!start.equals(end))
 		{
-			ShapeHolder<?> shape = ShapeUtil.createLine(start, end, this.dimension, color);
-			shape.setValue("line", new NumericValue(lineWidth));
-			this.addShape(shape);
+			this.shapes.add(new LineShape(start, end, color, lineWidth, false, true));
 		}
 	}
 
@@ -123,36 +120,30 @@ class MovementVisualizer
 		magnitude = Math.max(magnitude, Math.max(Math.abs(startMin), Math.abs(startMax)));
 		magnitude = Math.max(magnitude, Math.max(Math.abs(endMin), Math.abs(endMax)));
 		// account for rounding when the final position is reconstructed from the bounding box
-		return Math.max(MovementVisualizer.POSITION_TOLERANCE, Math.ulp(magnitude) * MovementVisualizer.POSITION_ROUNDING_ULPS);
+		return Math.max(POSITION_TOLERANCE, Math.ulp(magnitude) * POSITION_ROUNDING_ULPS);
 	}
 
-	private static long getMovementColor(MoverType movementType)
+	private static int getMovementColor(MoverType movementType)
 	{
 		switch (movementType)
 		{
 			case PLAYER:
-				return 0x55FF55FFL;
+				return 0x55FF55FF;
 			case PISTON:
-				return 0xFFAA00FFL;
+				return 0xFFAA00FF;
 			case SHULKER_BOX:
-				return 0xAA88FFFFL;
+				return 0xAA88FFFF;
 			case SHULKER:
-				return 0x55FFFFFFL;
+				return 0x55FFFFFF;
 			case SELF:
 			default:
-				return 0xFFFFFFFFL;
+				return 0xFFFFFFFF;
 		}
 	}
 
 	private static boolean isSamePosition(Vec3 first, Vec3 second, Vec3 tolerance)
 	{
 		return Math.abs(first.x - second.x) <= tolerance.x && Math.abs(first.y - second.y) <= tolerance.y && Math.abs(first.z - second.z) <= tolerance.z;
-	}
-
-	private void addShape(ShapeHolder<?> shape)
-	{
-		shape.setDuration(MovementVisualizer.DURATION).setPrecise(true);
-		this.shapes.add(shape);
 	}
 }
 

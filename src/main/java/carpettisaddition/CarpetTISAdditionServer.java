@@ -53,6 +53,7 @@ import carpettisaddition.network.TISCMServerPacketHandler;
 import carpettisaddition.settings.CarpetRuleRegistrar;
 import carpettisaddition.translations.TISAdditionTranslations;
 import carpettisaddition.translations.TranslationConstants;
+import carpettisaddition.utils.PlayerUtils;
 import carpettisaddition.utils.deobfuscator.StackTraceDeobfuscator;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -180,7 +181,7 @@ public class CarpetTISAdditionServer implements CarpetExtension
 
 	public void onCarpetClientHello(ServerPlayer player)
 	{
-		MicroTimingStandardCarpetLogger.getInstance().onCarpetClientHello(player);
+		PlayerUtils.getServerFromPlayer(player).execute(() -> MicroTimingStandardCarpetLogger.getInstance().onCarpetClientHello(player));
 	}
 
 	@Override
@@ -217,6 +218,7 @@ public class CarpetTISAdditionServer implements CarpetExtension
 	@Override
 	public void onPlayerLoggedOut(ServerPlayer player)
 	{
+		MicroTimingMarkerManager.getInstance().onPlayerDisconnected(player.connection);
 		TISCMServerPacketHandler.getInstance().onPlayerDisconnected(player.connection);
 		SpeedTestCommand.getInstance().onPlayerDisconnected(player);
 	}

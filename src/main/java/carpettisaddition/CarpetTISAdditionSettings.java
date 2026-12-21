@@ -820,6 +820,8 @@ public class CarpetTISAdditionSettings
 	 * - translation: Use fabric-carpet's rule "language" as the target language when translating text for a player
 	 * - optimizedFastEntityMovement: Apply optimizedFastEntityMovement's logic to all entities while ignoring the velocity of the entity
 	 *   by default the rule only applies to entities travel faster than a threshold value
+	 * - shape_force_scarpet: Send shapes only via the Scarpet shape protocol
+	 * - shape_force_tiscm: Send shapes only via the TISCM shape protocol
 	 * - mixin_audit: Triggers MixinEnvironment.getCurrentEnvironment().audit() which force-load all mixin targeted classes
 	 */
 	@Rule(
