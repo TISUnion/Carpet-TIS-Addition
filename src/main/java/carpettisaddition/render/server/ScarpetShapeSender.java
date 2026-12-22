@@ -20,6 +20,7 @@
 
 package carpettisaddition.render.server;
 
+import carpet.script.utils.ShapeDispatcher;
 import carpet.script.value.NumericValue;
 import carpettisaddition.helpers.carpet.shape.ShapeHolder;
 import carpettisaddition.helpers.carpet.shape.ShapeUtil;
@@ -30,51 +31,81 @@ import carpettisaddition.render.shape.Shape;
 import carpettisaddition.render.shape.TextShape;
 import carpettisaddition.utils.compat.DimensionWrapper;
 import com.google.common.collect.Lists;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-//#if MC >= 26.4
-//$$ import carpet.script.value.Value;
-//#else
+//#if MC < 26.4
 import carpet.script.value.StringValue;
 import carpettisaddition.helpers.carpet.shape.ScarpetDisplayedTextHack;
 //#endif
 
-public class ScarpetShapeConverter
+//#if MC < 1.17 || MC >= 26.4
+import carpet.script.value.Value;
+//#endif
+
+//#if MC < 1.17
+import org.apache.commons.lang3.tuple.Pair;
+
+import java.util.Map;
+//#endif
+
+public class ScarpetShapeSender
 {
-	public static List<ShapeHolder<?>> convert(ShapeGroup group)
+	public static void send(List<ServerPlayer> players, Iterable<ShapeGroup> groups, boolean add)
 	{
-		List<ShapeHolder<?>> shapes = Lists.newArrayListWithCapacity(group.shapes.size());
-		for (Shape shape : group.shapes)
+		List<
+				//#if MC >= 1.17
+				//$$ ShapeDispatcher.ShapeWithConfig
+				//#else
+				Pair<ShapeDispatcher.ExpiringShape, Map<String, Value>>
+				//#endif
+				> shapeData = Lists.newArrayList();
+		for (ShapeGroup group : groups)
 		{
-			ShapeHolder<?> holder;
-			if (shape instanceof BoxShape)
-			{
-				holder = convertBox((BoxShape)shape, group.dimension);
-			}
-			else if (shape instanceof LineShape)
-			{
-				holder = convertLine((LineShape)shape, group.dimension);
-			}
-			else if (shape instanceof TextShape)
-			{
-				holder = convertText((TextShape)shape, group.dimension);
-			}
-			else
+			if (!add && group.key == null)
 			{
 				continue;
 			}
+			for (Shape shape : group.shapes)
+			{
+				ShapeHolder<?> holder;
+				if (shape instanceof BoxShape)
+				{
+					holder = convertBox((BoxShape)shape, group.dimension);
+				}
+				else if (shape instanceof LineShape)
+				{
+					holder = convertLine((LineShape)shape, group.dimension);
+				}
+				else if (shape instanceof TextShape)
+				{
+					holder = convertText((TextShape)shape, group.dimension);
+				}
+				else
+				{
+					continue;
+				}
 
-			//#if MC >= 26.4
-			//$$ if (shape.seeThrough)
-			//$$ {
-			//$$ 	holder.setValue("seethrough", Value.TRUE);
-			//$$ }
-			//#endif
-			shapes.add(holder.setDuration(group.durationTicks).setPrecise(shape.precise));
+				//#if MC >= 26.4
+				//$$ if (shape.seeThrough)
+				//$$ {
+				//$$ 	holder.setValue("seethrough", Value.TRUE);
+				//$$ }
+				//#endif
+				holder.setDuration(group.durationTicks).setPrecise(shape.precise);
+				shapeData.add(holder.toPair(add));
+			}
 		}
-		return shapes;
+		if (!shapeData.isEmpty())
+		{
+			ShapeDispatcher.sendShape(players, shapeData
+					//#if MC >= 1.20.5
+					//$$ , players.get(0).registryAccess()
+					//#endif
+			);
+		}
 	}
 
 	private static ShapeHolder<?> convertBox(BoxShape shape, DimensionWrapper dimension)

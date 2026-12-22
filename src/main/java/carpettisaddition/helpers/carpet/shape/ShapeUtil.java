@@ -38,7 +38,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 
-//#if MC < 11500
+//#if MC >= 1.15
+import carpet.network.ServerNetworkHandler;
+//#else
 //$$ import carpettisaddition.utils.compat.carpet.scarpet.FormattedTextValue;
 //#endif
 
@@ -95,6 +97,15 @@ public class ShapeUtil
 	private static ListValue posToList(Vec3 vec3d)
 	{
 		return ListValue.of(new NumericValue(vec3d.x()), new NumericValue(vec3d.y()), new NumericValue(vec3d.z()));
+	}
+
+	public static boolean isCarpetPlayer(ServerPlayer player)
+	{
+		//#if MC >= 1.15
+		return ServerNetworkHandler.isValidCarpetPlayer(player);
+		//#else
+		//$$ return false;
+		//#endif
 	}
 
 	public static boolean supportsPreciseShapes(ServerPlayer player)

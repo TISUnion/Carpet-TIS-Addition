@@ -22,7 +22,6 @@ package carpettisaddition.render.server;
 
 import carpettisaddition.CarpetTISAdditionSettings;
 import carpettisaddition.commands.possession.PossessionAccess;
-import carpettisaddition.helpers.carpet.shape.ShapeSender;
 import carpettisaddition.helpers.carpet.shape.ShapeUtil;
 import carpettisaddition.network.TISCMFeature;
 import carpettisaddition.network.TISCMProtocol;
@@ -70,12 +69,14 @@ public class ShapeServerManager
 			return false;
 		}
 		ServerGamePacketListenerImpl networkHandler = PossessionAccess.getRealGameListener(player.connection);
-		return canUseTISCMShapes(networkHandler) || (canUseScarpetShapes(player) && ShapeUtil.supportsPreciseShapes(player));
+		return canUseTISCMShapes(networkHandler) || canUseScarpetShapes(player, true);
 	}
 
-	private static boolean canUseScarpetShapes(ServerPlayer player)
+	private static boolean canUseScarpetShapes(ServerPlayer player, boolean preciseOnly)
 	{
-		return !CarpetTISAdditionSettings.ultraSecretSetting.equals("shape_force_tiscm") && ShapeSender.isCarpetPlayer(player);
+		return !CarpetTISAdditionSettings.ultraSecretSetting.equals("shape_force_tiscm") &&
+				ShapeUtil.isCarpetPlayer(player) &&
+				(!preciseOnly || ShapeUtil.supportsPreciseShapes(player));
 	}
 
 	private static boolean canUseTISCMShapes(ServerGamePacketListenerImpl networkHandler)
@@ -103,7 +104,7 @@ public class ShapeServerManager
 			{
 				networkHandlers.add(networkHandler);
 			}
-			else if (canUseScarpetShapes(player))
+			else if (canUseScarpetShapes(player, sender.preciseOnly))
 			{
 				scarpetPlayers.add(player);
 			}
@@ -122,31 +123,7 @@ public class ShapeServerManager
 		}
 		if (!scarpetPlayers.isEmpty())
 		{
-			sendScarpetShapes(sender, scarpetPlayers, add);
-		}
-	}
-
-	private static void sendScarpetShapes(Sender sender, List<ServerPlayer> players, boolean add)
-	{
-		ShapeSender scarpetSender = ShapeSender.create().players(players);
-		if (sender.preciseOnly)
-		{
-			scarpetSender.preciseOnly();
-		}
-		for (ShapeGroup group : sender.groups)
-		{
-			if (add || group.key != null)
-			{
-				scarpetSender.shapes(ScarpetShapeConverter.convert(group));
-			}
-		}
-		if (add)
-		{
-			scarpetSender.send();
-		}
-		else
-		{
-			scarpetSender.clear();
+			ScarpetShapeSender.send(scarpetPlayers, sender.groups, add);
 		}
 	}
 
