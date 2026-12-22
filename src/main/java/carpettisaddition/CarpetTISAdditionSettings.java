@@ -778,7 +778,7 @@ public class CarpetTISAdditionSettings
 	public static int tileTickLimit = 65536;
 
 	@Rule(categories = {TIS, TISCM_PROTOCOL})
-	public static boolean tiscmNetworkProtocol = false;
+	public static boolean tiscmNetworkProtocol = true;
 
 	@Rule(categories = {TIS, BUGFIX, EXPERIMENTAL})
 	public static boolean tntDupingFix = false;
