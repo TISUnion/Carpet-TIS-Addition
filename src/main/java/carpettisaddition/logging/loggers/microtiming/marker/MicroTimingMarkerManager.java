@@ -237,8 +237,8 @@ public class MicroTimingMarkerManager extends TranslationContext
 	{
 		if (CarpetTISAdditionSettings.microTiming)
 		{
-			this.sendMarkersForAll(marker -> marker.tickCounter % MicroTimingMarker.MARKER_SYNC_INTERVAL == 0);
 			this.markers.values().forEach(marker -> marker.tickCounter++);
+			this.sendMarkersForAll(marker -> marker.tickCounter % MicroTimingMarker.MARKER_SYNC_INTERVAL == 0);
 		}
 
 		if (this.pendingSyncs.isEmpty())
