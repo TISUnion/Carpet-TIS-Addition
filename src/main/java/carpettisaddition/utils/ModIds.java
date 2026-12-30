@@ -25,8 +25,10 @@ public class ModIds
 	public static final String async = "async";
 	public static final String carpet = "carpet";
 	public static final String carpet_extra = "carpet-extra";
+	public static final String fabric_networking_api_v1 = "fabric-networking-api-v1";
 	public static final String litematica_server_paster = "litematica-server-paster";
 	public static final String lithium = "lithium";
+	public static final String luckperms = "luckperms";
 	public static final String malilib = "malilib";
 	public static final String mc_tester = "mctester";
 	public static final String minecraft = "minecraft";

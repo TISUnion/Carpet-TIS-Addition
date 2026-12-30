@@ -24,6 +24,8 @@
     "carpet.shape.texthack.ShapeDispatcherTextMixin",
     "carpet.shape.texthack.ShapesRendererRenderedTextGlyphVisitorMixin",
     "carpet.tweaks.bugfixes.fakePlayerConnectionMemoryLeak.ConnectionMixin",
+    "carpet.tweaks.bugfixes.fakePlayerDisconnectEvent.ServerGamePacketListenerImplMixin",
+    "carpet.tweaks.bugfixes.fakePlayerLuckPermsKick.EntityPlayerMPFakeMixin",
     "carpet.tweaks.bugfixes.fakePlayerNoKnockBack.PlayerEntityMixin",
     "carpet.tweaks.bugfixes.scarpetShapeReplacementParticle.ShapeDispatcherExpiringShapeMixin",
     "carpet.tweaks.command.dontSubscribeLoggerForOther.LogCommandMixin",

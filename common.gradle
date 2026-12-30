@@ -87,6 +87,10 @@ dependencies {
         autoCompileOnly(project.lithium_dependency)
 	}
 
+	if (mcVersion >= 26_04_00) {
+		compileOnly("net.luckperms:api:5.5")
+	}
+
 	// runtime mods
 	if (mcVersion < 11904) {
         autoRuntimeOnly("com.github.Fallen-Breath:lazydfu:${mcVersion < 11900 ? "0.1.2" : "a7cfc44c0c"}")
